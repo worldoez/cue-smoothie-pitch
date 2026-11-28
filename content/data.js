@@ -2263,6 +2263,826 @@ window.CONTENT.data = {
    "pie": null
   }
  ],
+ "08_course_tests_summary": [
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "wtp by buyer",
+   "n": 67,
+   "stat": 0.89,
+   "p": 0.377,
+   "note": "52.70 vs 34.88"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "intent by buyer",
+   "n": 67,
+   "stat": -1.811,
+   "p": 0.0792,
+   "note": "3.62 vs 4.00"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "avg_spend by buyer",
+   "n": 61,
+   "stat": -1.345,
+   "p": 0.196,
+   "note": "15.31 vs 23.31"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "lk_healthier by buyer",
+   "n": 67,
+   "stat": -1.054,
+   "p": 0.301,
+   "note": "3.32 vs 3.65"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "wtp by on_campus_res",
+   "n": 67,
+   "stat": -0.587,
+   "p": 0.56,
+   "note": "39.17 vs 52.89"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "intent by on_campus_res",
+   "n": 67,
+   "stat": 0.451,
+   "p": 0.654,
+   "note": "3.78 vs 3.68"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "avg_spend by on_campus_res",
+   "n": 61,
+   "stat": 0.606,
+   "p": 0.548,
+   "note": "19.06 vs 16.72"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "lk_healthier by on_campus_res",
+   "n": 67,
+   "stat": 0.395,
+   "p": 0.695,
+   "note": "3.48 vs 3.36"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "wtp by gender_mf",
+   "n": 66,
+   "stat": 0.964,
+   "p": 0.343,
+   "note": "68.14 vs 34.50"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "intent by gender_mf",
+   "n": 66,
+   "stat": 1.281,
+   "p": 0.205,
+   "note": "3.86 vs 3.61"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "avg_spend by gender_mf",
+   "n": 60,
+   "stat": 1.589,
+   "p": 0.118,
+   "note": "20.78 vs 14.91"
+  },
+  {
+   "tier": "A",
+   "test": "Welch t",
+   "question": "lk_healthier by gender_mf",
+   "n": 66,
+   "stat": 2.246,
+   "p": 0.0283,
+   "note": "3.71 vs 3.16"
+  },
+  {
+   "tier": "A",
+   "test": "paired t",
+   "question": "smoothie WTP vs usual drink spend",
+   "n": 61,
+   "stat": 1.805,
+   "p": 0.0761,
+   "note": "mean diff 29.03"
+  },
+  {
+   "tier": "A",
+   "test": "paired t",
+   "question": "smoothie WTP vs max for ANY drink",
+   "n": 67,
+   "stat": 1.158,
+   "p": 0.251,
+   "note": "mean diff 16.39"
+  },
+  {
+   "tier": "A",
+   "test": "paired t",
+   "question": "'smoothies healthier' vs 'worried about sugar'",
+   "n": 67,
+   "stat": -0.141,
+   "p": 0.888,
+   "note": "mean diff -0.03"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "wtp by origin_group",
+   "n": 67,
+   "stat": 0.393,
+   "p": 0.677,
+   "note": "eta2 = 0.01; groups n=33/17/17"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "avg_spend by origin_group",
+   "n": 61,
+   "stat": 1.442,
+   "p": 0.245,
+   "note": "eta2 = 0.05; groups n=29/16/16"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "intent by origin_group",
+   "n": 67,
+   "stat": 0.339,
+   "p": 0.714,
+   "note": "eta2 = 0.01; groups n=33/17/17"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "wtp by affil_group",
+   "n": 65,
+   "stat": 0.069,
+   "p": 0.794,
+   "note": "eta2 = 0.00; groups n=3/62 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "avg_spend by affil_group",
+   "n": 60,
+   "stat": 0.205,
+   "p": 0.652,
+   "note": "eta2 = 0.00; groups n=3/57 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "intent by affil_group",
+   "n": 65,
+   "stat": 5.108,
+   "p": 0.0273,
+   "note": "eta2 = 0.08; groups n=3/62 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "wtp by campus_freq",
+   "n": 67,
+   "stat": 0.137,
+   "p": 0.873,
+   "note": "eta2 = 0.00; groups n=4/18/45 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "avg_spend by campus_freq",
+   "n": 61,
+   "stat": 2.105,
+   "p": 0.131,
+   "note": "eta2 = 0.07; groups n=4/15/42 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "A",
+   "test": "ANOVA",
+   "question": "intent by campus_freq",
+   "n": 67,
+   "stat": 6.585,
+   "p": 0.00251,
+   "note": "eta2 = 0.17; groups n=4/18/45 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "wtp ~ avg_spend",
+   "n": 61,
+   "stat": -0.077,
+   "p": 0.939,
+   "note": "r = -0.01; Spearman rho = 0.54 (p = <0.001)"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "wtp ~ max_pay_drink",
+   "n": 67,
+   "stat": 2.54,
+   "p": 0.0135,
+   "note": "r = 0.30; Spearman rho = 0.53 (p = <0.001)"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "intent ~ lk_healthier",
+   "n": 67,
+   "stat": 1.605,
+   "p": 0.113,
+   "note": "r = 0.20; Spearman rho = 0.22 (p = 0.067)"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "intent ~ wtp",
+   "n": 67,
+   "stat": -1.967,
+   "p": 0.0535,
+   "note": "r = -0.24; Spearman rho = 0.04 (p = 0.75)"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "intent ~ lk_app",
+   "n": 67,
+   "stat": 0.477,
+   "p": 0.635,
+   "note": "r = 0.06; Spearman rho = 0.04 (p = 0.77)"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "year_num ~ wtp",
+   "n": 62,
+   "stat": 0,
+   "p": 1,
+   "note": "r = -0.00; Spearman rho = 0.09 (p = 0.51)"
+  },
+  {
+   "tier": "A",
+   "test": "Pearson cor.test",
+   "question": "drinks_wk_est ~ intent",
+   "n": 67,
+   "stat": -0.557,
+   "p": 0.58,
+   "note": "r = -0.07; Spearman rho = -0.05 (p = 0.72)"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "wtp by buyer",
+   "n": 55,
+   "stat": -1.518,
+   "p": 0.147,
+   "note": "28.71 vs 34.57"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "intent by buyer",
+   "n": 55,
+   "stat": -1.827,
+   "p": 0.0787,
+   "note": "3.63 vs 4.07"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "avg_spend by buyer",
+   "n": 51,
+   "stat": -1.353,
+   "p": 0.196,
+   "note": "14.76 vs 23.86"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "lk_healthier by buyer",
+   "n": 55,
+   "stat": -0.582,
+   "p": 0.567,
+   "note": "3.29 vs 3.50"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "wtp by on_campus_res",
+   "n": 55,
+   "stat": 0.712,
+   "p": 0.48,
+   "note": "31.48 vs 29.41"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "intent by on_campus_res",
+   "n": 55,
+   "stat": 0.418,
+   "p": 0.679,
+   "note": "3.81 vs 3.71"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "avg_spend by on_campus_res",
+   "n": 51,
+   "stat": 0.402,
+   "p": 0.69,
+   "note": "18.41 vs 16.68"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "lk_healthier by on_campus_res",
+   "n": 55,
+   "stat": 0.423,
+   "p": 0.675,
+   "note": "3.43 vs 3.29"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "wtp by gender_mf",
+   "n": 55,
+   "stat": 0.677,
+   "p": 0.502,
+   "note": "31.43 vs 29.44"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "intent by gender_mf",
+   "n": 55,
+   "stat": 1.576,
+   "p": 0.121,
+   "note": "3.95 vs 3.62"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "avg_spend by gender_mf",
+   "n": 51,
+   "stat": 1.597,
+   "p": 0.117,
+   "note": "21.14 vs 14.53"
+  },
+  {
+   "tier": "B",
+   "test": "Welch t",
+   "question": "lk_healthier by gender_mf",
+   "n": 55,
+   "stat": 1.326,
+   "p": 0.191,
+   "note": "3.57 vs 3.21"
+  },
+  {
+   "tier": "B",
+   "test": "paired t",
+   "question": "smoothie WTP vs usual drink spend",
+   "n": 51,
+   "stat": 6.077,
+   "p": 1.66e-07,
+   "note": "mean diff 12.67"
+  },
+  {
+   "tier": "B",
+   "test": "paired t",
+   "question": "smoothie WTP vs max for ANY drink",
+   "n": 55,
+   "stat": -0.536,
+   "p": 0.594,
+   "note": "mean diff -1.25"
+  },
+  {
+   "tier": "B",
+   "test": "paired t",
+   "question": "'smoothies healthier' vs 'worried about sugar'",
+   "n": 55,
+   "stat": -0.075,
+   "p": 0.941,
+   "note": "mean diff -0.02"
+  },
+  {
+   "tier": "B",
+   "test": "ANOVA",
+   "question": "wtp by origin_group",
+   "n": 55,
+   "stat": 1.603,
+   "p": 0.211,
+   "note": "eta2 = 0.06; groups n=31/13/11"
+  },
+  {
+   "tier": "B",
+   "test": "ANOVA",
+   "question": "avg_spend by origin_group",
+   "n": 51,
+   "stat": 1.332,
+   "p": 0.274,
+   "note": "eta2 = 0.05; groups n=27/13/11"
+  },
+  {
+   "tier": "B",
+   "test": "ANOVA",
+   "question": "intent by origin_group",
+   "n": 55,
+   "stat": 0.576,
+   "p": 0.565,
+   "note": "eta2 = 0.02; groups n=31/13/11"
+  },
+  {
+   "tier": "B",
+   "test": "ANOVA",
+   "question": "wtp by campus_freq",
+   "n": 55,
+   "stat": 0.381,
+   "p": 0.685,
+   "note": "eta2 = 0.01; groups n=3/16/36 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "B",
+   "test": "ANOVA",
+   "question": "avg_spend by campus_freq",
+   "n": 51,
+   "stat": 1.687,
+   "p": 0.196,
+   "note": "eta2 = 0.07; groups n=3/14/34 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "B",
+   "test": "ANOVA",
+   "question": "intent by campus_freq",
+   "n": 55,
+   "stat": 6.628,
+   "p": 0.00273,
+   "note": "eta2 = 0.20; groups n=3/16/36 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "wtp ~ avg_spend",
+   "n": 51,
+   "stat": 3.391,
+   "p": 0.00138,
+   "note": "r = 0.44; Spearman rho = 0.56 (p = <0.001)"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "wtp ~ max_pay_drink",
+   "n": 55,
+   "stat": 4.063,
+   "p": 0.000161,
+   "note": "r = 0.49; Spearman rho = 0.57 (p = <0.001)"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "intent ~ lk_healthier",
+   "n": 55,
+   "stat": 1.681,
+   "p": 0.0986,
+   "note": "r = 0.23; Spearman rho = 0.26 (p = 0.055)"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "intent ~ wtp",
+   "n": 55,
+   "stat": 0.843,
+   "p": 0.403,
+   "note": "r = 0.12; Spearman rho = 0.11 (p = 0.42)"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "intent ~ lk_app",
+   "n": 55,
+   "stat": 0.871,
+   "p": 0.387,
+   "note": "r = 0.12; Spearman rho = 0.10 (p = 0.49)"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "year_num ~ wtp",
+   "n": 51,
+   "stat": 0.985,
+   "p": 0.329,
+   "note": "r = 0.14; Spearman rho = 0.14 (p = 0.34)"
+  },
+  {
+   "tier": "B",
+   "test": "Pearson cor.test",
+   "question": "drinks_wk_est ~ intent",
+   "n": 55,
+   "stat": -0.147,
+   "p": 0.884,
+   "note": "r = -0.02; Spearman rho = 0.00 (p = 1)"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "wtp by buyer",
+   "n": 55,
+   "stat": -1.518,
+   "p": 0.147,
+   "note": "28.71 vs 34.57"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "intent by buyer",
+   "n": 55,
+   "stat": -1.827,
+   "p": 0.0787,
+   "note": "3.63 vs 4.07"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "avg_spend by buyer",
+   "n": 50,
+   "stat": -0.927,
+   "p": 0.364,
+   "note": "14.76 vs 18.00"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "lk_healthier by buyer",
+   "n": 55,
+   "stat": -0.582,
+   "p": 0.567,
+   "note": "3.29 vs 3.50"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "wtp by on_campus_res",
+   "n": 55,
+   "stat": 0.712,
+   "p": 0.48,
+   "note": "31.48 vs 29.41"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "intent by on_campus_res",
+   "n": 55,
+   "stat": 0.418,
+   "p": 0.679,
+   "note": "3.81 vs 3.71"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "avg_spend by on_campus_res",
+   "n": 50,
+   "stat": 1.208,
+   "p": 0.238,
+   "note": "18.41 vs 14.15"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "lk_healthier by on_campus_res",
+   "n": 55,
+   "stat": 0.423,
+   "p": 0.675,
+   "note": "3.43 vs 3.29"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "wtp by gender_mf",
+   "n": 55,
+   "stat": 0.677,
+   "p": 0.502,
+   "note": "31.43 vs 29.44"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "intent by gender_mf",
+   "n": 55,
+   "stat": 1.576,
+   "p": 0.121,
+   "note": "3.95 vs 3.62"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "avg_spend by gender_mf",
+   "n": 50,
+   "stat": 3.251,
+   "p": 0.00243,
+   "note": "21.14 vs 11.59"
+  },
+  {
+   "tier": "C",
+   "test": "Welch t",
+   "question": "lk_healthier by gender_mf",
+   "n": 55,
+   "stat": 1.326,
+   "p": 0.191,
+   "note": "3.57 vs 3.21"
+  },
+  {
+   "tier": "C",
+   "test": "paired t",
+   "question": "smoothie WTP vs usual drink spend",
+   "n": 50,
+   "stat": 9.264,
+   "p": 2.39e-12,
+   "note": "mean diff 14.12"
+  },
+  {
+   "tier": "C",
+   "test": "paired t",
+   "question": "smoothie WTP vs max for ANY drink",
+   "n": 55,
+   "stat": -0.536,
+   "p": 0.594,
+   "note": "mean diff -1.25"
+  },
+  {
+   "tier": "C",
+   "test": "paired t",
+   "question": "'smoothies healthier' vs 'worried about sugar'",
+   "n": 55,
+   "stat": -0.075,
+   "p": 0.941,
+   "note": "mean diff -0.02"
+  },
+  {
+   "tier": "C",
+   "test": "ANOVA",
+   "question": "wtp by origin_group",
+   "n": 55,
+   "stat": 1.603,
+   "p": 0.211,
+   "note": "eta2 = 0.06; groups n=31/13/11"
+  },
+  {
+   "tier": "C",
+   "test": "ANOVA",
+   "question": "avg_spend by origin_group",
+   "n": 50,
+   "stat": 1.001,
+   "p": 0.375,
+   "note": "eta2 = 0.04; groups n=26/13/11"
+  },
+  {
+   "tier": "C",
+   "test": "ANOVA",
+   "question": "intent by origin_group",
+   "n": 55,
+   "stat": 0.576,
+   "p": 0.565,
+   "note": "eta2 = 0.02; groups n=31/13/11"
+  },
+  {
+   "tier": "C",
+   "test": "ANOVA",
+   "question": "wtp by campus_freq",
+   "n": 55,
+   "stat": 0.381,
+   "p": 0.685,
+   "note": "eta2 = 0.01; groups n=3/16/36 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "C",
+   "test": "ANOVA",
+   "question": "avg_spend by campus_freq",
+   "n": 50,
+   "stat": 0.469,
+   "p": 0.628,
+   "note": "eta2 = 0.02; groups n=3/13/34 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "C",
+   "test": "ANOVA",
+   "question": "intent by campus_freq",
+   "n": 55,
+   "stat": 6.628,
+   "p": 0.00273,
+   "note": "eta2 = 0.20; groups n=3/16/36 | CAUTION: smallest group n < 10"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "wtp ~ avg_spend",
+   "n": 50,
+   "stat": 4.036,
+   "p": 0.000194,
+   "note": "r = 0.50; Spearman rho = 0.55 (p = <0.001)"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "wtp ~ max_pay_drink",
+   "n": 55,
+   "stat": 4.063,
+   "p": 0.000161,
+   "note": "r = 0.49; Spearman rho = 0.57 (p = <0.001)"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "intent ~ lk_healthier",
+   "n": 55,
+   "stat": 1.681,
+   "p": 0.0986,
+   "note": "r = 0.23; Spearman rho = 0.26 (p = 0.055)"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "intent ~ wtp",
+   "n": 55,
+   "stat": 0.843,
+   "p": 0.403,
+   "note": "r = 0.12; Spearman rho = 0.11 (p = 0.42)"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "intent ~ lk_app",
+   "n": 55,
+   "stat": 0.871,
+   "p": 0.387,
+   "note": "r = 0.12; Spearman rho = 0.10 (p = 0.49)"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "year_num ~ wtp",
+   "n": 51,
+   "stat": 0.985,
+   "p": 0.329,
+   "note": "r = 0.14; Spearman rho = 0.14 (p = 0.34)"
+  },
+  {
+   "tier": "C",
+   "test": "Pearson cor.test",
+   "question": "drinks_wk_est ~ intent",
+   "n": 55,
+   "stat": -0.147,
+   "p": 0.884,
+   "note": "r = -0.02; Spearman rho = 0.00 (p = 1)"
+  }
+ ],
+ "12_factor_ranking_tests": [
+  {
+   "tier": "A",
+   "n": 67,
+   "friedman_p": 3.5799680124005144e-13,
+   "top_factor": "taste",
+   "top_share": 0.27510270143265875,
+   "second": "price",
+   "second_share": 0.2069995255869456,
+   "top_beats_all_others_holm": "TRUE",
+   "top_not_distinguishable_from": null
+  },
+  {
+   "tier": "B",
+   "n": 55,
+   "friedman_p": 6.938647755370842e-15,
+   "top_factor": "taste",
+   "top_share": 0.2833449699650999,
+   "second": "price",
+   "second_share": 0.22442332342981694,
+   "top_beats_all_others_holm": "TRUE",
+   "top_not_distinguishable_from": null
+  },
+  {
+   "tier": "C",
+   "n": 55,
+   "friedman_p": 6.938647755370842e-15,
+   "top_factor": "taste",
+   "top_share": 0.2833449699650999,
+   "second": "price",
+   "second_share": 0.22442332342981694,
+   "top_beats_all_others_holm": "TRUE",
+   "top_not_distinguishable_from": null
+  }
+ ],
  "results": {
   "generated": "2026-11-27 16:40",
   "n": {
@@ -2863,5 +3683,5 @@ window.CONTENT.data = {
    }
   ]
  },
- "generated": "2026-11-27T16:40:34"
+ "generated": "2026-11-28T20:43:23"
 };

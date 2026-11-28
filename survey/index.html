@@ -7,146 +7,239 @@
 <meta name="description" content="The CUE CUHK smoothie survey in two views: the form we ran (42 questions in 8 sections) and the results (charts, R figures and takeaways from 55 cleaned responses).">
 <link rel="stylesheet" href="../shared/base.css">
 <style>
-  body { margin: 0; padding: 0 0 64px; overflow-wrap: break-word; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  body { margin: 0; overflow-wrap: break-word; color: var(--text-on-light); background: var(--peach); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; min-width: 0; }
 
-  header.hero { background: var(--mango); color: var(--ink); padding: 36px 0 28px; margin-bottom: 18px; border-bottom: 6px solid var(--ink); }
-  header.hero .wrap { display: flex; flex-direction: column; gap: 10px; }
-  .kicker { font-size: 14px; font-weight: 700; color: var(--soil); margin: 0; }
-  h1 { font-size: clamp(30px, 6vw, 44px); color: var(--ink); }
-  .lede { font-size: 17px; max-width: 64ch; color: #3d2a1a; line-height: 1.45; margin: 0; }
-  .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-  .links a { color: var(--ink); font-weight: 700; text-decoration: none; background: var(--white); padding: 10px 16px; border-radius: 999px; border: 2px solid var(--ink); }
+  /* ============ 1. PAGE CHROME: charcoal nav + footer, written inline because
+     ../site/chrome.js builds links relative to /site/ and this page lives in /survey/ ============ */
+  .nav { position: sticky; top: 0; z-index: 60; background: var(--charcoal); border-bottom: 1px solid var(--rule); }
+  .nav-inner { max-width: 1120px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 18px; min-width: 0; }
+  .nav-logo { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; text-decoration: none; min-height: 44px; min-width: 0; }
+  .brandmark { display: inline-flex; align-items: center; color: var(--peach); font-family: var(--font-display); font-weight: 800; }
+  .brandmark img { height: 44px; width: auto; display: block; border-radius: 10px; }
+  .brandmark .bm-text { display: none; letter-spacing: -0.01em; font-size: 22px; }
+  .brandmark.txt img { display: none; }
+  .brandmark.txt .bm-text { display: inline; }
+  .nav-word { font: 400 26px/1 var(--font-slab); color: var(--peach); white-space: nowrap; margin-left: 2px; }
+  .nav-links { display: flex; gap: 4px; flex-wrap: wrap; min-width: 0; }
+  .nav-link { color: var(--peach); text-decoration: none; font-weight: 600; font-size: 16px; padding: 10px 12px; border-radius: 8px; min-height: 44px; line-height: 24px; transition: color .18s, background-color .18s; }
+  .nav-link:hover { color: var(--paper); }
+  .nav-link.cur { color: var(--paper); background: rgba(242, 217, 194, .14); }
+  .nav-order { padding: .55em 1.2em; min-height: 44px; }
+  @media (max-width: 560px) {
+    .nav-inner { gap: 8px; flex-wrap: wrap; }
+    .nav-order { order: 2; }
+    .nav-word { font-size: 20px; }
+    .nav-links { order: 3; flex-basis: 100%; }
+    .nav-link { padding: 8px 10px; font-size: 15px; }
+  }
 
-  .mode-bar { padding: 4px 0 18px; }
-  .mode-toggle { display: flex; max-width: 560px; border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--white); }
-  .mode-toggle button { flex: 1 1 0; min-height: 58px; border: 0; background: transparent; color: var(--ink);
-    font-family: var(--font-display); font-size: clamp(18px, 4vw, 24px); font-weight: 900; padding: 12px 10px; }
-  .mode-toggle button[aria-selected="true"] { background: var(--mango); }
-  .mode-toggle button:hover { background: var(--mango-soft); }
-  .mode-toggle button[aria-selected="true"]:hover { background: var(--mango); }
+  /* ============ 2. HERO: charcoal + grain, one hairline stat row ============ */
+  .hero { position: relative; overflow: clip; background: var(--charcoal); color: var(--text-on-dark); }
+  .hero .wrap { padding-top: 56px; padding-bottom: 52px; }
+  .kicker { font-size: 14px; font-weight: 600; color: var(--text-on-dark-soft); margin: 0; }
+  .hero h1 { font-size: clamp(44px, 7vw, 84px); color: var(--peach); margin: 10px 0 0; }
+  .hero .lede { font-size: clamp(16px, 1.9vw, 19px); line-height: 1.5; max-width: 56ch; color: var(--text-on-dark-soft); margin: 14px 0 0; }
+  .hero-link-row { margin: 16px 0 0; }
+  .hero-link-row a { color: var(--peach); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+  .hero-link-row a:hover { color: var(--paper); }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 34px; }
+  .stat-cell { border-left: 1px solid var(--rule); padding: 2px 26px; min-width: 0; }
+  .stat-cell:first-child { border-left: none; padding-left: 0; }
+  .stat-num { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 5vw, 62px); line-height: 1; color: var(--peach); margin: 0; }
+  .stat-cap { margin: 8px 0 0; font-size: 15px; font-weight: 500; color: var(--text-on-dark-soft); max-width: 16em; }
+  @media (max-width: 720px) {
+    .stats-row { grid-template-columns: 1fr; margin-top: 20px; }
+    .stat-cell { border-left: none; padding: 16px 0; border-top: 1px solid var(--rule); }
+    .stat-cell:first-child { border-top: none; padding-top: 0; }
+  }
 
-  .panel { padding-bottom: 8px; }
+  /* ============ 3. THE FORM / THE RESULTS: sticky segmented control ============ */
+  .mode-bar { position: sticky; top: 65px; z-index: 40; background: var(--peach); border-bottom: 1px solid var(--rule-ink); }
+  .mode-bar-inner { padding-top: 12px; padding-bottom: 12px; }
+  .mode-toggle { display: flex; width: 100%; max-width: 560px; border: 1px solid var(--rule-ink); border-radius: 999px; overflow: hidden; background: var(--paper); }
+  .mode-toggle button { flex: 1 1 0; min-height: 48px; border: 0; background: transparent; color: var(--text-on-light);
+    font-family: var(--font-body); font-size: 16px; font-weight: 600; padding: 10px; transition: background-color .18s, color .18s; }
+  .mode-toggle button + button { border-left: 1px solid var(--rule-ink); }
+  .mode-toggle button[aria-selected="true"] { background: var(--charcoal); color: var(--peach); }
+  .mode-toggle button:hover:not([aria-selected="true"]) { background: var(--paper-2); }
+  @media (max-width: 560px) { .mode-bar { top: 124px; } }
+
+  /* ============ 4. PANELS AND HEADINGS ============ */
+  .panel { margin-top: 26px; padding-bottom: 8px; }
   .panel:focus { outline: none; }
-  .panel:focus-visible { outline: 3px solid var(--leaf); outline-offset: 4px; }
-  .panel > h2 { font-size: clamp(24px, 5vw, 32px); color: var(--berry); margin: 0 0 8px; }
-  .panel .intro { font-size: 16px; line-height: 1.5; margin: 0 0 20px; max-width: 68ch; }
+  .panel:focus-visible { outline: 2px solid var(--straw); outline-offset: 4px; }
+  .panel > h2 { font-size: clamp(30px, 4.5vw, 46px); color: var(--text-on-light); margin: 0 0 10px; }
+  .panel .intro { font-size: 16px; line-height: 1.55; margin: 0 0 8px; max-width: 68ch; color: var(--text-on-light-soft); }
+  h3.sub { font-size: clamp(24px, 3.2vw, 34px); color: var(--text-on-light); margin: 44px 0 8px; padding-top: 26px; border-top: 1px solid var(--rule-ink); }
+  p.note-soft { font-size: 14px; color: var(--text-on-light-soft); line-height: 1.5; margin: 0 0 14px; max-width: 68ch; }
 
-  h3.sub { font-size: 22px; margin: 26px 0 10px; }
-  p.note-soft { font-size: 14px; color: var(--ink-soft); line-height: 1.45; margin: 0 0 12px; max-width: 68ch; }
+  /* ============ 5. HOW THE FORM WORKS: vertical timeline ============ */
+  .flow { position: relative; display: flex; flex-direction: column; gap: 14px; margin: 20px 0 10px; padding-left: 36px; counter-reset: step; }
+  .flow::before { content: ""; position: absolute; left: 13px; top: 14px; bottom: 14px; width: 1px; background: var(--rule-ink); }
+  .flow-step { position: relative; background: var(--paper); border: 1px solid var(--rule-ink); border-radius: var(--radius-lg); padding: 14px 18px; min-width: 0; }
+  .flow-step::before { counter-increment: step; content: counter(step); position: absolute; left: -36px; top: 14px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--charcoal); color: var(--peach); font: 700 13px/26px var(--font-body); text-align: center; }
+  .flow-step h3 { font-size: 20px; margin: 0 0 4px; color: var(--text-on-light); }
+  .flow-step p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-on-light-soft); }
+  .flow-step ol.flow-sec { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; counter-reset: sec; }
+  .flow-step ol.flow-sec li { counter-increment: sec; display: flex; align-items: baseline; gap: 10px; padding: 9px 16px 9px 0;
+    border-bottom: 1px solid var(--rule-ink); font-size: 15px; font-weight: 600; color: var(--text-on-light); }
+  .flow-step ol.flow-sec li:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--rule-ink); }
+  .flow-step ol.flow-sec li::before { content: counter(sec); font-family: var(--font-display); font-weight: 800; color: var(--straw); min-width: 1.1em; }
+  .flow-step ul { margin: 8px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.55; color: var(--text-on-light); }
+  .flow-kept { margin: 10px 0 0; font-size: 15px; color: var(--text-on-light); }
+  .flow-kept b { color: var(--straw); }
+  .flow-branch { margin: 10px 0 0; padding: 10px 14px; background: var(--paper-2); border-radius: var(--radius); }
+  .flow-branch p { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-on-light); }
+  .flow-end::before { background: var(--straw); }
+  @media (max-width: 520px) {
+    .flow { padding-left: 30px; gap: 10px; }
+    .flow::before { left: 11px; }
+    .flow-step { padding: 12px 14px; }
+    .flow-step::before { left: -30px; width: 22px; height: 22px; font: 700 12px/22px var(--font-body); }
+    .flow-step ol.flow-sec { grid-template-columns: 1fr; }
+    .flow-step ol.flow-sec li:nth-child(even) { padding-left: 0; border-left: none; }
+  }
 
-  .flow { display: flex; flex-direction: column; margin: 8px 0 26px; }
-  .flow-step { background: var(--white); border: 3px solid var(--ink); border-radius: 14px; padding: 12px 16px; }
-  .flow-step h3 { font-size: 20px; margin: 0 0 4px; }
-  .flow-step p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
-  .flow-step ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; columns: 2; column-gap: 24px; }
-  .flow-step ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
-  .flow-branch { border: 2px dashed var(--berry); background: #F5E3D6; border-radius: 12px; padding: 10px 14px; margin: 10px 0 0 20px; }
-  .flow-branch p { margin: 0; font-size: 14px; color: var(--berry); font-weight: 700; line-height: 1.4; }
-  .flow-arrow { display: flex; justify-content: center; padding: 4px 0; }
-  .flow-end { border-color: var(--leaf); border-width: 4px; }
-  .flow-end h3 { color: var(--leaf-dark); }
-
-  details.sec { background: var(--white); border: 3px solid var(--ink); border-radius: var(--radius); padding: 0 16px 10px; margin: 0 0 14px; }
-  details.sec > summary { cursor: pointer; font-family: var(--font-display); font-size: clamp(19px, 4vw, 24px); font-weight: 900; padding: 14px 0; }
-  details.sec > summary:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; border-radius: 6px; }
-  .sec-note { font-size: 14px; color: var(--ink-soft); line-height: 1.45; margin: 0 0 12px; }
-
-  article.q { background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 12px; margin: 0 0 10px; }
+  /* ============ 6. THE 8 SECTIONS: hairline summary cards, questions as editorial rows ============ */
+  details.sec { background: var(--paper); border: 1px solid var(--rule-ink); border-radius: var(--radius-lg); padding: 0 18px 14px; margin: 0 0 14px; }
+  details.sec > summary { cursor: pointer; font-family: var(--font-display); font-weight: 800; font-size: clamp(20px, 3vw, 25px);
+    padding: 15px 0; display: flex; align-items: baseline; gap: 12px; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary:focus-visible { outline: 2px solid var(--straw); outline-offset: 2px; border-radius: 6px; }
+  .sec-no { color: var(--straw); }
+  .sec-note { font-size: 14px; color: var(--text-on-light-soft); line-height: 1.5; margin: 0 0 12px; max-width: 68ch; }
+  article.q { border-top: 1px solid var(--rule-ink); padding: 12px 0 16px; margin: 0; }
   .qhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
-  .qnum { font-size: 13px; font-weight: 700; color: var(--white); background: var(--ink); padding: 2px 10px; border-radius: 999px; }
-  .chip { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--mango-soft); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--mango); }
-  .chip.badge { background: var(--gold); border-color: var(--ink); }
-  .chip.badge.attn { background: #F6C7D3; border-color: var(--berry); color: var(--berry); }
-  .qtext { font-weight: 700; font-size: 16px; margin: 4px 0; line-height: 1.35; }
-  .qmeta { font-size: 13px; color: var(--ink-soft); margin: 0 0 8px; }
-  .opts { display: flex; flex-direction: column; gap: 5px; padding: 0; margin: 0; list-style: none; }
-  .opts li { background: var(--white); border: 1px solid var(--mango-soft); border-radius: 9px; padding: 7px 10px; font-size: 14px; line-height: 1.35; }
-  .callout { margin: 6px 0 8px; padding: 8px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; line-height: 1.4; }
-  .callout.screen { background: #FFF3CD; border: 1px solid #D9A500; color: #6B4A00; }
-  .callout.attn { background: #F5E3D6; border: 1px solid var(--berry); color: var(--berry); }
-  .note { font-size: 13px; color: var(--ink-soft); margin: 6px 0 0; line-height: 1.4; }
-  .stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 22px; }
-  .stat { flex: 1 1 190px; background: var(--white); border: 3px solid var(--ink); border-radius: var(--radius); padding: 14px 16px; }
-  .stat .num { font-family: var(--font-display); font-size: clamp(32px, 7vw, 42px); font-weight: 900; line-height: 1.05; }
-  .stat .lbl { font-size: 14px; font-weight: 700; margin-top: 4px; }
-  .stat .sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+  .qnum { font-size: 13px; font-weight: 700; color: var(--charcoal); font-variant-numeric: tabular-nums; }
+  .chip { font-size: 12px; font-weight: 600; color: var(--text-on-light-soft); padding: 2px 10px; border-radius: 999px; border: 1px solid var(--rule-ink); background: transparent; }
+  .chip.badge { color: var(--charcoal); border-color: var(--charcoal); }
+  .chip.badge.attn { color: var(--straw); border-color: var(--straw); }
+  .qtext { font-weight: 600; font-size: 16px; margin: 4px 0; line-height: 1.4; max-width: 68ch; }
+  .qmeta { font-size: 13px; color: var(--text-on-light-soft); margin: 0 0 8px; }
+  .opts { display: flex; flex-direction: column; gap: 5px; padding: 0; margin: 0; list-style: none; max-width: 52ch; }
+  .opts li { border: 1px solid var(--rule-ink); border-radius: 8px; padding: 7px 10px; font-size: 14px; line-height: 1.4; background: transparent; }
+  .callout { margin: 6px 0 8px; padding: 8px 12px; border-radius: var(--radius); font-size: 14px; font-weight: 600; line-height: 1.4; max-width: 68ch; }
+  .callout.screen { background: var(--paper-2); border-left: 2px solid var(--charcoal); color: var(--text-on-light); }
+  .callout.attn { background: var(--paper-2); border-left: 2px solid var(--straw); color: var(--straw); }
+  .note { font-size: 13px; color: var(--text-on-light-soft); margin: 6px 0 0; line-height: 1.4; max-width: 68ch; }
 
-  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; border: 0; }
-  .topics button { min-height: 44px; border: 2px solid var(--ink); background: var(--white); color: var(--ink);
-    font-weight: 700; font-size: 15px; border-radius: 999px; padding: 8px 14px; }
-  .topics button[aria-selected="true"] { background: var(--ink); color: var(--cream); }
-  .topics button:hover { background: var(--mango-soft); }
-  .topics button[aria-selected="true"]:hover { background: var(--ink); }
+  /* ============ 7. RESULTS: hairline-separated facts row, Fraunces numerals ============ */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 22px 0 28px; }
+  .stat { border-left: 1px solid var(--rule-ink); padding: 4px 22px; min-width: 0; }
+  .stat:first-child { border-left: none; padding-left: 0; }
+  .stat .num { font-family: var(--font-display); font-weight: 800; font-size: clamp(32px, 5vw, 52px); line-height: 1.05; color: var(--text-on-light); }
+  .stat .lbl { font-size: 15px; font-weight: 600; margin-top: 8px; }
+  .stat .sub { font-size: 13px; color: var(--text-on-light-soft); margin-top: 2px; line-height: 1.35; }
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: 1fr 1fr; row-gap: 6px; }
+    .stat:nth-child(odd) { border-left: none; padding-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--rule-ink); padding-top: 12px; }
+  }
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr; row-gap: 0; }
+    .stat { border-left: none; padding: 14px 0; border-top: 1px solid var(--rule-ink); }
+    .stat:first-child { border-top: none; padding-top: 0; }
+  }
 
-  .topic-panel { padding-bottom: 10px; }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; border: 0; }
+  .topics button { min-height: 44px; border: 1px solid var(--rule-ink); background: transparent; color: var(--text-on-light);
+    font-weight: 600; font-size: 15px; border-radius: 999px; padding: 8px 16px; transition: border-color .18s, background-color .18s, color .18s; }
+  .topics button[aria-selected="true"] { background: var(--charcoal); border-color: var(--charcoal); color: var(--peach); }
+  .topics button:hover:not([aria-selected="true"]) { border-color: var(--charcoal); }
+
+  .topic-panel { margin-top: 18px; padding-bottom: 10px; }
   .topic-panel:focus { outline: none; }
-  .topic-panel:focus-visible { outline: 3px solid var(--leaf); outline-offset: 4px; }
-  .topic-panel h3 { font-size: clamp(22px, 5vw, 28px); color: var(--berry); margin: 0 0 6px; }
+  .topic-panel:focus-visible { outline: 2px solid var(--straw); outline-offset: 4px; }
+  .topic-panel h3 { font-size: clamp(22px, 3vw, 30px); color: var(--text-on-light); margin: 0 0 6px; }
 
-  .chart-block { background: var(--white); border: 3px solid var(--ink); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; }
-  .chart-block h4 { font-family: var(--font-display); font-size: 20px; margin: 0 0 2px; }
-  .chart-n { font-size: 13px; color: var(--ink-soft); margin: 8px 0 10px; }
-  .chart-hint { font-size: 13px; color: var(--ink-soft); margin: 0 0 10px; }
-
+  /* ============ 8. CHARTS: paper blocks on the peach ground, muted palette fills ============ */
+  .chart-block { background: var(--paper); border: 1px solid var(--rule-ink); border-radius: var(--radius-lg); padding: 16px 18px; margin: 0 0 16px; min-width: 0; }
+  .chart-block h4 { font-size: 20px; margin: 0 0 2px; color: var(--text-on-light); }
+  .chart-n { font-size: 13px; color: var(--text-on-light-soft); margin: 8px 0 10px; max-width: 68ch; }
+  .chart-hint { font-size: 13px; color: var(--text-on-light-soft); margin: 0 0 10px; max-width: 68ch; }
   .bar-row { position: relative; margin: 0; padding: 6px 8px; border-radius: 10px; }
-  .bar-row:hover, .bar-row:focus, .bar-row.open { background: #FBE9D4; }
+  .bar-row:hover, .bar-row:focus, .bar-row.open { background: var(--paper-2); }
   .bar-row:focus { outline: none; }
-  .bar-row:focus-visible { outline: 3px solid var(--leaf); outline-offset: 1px; }
+  .bar-row:focus-visible { outline: 2px solid var(--straw); outline-offset: 1px; }
   .bar-top { display: flex; gap: 10px; align-items: baseline; }
-  .bar-label { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.3; }
-  .bar-pct { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 15px; }
-  .bar-track { height: 10px; background: #EADDC7; border: 1px solid var(--ink); border-radius: 6px; overflow: hidden; margin-top: 5px; }
-  .bar-fill { height: 100%; background: var(--mango); }
+  .bar-label { flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 1.35; }
+  .bar-pct { flex: 0 0 auto; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 15px; }
+  .bar-track { height: 10px; background: var(--peach); border: 1px solid var(--rule-ink); border-radius: 6px; overflow: hidden; margin-top: 5px; }
+  .bar-fill { height: 100%; background: var(--charcoal); }
+  /* one hue per chart block, all from the muted palette (price and intent keep the straw accent) */
+  #chart-candidates .bar-fill, #chart-intent .bar-fill { background: var(--straw); }
+  #chart-fruit .bar-fill { background: var(--p-mango); }
+  #chart-veg .bar-fill { background: var(--p-matcha); }
+  #chart-addons .bar-fill { background: var(--p-berry); }
+  #chart-base .bar-fill { background: var(--p-plum); }
   .bar-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .bar-row:hover .bar-detail, .bar-row:focus .bar-detail, .bar-row.open .bar-detail {
     position: static; width: auto; height: auto; clip-path: none; white-space: normal;
-    font-size: 13px; color: var(--ink-soft); margin-top: 4px; line-height: 1.35;
+    font-size: 13px; color: var(--text-on-light-soft); margin-top: 4px; line-height: 1.35;
   }
 
-  .price-rows { display: flex; flex-direction: column; gap: 10px; margin: 0 0 8px; }
-  .price-row { background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; padding: 10px 12px; }
-  .price-row .pr-name { font-weight: 700; font-size: 15px; }
-  .price-row .pr-main { font-family: var(--font-display); font-size: 28px; font-weight: 900; }
-  .price-row .pr-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.4; }
+  .price-rows { display: flex; flex-direction: column; margin: 0 0 8px; }
+  .price-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--rule-ink); }
+  .price-row .pr-name { font-weight: 600; font-size: 15px; }
+  .price-row .pr-main { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 3vw, 27px); color: var(--straw); margin-left: auto; white-space: nowrap; }
+  .price-row .pr-sub { flex-basis: 100%; font-size: 13px; color: var(--text-on-light-soft); line-height: 1.45; }
 
-  .dc-wrap { margin: 0 0 8px; }
-  .dc-svg { width: 100%; height: auto; display: block; background: var(--cream); border: 2px solid var(--ink); border-radius: 12px; touch-action: none; cursor: crosshair; }
-  .dc-svg:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
-  .dc-readout { font-family: var(--font-display); font-size: clamp(20px, 4.5vw, 26px); font-weight: 900; margin: 10px 0 4px; }
+  .dc-wrap { margin: 0 0 8px; min-width: 0; }
+  .dc-svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1px solid var(--rule-ink); border-radius: var(--radius-lg); touch-action: none; cursor: crosshair; }
+  .dc-svg:focus-visible { outline: 2px solid var(--straw); outline-offset: 2px; }
+  .dc-readout { font-family: var(--font-display); font-weight: 800; font-size: clamp(20px, 4vw, 26px); margin: 10px 0 4px; color: var(--text-on-light); }
 
   .figs { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
-  button.fig-thumb { border: 2px solid var(--ink); background: var(--white); border-radius: 12px; padding: 6px; cursor: pointer; }
-  button.fig-thumb:hover { background: var(--mango-soft); }
+  button.fig-thumb { border: 1px solid var(--rule-ink); background: var(--paper); border-radius: var(--radius); padding: 8px; cursor: pointer;
+    transition: transform .18s ease-out, background-color .18s; }
+  button.fig-thumb:hover { background: var(--paper-2); transform: translateY(-2px); }
   button.fig-thumb img { display: block; width: clamp(112px, 26vw, 160px); height: auto; border-radius: 6px; }
-  button.fig-thumb .fig-cap { display: block; font-size: 12px; color: var(--ink-soft); max-width: 160px; margin-top: 4px; line-height: 1.3; }
+  button.fig-thumb .fig-cap { display: block; font-size: 12px; color: var(--text-on-light-soft); max-width: 160px; margin-top: 6px; line-height: 1.3; }
 
-  .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(37, 41, 43, .88); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .lightbox { position: fixed; inset: 0; z-index: 70; background: rgba(37, 41, 43, .9); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .lightbox[hidden] { display: none; }
-  .lb-inner { background: var(--cream); border: 3px solid var(--ink); border-radius: 18px; padding: 14px; max-width: 96vw; max-height: 92vh; overflow: auto; }
-  .lb-inner img { display: block; max-width: min(1100px, 90vw); width: 100%; height: auto; border-radius: 8px; }
-  .lb-inner img:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+  .lb-inner { background: var(--paper); border: 1px solid var(--rule-ink); border-radius: var(--radius-lg); padding: 14px; max-width: 96vw; max-height: 92vh; overflow: auto; }
+  .lb-inner img { display: block; max-width: min(1100px, 90vw); width: 100%; height: auto; border-radius: 8px; margin: 0 auto; }
+  .lb-inner img:focus-visible { outline: 2px solid var(--straw); outline-offset: 2px; }
   .lb-bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 10px; flex-wrap: wrap; }
-  .lb-cap { font-size: 14px; color: var(--ink); line-height: 1.4; flex: 1 1 200px; }
-  .lb-close { min-height: 44px; min-width: 44px; border: 2px solid var(--ink); background: var(--mango); color: var(--ink); font-weight: 700; border-radius: 999px; padding: 8px 18px; }
+  .lb-cap { font-size: 14px; color: var(--text-on-light-soft); line-height: 1.4; flex: 1 1 200px; margin: 0; }
+  .lb-close { min-height: 44px; min-width: 44px; border: 1px solid transparent; background: var(--straw); color: var(--paper); font-weight: 600; border-radius: 999px; padding: 8px 18px; transition: background-color .18s; }
+  .lb-close:hover { background: #9E2F28; }
 
-  .takeaways { background: var(--white); border: 3px solid var(--ink); border-left: 10px solid var(--gold); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; }
-  .takeaways h4 { font-family: var(--font-display); font-size: 20px; margin: 0 0 8px; }
+  .takeaways { background: var(--paper); border: 1px solid var(--rule-ink); border-left: 3px solid var(--charcoal); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 16px; min-width: 0; }
+  .takeaways h4 { font-size: 20px; margin: 0 0 8px; color: var(--text-on-light); }
   .takeaways ul { margin: 0; padding-left: 20px; }
-  .takeaways li { font-size: 15px; line-height: 1.5; margin: 0 0 10px; }
-  .takeaways .who { color: var(--ink-soft); font-size: 13px; }
-  .limits { background: #F5E3D6; border: 3px solid var(--berry); border-radius: var(--radius); padding: 14px 16px; margin: 22px 0 0; }
-  .limits h3 { font-size: 22px; color: var(--berry); margin: 0 0 6px; }
-  .limits p { font-size: 15px; line-height: 1.5; margin: 0; }
+  .takeaways li { font-size: 15px; line-height: 1.55; margin: 0 0 10px; color: var(--text-on-light); max-width: 68ch; }
+  .takeaways .who { color: var(--text-on-light-soft); font-size: 13px; }
 
-  footer.page { margin-top: 26px; font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--mango-soft); padding-top: 18px; line-height: 1.5; }
-  footer.page a { color: var(--berry); font-weight: 700; }
+  .limits { background: var(--paper); border: 1px solid var(--rule-ink); border-left: 3px solid var(--straw); border-radius: var(--radius); padding: 14px 16px; margin: 26px 0 0; }
+  .limits h3 { font-size: clamp(20px, 2.6vw, 26px); color: var(--text-on-light); margin: 0 0 6px; }
+  .limits p { font-size: 15px; line-height: 1.55; margin: 0; color: var(--text-on-light); max-width: 68ch; }
 
-  :focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+  /* ============ 9. SOURCE NOTE + SITE FOOTER ============ */
+  .src-note { border-top: 1px solid var(--rule-ink); margin-top: 40px; padding: 18px 0 44px; font-size: 13px; color: var(--text-on-light-soft); line-height: 1.6; }
+  .src-note p { margin: 0; max-width: 68ch; }
+  .src-note a { color: var(--text-on-light); font-weight: 600; }
+  .foot { background: var(--charcoal); color: var(--text-on-dark); padding: 44px 0 52px; }
+  .foot-grid { display: grid; gap: 16px; }
+  .foot-logo { margin: 0; }
+  .foot-logo .brandmark img { height: 56px; border-radius: 12px; }
+  .foot-logo .brandmark .bm-text { font-size: 34px; }
+  .foot-pickup { margin: 0; font-size: 15px; color: var(--text-on-dark-soft); font-weight: 500; max-width: 44em; }
+  .foot-links { display: flex; gap: 6px 20px; flex-wrap: wrap; }
+  .foot-link { color: var(--peach); text-decoration: underline; text-underline-offset: 4px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+  .foot-link:hover { color: var(--paper); }
+  @media (max-width: 560px) {
+    .foot-links { flex-direction: column; gap: 6px; align-items: flex-start; }
+  }
 
-  @media (max-width: 520px) {
-    .flow-step ol { columns: 1; }
-    .flow-branch { margin-left: 8px; }
+  :focus-visible { outline: 2px solid var(--straw); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel:not([hidden]) { animation: panelIn .26s ease-out; }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
@@ -155,21 +248,50 @@
 </head>
 <body>
 
-<header class="hero">
+<header class="nav on-dark dark">
+  <div class="nav-inner">
+    <a class="nav-logo" href="../index.html" aria-label="CUE — home">
+      <span class="brandmark">
+        <img src="../assets/img/cue-logo.png" alt="CUE logo sticker" onerror="this.parentNode.classList.add('txt')">
+        <span class="bm-text">CUE</span>
+      </span>
+      <span class="nav-word">Smoothie</span>
+    </a>
+    <nav class="nav-links" aria-label="Site">
+      <a class="nav-link" href="../site/menu.html">Menu</a>
+      <a class="nav-link" href="../site/story.html">Our story</a>
+      <a class="nav-link" href="../site/find.html">Find us</a>
+      <a class="nav-link cur" href="index.html" aria-current="page">Survey</a>
+    </nav>
+    <a class="btn nav-order" href="../order/index.html">Order ahead</a>
+  </div>
+</header>
+
+<header class="hero grain">
   <div class="wrap">
-    <p class="kicker">CUE · CUHK smoothie study</p>
+    <p class="kicker">Survey</p>
     <h1>The survey behind CUE</h1>
-    <p class="lede">72 responses, 55 kept after cleaning, 42 questions in 8 sections, run on Google Forms. Two views: the form we ran, and what the answers say. Read-only; answers are not collected here.</p>
-    <div class="links">
-      <a href="../index.html">Back to CUE</a>
-      <a href="../site/index.html">Pitch site</a>
-      <a href="../deck/index.html">Open the deck</a>
+    <p class="lede">Two views: the form we ran, and what the answers say. Read-only; answers are not collected here.</p>
+    <p class="hero-link-row"><a href="../deck/index.html">Open the pitch deck</a></p>
+    <div class="stats-row">
+      <div class="stat-cell">
+        <p class="stat-num">72</p>
+        <p class="stat-cap">responses came in</p>
+      </div>
+      <div class="stat-cell">
+        <p class="stat-num">55</p>
+        <p class="stat-cap">kept after cleaning</p>
+      </div>
+      <div class="stat-cell">
+        <p class="stat-num">42</p>
+        <p class="stat-cap">questions in 8 sections</p>
+      </div>
     </div>
   </div>
 </header>
 
-<div class="wrap">
-  <div class="mode-bar">
+<div class="mode-bar">
+  <div class="wrap mode-bar-inner">
     <div class="mode-toggle" role="tablist" aria-label="Page mode">
       <button type="button" role="tab" id="tab-form" aria-controls="panel-form" aria-selected="true" data-mode="form">The form</button>
       <button type="button" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" tabindex="-1" data-mode="results">The results</button>
@@ -190,9 +312,6 @@
       <h3>72 responses opened the form</h3>
       <p>Google Forms collected the answers. Nobody was paid; this was a convenience sample.</p>
     </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="flow-step">
       <h3>Q1 screening: how often are you on campus?</h3>
       <p>Answering “Rarely or never on campus” ends the form there and then.</p>
@@ -200,12 +319,9 @@
         <p>Form ends: <span id="funnel-screened">4</span> people were not eligible.</p>
       </div>
     </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="flow-step">
       <h3>Eight sections run in order</h3>
-      <ol>
+      <ol class="flow-sec">
         <li>Eligibility</li>
         <li>Drink habits and spend</li>
         <li>Importance of six factors</li>
@@ -216,36 +332,21 @@
         <li>Demographics</li>
       </ol>
     </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="flow-step">
       <h3>Hidden attention check</h3>
       <p>Buried inside the agreement statements: one statement tells people to pick Disagree. It sits between ordinary statements and looks like one of them.</p>
-    </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <div class="flow-step">
       <h3>Price and intent</h3>
       <p>What people would pay for a drink, what they would pay for their own smoothie build, and how likely they would be to buy it.</p>
     </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="flow-step">
       <h3>Free text</h3>
       <p>Two open questions: why that price and intent, and anything else. Optional writing, coded later into themes.</p>
     </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
     <div class="flow-step">
       <h3>Demographics</h3>
       <p>Gender, home region, and whether they live on campus. Last, so it cannot colour the earlier answers.</p>
-    </div>
-    <div class="flow-arrow" aria-hidden="true">
-      <svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 2 v20 M5 16 l8 10 8-10" fill="none" stroke="#25292B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <div class="flow-step flow-end">
       <h3>Cleaning steps</h3>
@@ -255,14 +356,14 @@
         <li>Not duplicates: <b>66</b></li>
         <li>Passed attention check: <b>55</b></li>
       </ul>
-      <p style="margin-top:8px">Kept for analysis: <b id="funnel-kept">55</b> people.</p>
+      <p class="flow-kept">Kept for analysis: <b id="funnel-kept">55</b> people.</p>
     </div>
   </div>
 
   <h3 class="sub">The 8 sections, every question</h3>
   <p class="note-soft">Wording, type and options as respondents saw them. Open a section to read its questions.</p>
   <details class="sec" id="sec-eligibility" open>
-    <summary>1 · Eligibility</summary>
+    <summary><span class="sec-no">1</span>Eligibility</summary>
     <p class="sec-note">Who was allowed into the study.</p>
 
     <article class="q">
@@ -295,7 +396,7 @@
   </details>
 
   <details class="sec" id="sec-habits">
-    <summary>2 · Drink habits and spend</summary>
+    <summary><span class="sec-no">2</span>Drink habits and spend</summary>
     <p class="sec-note">How respondents buy drinks on campus today.</p>
 
     <article class="q">
@@ -369,7 +470,7 @@
     </article>
   </details>
   <details class="sec" id="sec-importance">
-    <summary>3 · Importance of six factors</summary>
+    <summary><span class="sec-no">3</span>Importance of six factors</summary>
     <p class="sec-note">Respondents allocated 100 points across six factors: Taste, Healthiness, Price, Convenience of location, Waiting time / queue length, Freshness of ingredients. 100-point allocation · 67 answered (all), 55 (cleaned).</p>
 
     <article class="q">
@@ -386,7 +487,7 @@
   </details>
 
   <details class="sec" id="sec-agreement">
-    <summary>4 · Agreement statements</summary>
+    <summary><span class="sec-no">4</span>Agreement statements</summary>
     <p class="sec-note">Level of agreement, 1 to 5 rating (Strongly disagree, Disagree, Neutral, Agree, Strongly agree). One statement is the hidden attention check.</p>
 
     <article class="q">
@@ -470,7 +571,7 @@
     </article>
   </details>
   <details class="sec" id="sec-product">
-    <summary>5 · Product choices and place</summary>
+    <summary><span class="sec-no">5</span>Product choices and place</summary>
     <p class="sec-note">What goes in the cup and where to buy.</p>
 
     <article class="q">
@@ -529,7 +630,7 @@
   </details>
 
   <details class="sec" id="sec-price">
-    <summary>6 · Price and purchase intent</summary>
+    <summary><span class="sec-no">6</span>Price and purchase intent</summary>
     <p class="sec-note">Price anchors and purchase intent.</p>
 
     <article class="q">
@@ -560,7 +661,7 @@
   </details>
 
   <details class="sec" id="sec-freetext">
-    <summary>7 · Free text</summary>
+    <summary><span class="sec-no">7</span>Free text</summary>
     <p class="sec-note">Open responses.</p>
 
     <article class="q">
@@ -579,7 +680,7 @@
   </details>
 
   <details class="sec" id="sec-demographics">
-    <summary>8 · Demographics</summary>
+    <summary><span class="sec-no">8</span>Demographics</summary>
     <p class="sec-note">Who responded.</p>
 
     <article class="q">
@@ -1033,7 +1134,7 @@
   </div>
 </section>
 
-<footer class="page">
+<footer class="src-note">
   <a href="../index.html">Back to CUE</a>
   <p>Question wording, types and answer options come from the questionnaire. Charts are drawn from content/data.js; figures and takeaways come from the team's R analysis.</p>
 </footer>
@@ -1049,6 +1150,26 @@
     </div>
   </div>
 </div>
+
+<footer class="foot on-dark dark">
+  <div class="wrap foot-grid">
+    <p class="foot-logo">
+      <span class="brandmark">
+        <img src="../assets/img/cue-logo.png" alt="CUE logo sticker" onerror="this.parentNode.classList.add('txt')">
+        <span class="bm-text">CUE</span>
+      </span>
+    </p>
+    <nav class="foot-links" aria-label="Site links">
+      <a class="foot-link" href="../index.html">Home</a>
+      <a class="foot-link" href="../site/menu.html">Menu</a>
+      <a class="foot-link" href="../site/story.html">Our story</a>
+      <a class="foot-link" href="../site/find.html">Find us</a>
+      <a class="foot-link" href="../order/index.html">Order ahead</a>
+      <a class="foot-link" href="../deck/index.html">Watch the pitch</a>
+    </nav>
+    <p class="foot-pickup">Find us at the YIA Building, ground floor, next to the stairwell.</p>
+  </div>
+</footer>
 
 <script src="../content/data.js"></script>
 <script>
@@ -1296,18 +1417,18 @@
       ' aria-label="Price marker on the demand curve" aria-valuemin="' + P_MIN + '" aria-valuemax="' + P_MAX + '"' +
       ' aria-valuenow="' + dcPrice + '" aria-valuetext="' + dcReadout(dcPrice) + '">';
     yTicks.forEach(function (t) {
-      svgHtml += '<line x1="' + L + '" y1="' + dcY(t) + '" x2="' + RT + '" y2="' + dcY(t) + '" stroke="#E0CFAF" stroke-width="1"/>';
-      svgHtml += '<text x="' + (L - 8) + '" y="' + (dcY(t) + 4) + '" text-anchor="end" font-size="13" fill="#6E6258">' + Math.round(t * 100) + '%</text>';
+      svgHtml += '<line x1="' + L + '" y1="' + dcY(t) + '" x2="' + RT + '" y2="' + dcY(t) + '" style="stroke:var(--rule-ink)" stroke-width="1"/>';
+      svgHtml += '<text x="' + (L - 8) + '" y="' + (dcY(t) + 4) + '" text-anchor="end" font-size="13" style="fill:var(--text-on-light-soft)">' + Math.round(t * 100) + '%</text>';
     });
     xTicks.forEach(function (t) {
-      svgHtml += '<text x="' + dcX(t) + '" y="' + (BT + 22) + '" text-anchor="middle" font-size="13" fill="#6E6258">HK$' + t + '</text>';
+      svgHtml += '<text x="' + dcX(t) + '" y="' + (BT + 22) + '" text-anchor="middle" font-size="13" style="fill:var(--text-on-light-soft)">HK$' + t + '</text>';
     });
-    svgHtml += '<line x1="' + L + '" y1="' + TP + '" x2="' + L + '" y2="' + BT + '" stroke="#25292B" stroke-width="2"/>';
-    svgHtml += '<line x1="' + L + '" y1="' + BT + '" x2="' + RT + '" y2="' + BT + '" stroke="#25292B" stroke-width="2"/>';
-    svgHtml += '<polyline points="' + pts + '" fill="none" stroke="#E08A45" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
-    svgHtml += '<line id="dc-marker" x1="' + dcX(dcPrice) + '" y1="' + TP + '" x2="' + dcX(dcPrice) + '" y2="' + BT + '" stroke="#9A3E4B" stroke-width="2" stroke-dasharray="6 5"/>';
-    svgHtml += '<circle id="dc-dot" cx="' + dcX(dcPrice) + '" cy="' + dcY(dcShareAt(dcPrice)) + '" r="8" fill="#9A3E4B" stroke="#F2D9C2" stroke-width="3"/>';
-    svgHtml += '<text x="' + RT + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" fill="#6E6258">price per cup</text>';
+    svgHtml += '<line x1="' + L + '" y1="' + TP + '" x2="' + L + '" y2="' + BT + '" style="stroke:var(--charcoal)" stroke-width="1.5"/>';
+    svgHtml += '<line x1="' + L + '" y1="' + BT + '" x2="' + RT + '" y2="' + BT + '" style="stroke:var(--charcoal)" stroke-width="1.5"/>';
+    svgHtml += '<polyline points="' + pts + '" fill="none" style="stroke:var(--straw)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+    svgHtml += '<line id="dc-marker" x1="' + dcX(dcPrice) + '" y1="' + TP + '" x2="' + dcX(dcPrice) + '" y2="' + BT + '" style="stroke:var(--charcoal)" stroke-width="2" stroke-dasharray="6 5"/>';
+    svgHtml += '<circle id="dc-dot" cx="' + dcX(dcPrice) + '" cy="' + dcY(dcShareAt(dcPrice)) + '" r="8" style="fill:var(--straw);stroke:var(--paper)" stroke-width="3"/>';
+    svgHtml += '<text x="' + RT + '" y="' + (H - 8) + '" text-anchor="end" font-size="12" style="fill:var(--text-on-light-soft)">price per cup</text>';
     svgHtml += "</svg>";
     host.innerHTML = svgHtml;
 

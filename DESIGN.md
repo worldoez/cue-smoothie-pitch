@@ -1,3 +1,11 @@
+# DECK v3 addendum (2026-11-28): colourful crosshatch for the pitch deck ONLY
+The logo, fonts and the hub/website/order app keep the "printed label" look below. The **pitch deck** gets colour:
+- Each section is its own colour world (deck/engine.js STAGES): Plant apricot #F6C27A, Water rain-blue #9EC9D3, Harvest gold #EFC94C, Blend coral #EE8A78, Pour plum #6C4F9B, Serve leaf green #9CC77F, Cheers straw red #B83A32. Ink stays #25292B, cards stay cream #FFF1DD with a 5px ink border.
+- Rendering = crosshatch (cth9191/animate): outlines boil at 12 fps (`.ink` / filter `#ink-boil`, shared/hatch.js), hatching clipped inside shapes (`Hatch.shade`), write-on strokes (`Hatch.prep/draw`). **Never hatch text, charts or photos.**
+- deck/backdrop.js draws a per-stage backdrop (sun, rain clouds, awning...) as the first child of every slide; it moves only by CSS. Slides must NOT paint a full-bleed background of their own (set `backdrop: false` if they must).
+- Ground bands use `Kit.earth(height, colour)`.
+- Motion: one idea per slide, steps <= 1 s each, stamp/thunk sounds on arrival. Synth section loops live in deck/ambient.js and are replaced by assets/audio/loop-<stage>.mp3 when those files exist. Brand jingle slot: assets/audio/brand-song.mp3 (promo slide). Study track: assets/audio/library-and-latte.mp3 (store-layout slide).
+
 # CUE design direction v2 — "printed label" (2026-11-28)
 
 The logo is the brief: a charcoal speckled sticker, peach ink, thin inset ring, soft Cooper-like lettering, a striped straw, four sparkles. Everything (hub, website, order app, deck) must look like it was printed on that sticker. **Mature, quiet, crafted. Not cartoon, not childish, not "app template".**

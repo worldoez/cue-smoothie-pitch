@@ -1,8 +1,7 @@
 /* Stage 3: HARVEST — STP (Role 3) — slides 10–12 */
 (function () {
   const D = () => CONTENT.data;
-  const field = `<div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:#EBCDB1"></div>
-    <div style="position:absolute;left:0;right:0;bottom:150px;height:3px;background:repeating-linear-gradient(90deg,#25292B 0 26px,transparent 26px 44px)"></div>`;
+  const field = Kit.earth(150, "#C98B4E");
   const PAPER = `#F8EBDA`;
 
   // ---------------- 10. What matters: fruit fills six baskets ----------------
@@ -12,7 +11,7 @@
     html: () => {
       const rows = D()["02_importance"] || [];
       const DOT = ["#E3B23C", "#B5506A", "#E3B23C", "#B5506A"];
-      return `<div style="position:absolute;inset:0;background:${PAPER};color:#25292B">${field}
+      return `<div style="position:absolute;inset:0;color:#25292B">${field}
       <div class="pad" style="bottom:auto">
         <div class="s-kicker" style="color:#B83A32">Harvest: what matters</div>
         <h2 class="s-title tt" style="font-size:104px;margin:12px 0 0;color:#25292B">Taste comes first.</h2>
@@ -50,7 +49,7 @@
     html: () => {
       const it = (D().results || {}).intent || {};
       const segs = D()["05_segments"] || [];
-      return `<div style="position:absolute;inset:0;background:${PAPER};color:#25292B">${field}
+      return `<div style="position:absolute;inset:0;color:#25292B">${field}
       <div class="pad" style="right:1000px">
         <div class="s-kicker" style="color:#B83A32">Harvest: would they buy?</div>
         <h2 class="s-title tt" style="font-size:104px;margin:12px 0 30px;color:#25292B">7 in 10 said yes.</h2>
@@ -91,32 +90,31 @@
   });
 
   // ---------------- 12. Target + position: the spotlight ----------------
-  const POS = "For CUHK students who want fresh fruit that tastes great between classes, CUE is the smoothie made the way they asked for it.";
+  const POS = "For CUHK students who want fresh fruit that tastes great between classes, CUE is the fresh smoothie made the way they asked: taste first, a fair price.";
   Deck.add({
     n: 12, stage: "harvest", title: "Target and position", budget: 40,
-    notes: "Role 3. We target the taste + fresh segment: 19 people, the highest share who would buy (79%) and the most who have bought a smoothie before (37%). We pick them where the youth market is dense: Sha Tin is HK's most populous district (687,300 people) but only 7.7% are aged 15–24 (C&SD 2025) — the campus micro-market is the youth market itself. Positioning line is a PLACEHOLDER for the team to confirm.",
+    notes: "Role 3. We target the taste + fresh segment: 19 people, the highest share who would buy (79%) and the most who have bought a smoothie before (37%). We pick them where the youth market is dense: Sha Tin is HK's most populous district (687,300 people) but only 7.7% are aged 15–24 (C&SD 2025) — the campus micro-market is the youth market itself. Positioning line is a draft for the team to confirm.",
     html: () => {
       const segs = D()["05_segments"] || [];
       const X = [420, 960, 1500];
-      const FILL = ["#EBCDB1", "#F2D9C2", "#B83A32"];
-      const INK = ["#25292B", "#25292B", "#F8EBDA"];
+      const FILL = ["#FFF1DD", "#FFF1DD", "#B83A32"];
+      const INK = ["#25292B", "#25292B", "#FFF1DD"];
       return `
-      <div style="position:absolute;inset:0;background:#25292B"></div>
-      <div class="spot" style="position:absolute;left:0;top:0;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,rgba(248,235,218,.42),rgba(248,235,218,.12) 45%,transparent 70%)"></div>
-      ${segs.map((s, i) => `<div class="seg ${s.segment === 2 ? "target" : ""}" style="position:absolute;left:${X[i]}px;top:330px;transform:translate(-50%,-50%);text-align:center;color:#F2D9C2">
-        <div style="width:${160 + s.n * 9}px;height:${160 + s.n * 9}px;border-radius:50%;margin:0 auto;background:${FILL[i]};display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:56px;color:${INK[i]}">${Math.round(s.pct_top2 * 100)}%</div>
+      <div class="spot" style="position:absolute;left:0;top:0;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,rgba(255,241,221,.75),rgba(255,241,221,.25) 45%,transparent 70%)"></div>
+      ${segs.map((s, i) => `<div class="seg ${s.segment === 3 ? "target" : ""}" style="position:absolute;left:${X[i]}px;top:330px;transform:translate(-50%,-50%);text-align:center;color:#25292B">
+        <div style="width:${160 + s.n * 9}px;height:${160 + s.n * 9}px;border-radius:50%;margin:0 auto;border:5px solid #25292B;background:${FILL[i]};display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:56px;color:${INK[i]}">${Math.round(s.pct_top2 * 100)}%</div>
         <div style="font-family:var(--font-display);font-weight:800;font-size:46px;margin-top:16px">${s.label}</div>
         <div style="font-size:28px;opacity:.8">${s.n} people in this group</div></div>`).join("")}
-      <div class="pos" style="position:absolute;left:180px;right:180px;bottom:120px;text-align:center;font-family:var(--font-display);font-size:54px;line-height:1.2;color:#F2D9C2"><span class="typed"></span><span class="caret" style="color:#F2D9C2">|</span></div>
+      <div class="pos" style="position:absolute;left:180px;right:200px;bottom:170px;text-align:center;font-family:var(--font-display);font-size:46px;line-height:1.2;color:#25292B"><span class="typed"></span><span class="caret" style="color:#F2D9C2">|</span></div>
       <div class="badge" style="position:absolute;left:960px;top:70px;transform:translateX(-50%);background:#B83A32;color:#F8EBDA;padding:12px 30px;border-radius:999px;font-weight:600;font-size:30px;opacity:0">Our target</div>
-      <div class="source" style="color:#F2D9C2;opacity:.8">05_segments.csv; positioning line is a placeholder</div>`;
+      <div class="source" style="color:#25292B;opacity:.75">05_segments.csv (k-means on the six factor points, n = 55)</div>`;
     },
     steps: [
       (el) => {
         const spot = el.querySelector(".spot"), segs = el.querySelectorAll(".seg");
         gsap.set(spot, { x: -400, y: 330 });
         const tl = gsap.timeline().from(segs, { scale: 0, opacity: 0, stagger: 0.12, duration: 0.5, ease: "power2.out" });
-        [420, 1500, 960].forEach((x, i) => tl.to(spot, { x, duration: 0.55, ease: "power2.inOut" }, 0.4 + i * 0.55));
+        [420, 960, 1500].forEach((x, i) => tl.to(spot, { x, duration: 0.55, ease: "power2.inOut" }, 0.4 + i * 0.55));
         const target = el.querySelector(".seg.target");
         tl.to([...segs].filter(s => s !== target), { opacity: 0.35, duration: 0.4 }, 2.1)
           .to(target, { scale: 1.12, duration: 0.4, ease: "power2.out" }, 2.1)

@@ -112,6 +112,12 @@
     });
   }
 
-  window.Kit = { content, barsHTML, animateBars, splitLetters, qrSVG, siteURL, orderCardHTML, pct,
+  // Hatched earth band with a dashed ink horizon (replaces the old flat soil strips). h = band height in px.
+  function earth(h, fill = "#B98050") {
+    return `<svg class="earth" viewBox="0 0 1920 ${h}" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:${h}px;filter:url(#ink-boil)" aria-hidden="true">
+      <rect width="1920" height="${h}" fill="${fill}"/><rect width="1920" height="${h}" fill="url(#hx-a)" opacity=".32"/><rect y="${h * 0.45}" width="1920" height="${h * 0.55}" fill="url(#hx-b)" opacity=".3"/>
+      <path d="M0 4 H1920" stroke="#25292B" stroke-width="5" stroke-dasharray="30 18" fill="none"/></svg>`;
+  }
+  window.Kit = { earth, content, barsHTML, animateBars, splitLetters, qrSVG, siteURL, orderCardHTML, pct,
     nRaw, nUsable, funnelN, intentTop2 };
 })();

@@ -12,11 +12,11 @@
     n: 14, stage: "blend", title: "Fruit race", budget: 40, usesOrder: true,
     notes: "Role 4. Mango wins with 73%. The professor's fruit picks get a crown.",
     html: () => `
-      <div style="position:absolute;inset:0;background:#F8EBDA;color:#25292B">
+      <div style="position:absolute;inset:0;color:#25292B">
       <div class="pad">
         <div class="s-kicker" style="color:#B83A32">Blend: the fruit</div>
         <h2 class="s-title" style="font-size:96px;margin:12px 0 40px;color:#25292B">The fruit race</h2>
-        <div class="race" style="display:grid;gap:22px">${M().fruits.map(f => `
+        <div class="race" style="display:grid;gap:22px">${M().fruits.filter(f => f.pct != null).map(f => `
           <div class="lane" data-key="${f.key}" style="position:relative;height:110px;border-radius:55px;background:rgba(37,41,43,.08)">
             <div class="runner" data-w="${f.pct / 0.8 * 100}" style="position:absolute;left:0;top:0;height:110px;width:110px;border-radius:55px;background:${FRUIT[f.key] || "#EBCDB1"};border:2px solid #25292B;display:flex;align-items:center;justify-content:flex-end"></div>
             <span style="position:absolute;left:30px;top:50%;transform:translateY(-50%);font-weight:600;font-size:34px;color:#25292B">${f.name}</span>
@@ -52,13 +52,13 @@
   Deck.add({
     n: 15, stage: "blend", title: "Base and add-ons", budget: 40, usesOrder: true,
     notes: "Role 4. Yogurt and juice tie at 53%. Protein powder (51%) and vitamins (49%) lead the boosts. Matcha and coffee were asked as one combined energy boost (40%).",
-    html: () => `<div style="position:absolute;inset:0;background:#F8EBDA;color:#25292B">${blender}
+    html: () => `<div style="position:absolute;inset:0;color:#25292B">${blender}
       <style>.stage-blend .cols .bar{grid-template-columns:200px 1fr 84px;gap:12px;font-size:28px}.stage-blend .cols .bar .track{height:38px}.stage-blend .cols .bar .lab{color:#25292B}.stage-blend .cols h3{color:#25292B}</style><div class="pad" style="right:760px">
         <div class="s-kicker" style="color:#B83A32">Blend: base and boosts</div>
         <h2 class="s-title" style="font-size:96px;margin:12px 0 30px;color:#25292B">Into the blender</h2>
         <div class="cols" style="display:grid;grid-template-columns:1fr 1fr;gap:40px">
           <div><h3 style="font-size:40px;margin-bottom:16px">Base</h3>${Kit.barsHTML(M().bases.map(b => ({ key: b.key, label: b.name, value: b.pct })), 0.6)}</div>
-          <div><h3 style="font-size:40px;margin-bottom:16px">Boosts</h3>${Kit.barsHTML(M().addons.map(a => ({ key: a.key, label: a.fancy, value: a.pct })), 0.6)}<div style="font-size:22px;color:#25292B;opacity:.75;margin-top:14px">Matcha + coffee: the survey asked them as one combined energy boost.</div></div>
+          <div><h3 style="font-size:40px;margin-bottom:16px">Boosts</h3>${Kit.barsHTML(M().addons.filter(a => a.pct != null).map(a => ({ key: a.key, label: a.fancy, value: a.pct })), 0.6)}<div style="font-size:22px;color:#25292B;opacity:.75;margin-top:14px">Matcha + coffee: the survey asked them as one combined energy boost.</div></div>
         </div>
       </div>
       <div class="falling" style="position:absolute;right:340px;top:0">${LOOSE_BITS.map((c, i) => `<svg class="fall" viewBox="0 0 44 44" width="46" height="46" style="position:absolute" aria-hidden="true"><circle cx="22" cy="22" r="15" fill="${c}" stroke="#25292B" stroke-width="2"/></svg>`).join("")}</div>

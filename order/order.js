@@ -164,8 +164,8 @@
       return '<button type="button" class="rail-card" data-open="' + p.slug + '">' +
         '<span class="art"><img src="../' + p.image + '" alt=""></span>' + body + "</button>";
     }
-    return '<button type="button" class="rail-card text-first" data-open="' + p.slug + '">' +
-      chipDot(p.fruits) + body + "</button>";
+    return '<button type="button" class="rail-card" data-open="' + p.slug + '">' +
+      '<span class="art ph" aria-hidden="true"><img src="../assets/img/cue-logo.png" alt=""></span>' + body + "</button>";
   }
   function byoTile() {
     return '<button type="button" class="byo-tile" data-open="build">' +
@@ -182,7 +182,7 @@
       '<h1 class="hello display">' + greeting() + "<em>.</em></h1>" +
       '<button type="button" class="store-chip" id="storeChip">' + ICON.pin + "<span>" + esc(STORE.line) + "</span></button>" +
       '<section class="hero">' +
-        '<h2 class="hero-ttl display">Skip the queue, grab your CUE.</h2>' +
+        '<h2 class="hero-ttl display">Skip the queue for your CUE.</h2>' +
         '<div class="hero-drink">' + chipDot(sig.fruits) +
           '<div><span class="hero-nm display">' + esc(sig.name) + "</span>" +
           '<span class="hero-ds">' + esc(sig.desc) + "</span></div></div>" +
@@ -222,7 +222,7 @@
   function rowCard(p) {
     var thumb = p.image
       ? '<span class="thumb"><img src="../' + p.image + '" alt=""></span>'
-      : chipDot(p.fruits);
+      : '<span class="thumb ph" aria-hidden="true"><img src="../assets/img/cue-logo.png" alt=""></span>';
     return '<button type="button" class="row-card" data-open="' + p.slug + '">' + thumb +
       '<span class="body"><span class="line1"><span class="nm">' + esc(p.name) +
       (p.signature ? '<span class="sig-pill">Signature</span>' : "") + '</span><span class="lead"></span>' +

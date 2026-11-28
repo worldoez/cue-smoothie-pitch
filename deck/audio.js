@@ -5,6 +5,8 @@
   let ctx = null, muted = false, loopEl = null, loopKey = null, fadeTimer = null;
   const fileOk = {}; // name -> true/false once probed
   const LOOP_VOL = 0.28;
+  let level = 1, curVol = LOOP_VOL; // background-music level (0..1) set by the volume popup
+  try { const v = parseFloat(localStorage.getItem('cueMusicLevel')); if (v >= 0 && v <= 1) level = v; } catch (e) {}
 
   function ac() {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
@@ -324,16 +326,19 @@
   }
 
   /** Switch the background loop. key = stage name or "brand"; vol optional. */
-  function loop(key, vol = LOOP_VOL) {
+  function loop(key, base = LOOP_VOL) {
+    curVol = base; const vol = base * level;
     const b = window.CONTENT.brand.audio;
-    const src = key === "brand" ? b.brandSong : (b.loops[key] || null);
+    const src = key === "brand" ? b.brandSong : (b.loops[key] || (b.tracks || {})[key] || null);
     if (key === loopKey && loopEl) { fadeTo(loopEl, muted ? 0 : vol, 600); return; }
     loopKey = key;
     const old = loopEl;
     if (old) fadeTo(old, 0, 700, () => old.pause());
-    if (!src) { loopEl = null; return; }
+    const synth = () => { if (window.Ambient && Ambient.has(key)) { Ambient.mute(muted); Ambient.start(key, vol * 0.7); } };
+    if (!src) { loopEl = null; synth(); return; }
+    if (window.Ambient) Ambient.stop();
     const el = new Audio("../" + src); el.loop = true; el.volume = 0;
-    el.addEventListener("error", () => { if (loopEl === el) loopEl = null; }, { once: true });
+    el.addEventListener("error", () => { if (loopEl === el) { loopEl = null; synth(); } }, { once: true });
     loopEl = el;
     el.play().then(() => fadeTo(el, muted ? 0 : vol, 1200)).catch(() => {});
   }
@@ -342,7 +347,9 @@
     sfx, loop,
     unlock: ac,
     get muted() { return muted; },
-    toggleMute() { muted = !muted; if (loopEl) loopEl.volume = muted ? 0 : LOOP_VOL; return muted; },
-    stop() { if (loopEl) { loopEl.pause(); loopEl = null; loopKey = null; } }
+    get musicLevel() { return level; },
+    setMusicLevel(l) { level = Math.max(0, Math.min(1, l)); try { localStorage.setItem('cueMusicLevel', String(level)); } catch (e) {} if (loopEl && !muted) loopEl.volume = curVol * level; if (window.Ambient) Ambient.vol(curVol * level * 0.7); },
+    toggleMute() { muted = !muted; if (loopEl) loopEl.volume = muted ? 0 : curVol * level; if (window.Ambient) Ambient.mute(muted); return muted; },
+    stop() { if (loopEl) { loopEl.pause(); loopEl = null; loopKey = null; } if (window.Ambient) Ambient.stop(); }
   };
 })();

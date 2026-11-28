@@ -219,17 +219,16 @@
   Deck.add({
     n: 21, stage: "cheers", title: "Finale", budget: 30,
     notes: "Role 6. Click 1: Cuethie says thank you and dances. Click 2: Cuethie throws the cup at the audience; it splats on the glass. Click 3: the smoothie slides away and the end card with three QR codes appears. Throw the real confetti now!",
-    html: (ctx) => `<div class="fin-wrap" style="position:absolute;inset:0">${Kit.sceneBG}
-      <div style="position:absolute;inset:0;background:rgba(255,111,163,.35)"></div>
-      <div class="fin-endbg" style="position:absolute;inset:0;background:#E8A597;opacity:0"></div>
+    html: (ctx) => `<div class="fin-wrap" style="position:absolute;inset:0">
+      <div class="fin-endbg" style="position:absolute;inset:0;background:#F6C27A;opacity:0"></div>
       <div class="fin-end" style="position:absolute;inset:0;opacity:0">
         <h2 class="s-title fin-ty" style="position:absolute;left:0;right:0;top:70px;text-align:center;font-size:170px;line-height:1;margin:0;color:${INK21}">Thank you</h2>
         ${TILES.map(t => `<div class="fin-tile" style="left:${t.x}px">${Kit.qrSVG(Kit.siteURL(t.path), 200)}<h3>${t.title}</h3><p>${t.sub}</p></div>`).join("")}
         <div class="fin-q" style="position:absolute;left:160px;top:850px;font-family:var(--font-display);font-weight:900;font-size:60px;color:${INK21}">Questions?</div>
         <img class="fin-logo" src="../assets/img/cue-logo.png" alt="CUE" style="position:absolute;right:160px;top:790px;width:150px;height:auto">
       </div>
-      <div class="mo" style="position:absolute;left:${MO_DANCE.left}px;top:${MO_DANCE.top}px;width:${MO_DANCE.width}px;height:${MO_DANCE.height}px">${ctx.art.mascot({ cup: true })}</div>
-      <h2 class="s-title thanks" style="position:absolute;left:0;right:0;top:120px;text-align:center;font-size:150px;color:${INK21}">Thank you!</h2>
+      <div class="mo" style="position:absolute;left:${MO_DANCE.left}px;top:${MO_DANCE.top}px;width:${MO_DANCE.width}px;height:${MO_DANCE.height}px">${ctx.art.mascot({ cup: true })}<div class="held" style="position:absolute;left:321px;top:100px;width:110px;height:181px">${ctx.art.cup({ colorA: "#F2A33A", colorB: "#E8576B" })}</div></div>
+      <h2 class="s-title thanks" style="position:absolute;left:0;right:0;top:120px;text-align:center;font-size:150px;color:#FFF1DD;text-shadow:0 5px 0 #25292B">Thank you!</h2>
       <div class="fin-fly" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;opacity:1">
         ${[0.2, 0.34, 1].map(o => `<div class="fly" data-o="${o}" style="position:absolute;left:1088px;top:550px;width:240px;height:400px;margin:-200px 0 0 -120px;opacity:0;transform-origin:50% 55%">${frontCupSVG()}</div>`).join("")}
       </div>
@@ -253,7 +252,7 @@
           .add(() => {}, 0.4);
       },
       (el) => {
-        const mo = el.querySelector(".mo"), hand = mo.querySelector(".mo-hand-cup"), arm = mo.querySelector(".mo-arm-r");
+        const mo = el.querySelector(".mo"), hand = mo.querySelector(".held"), arm = mo.querySelector(".mo-arm-r");
         const wrap = el.querySelector(".fin-wrap");
         const flies = [...el.querySelectorAll(".fly")];
         const main = el.querySelector(".fs-main"), drops = el.querySelectorAll(".fs-drop");
@@ -264,13 +263,13 @@
         // wind up: lean back, arm and cup pull behind the head
         tl.to(mo.querySelector(".mo-body"), { rotate: -10, duration: 0.3, ease: "power2.out" }, 0)
           .to(arm, { rotate: 55, duration: 0.3, ease: "power2.out" }, 0)
-          .to(hand, { x: 221, y: 126, rotate: 40, duration: 0.3, ease: "power2.out" }, 0)
+          .to(hand, { x: 5, y: 112, rotate: -40, duration: 0.3, ease: "power2.out" }, 0)
           .to(mo.querySelector(".mo-leg-l"), { rotate: -12, duration: 0.3 }, 0)
           .to(el.querySelector(".thanks"), { opacity: 0, y: -40, duration: 0.25 }, 0)
           // throw
           .to(mo.querySelector(".mo-body"), { rotate: 8, duration: 0.14, ease: "power4.out" }, 0.38)
           .to(arm, { rotate: -70, duration: 0.14, ease: "power4.out" }, 0.38)
-          .to(hand, { x: 172, y: 114, rotate: -8, duration: 0.14, ease: "power4.out" }, 0.38)
+          .to(hand, { x: -126, y: -58, rotate: 30, duration: 0.14, ease: "power4.out" }, 0.38)
           .add(() => Deck.ctx.sfx("whoosh"), 0.4)
           .set(hand, { opacity: 0 }, T);
         // the flying cup (+ two fading trail copies for motion blur)

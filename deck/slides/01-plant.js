@@ -63,138 +63,28 @@
 
   Object.assign(Kit, { splatSVG, walkCycle, idle, sceneBG, blobPath });
 
-  // ---------------- 1. Brand intro ----------------
-  Deck.add({
-    n: 1, stage: "plant", title: "Brand intro", budget: 20, music: "brand", musicVol: 0.3,
-    notes: "Role 1. Let the logo loop while you greet the room.\n\"Hi, we're team ___. This is CUE: smoothies made from what CUHK students told us. Blended fresh on your cue.\"",
-    html: () => `
-      <div style="position:absolute;inset:0;background:#F8EBDA"></div>
-      <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#25292B">
-        <div>
-          <div class="pill" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#25292B;color:#F8EBDA;font-weight:600;font-size:26px;letter-spacing:.02em">Fresh smoothies for CUHK</div>
-          <h1 class="logo" style="margin:26px 0 48px"><span class="ch" style="display:inline-block"><img class="boil" src="../assets/img/cue-logo.png" alt="CUE" style="height:360px;width:auto;display:block"></span></h1>
-          <div class="slogan" style="font-size:54px;font-family:var(--font-display);font-weight:500;color:#25292B">${Kit.splitLetters(B().slogan, "sl")}</div>
-        </div>
-      </div>`,
-    steps: [
-      (el) => gsap.timeline()
-        .from(el.querySelectorAll(".logo .ch"), { y: -120, opacity: 0, duration: 0.5, ease: "power2.out" })
-        .from(el.querySelector(".pill"), { opacity: 0, y: 16, duration: 0.4, ease: "power2.out" }, 0.2)
-        .from(el.querySelectorAll(".slogan .sl"), { opacity: 0, duration: 0.01, stagger: 0.03 }, 0.4)
-    ]
-  });
-
-  // ---------------- 2. Cuethie walks out with the drink ----------------
-  Deck.add({
-    n: 2, stage: "plant", title: "Cuethie walks out", budget: 20, music: "brand", musicVol: 0.2,
-    notes: "\"Meet Cuethie, our mascot. Cuethie has been carrying our first smoothie all week...\"",
-    html: (ctx) => `${sceneBG}
-      <div class="mo boil" style="position:absolute;left:760px;top:330px;width:420px;height:540px">${ctx.art.mascot({ cup: true })}</div>
-      <div class="bubble b1" style="left:1150px;top:220px">Fresh smoothie, coming through!</div>
-      <svg class="sparkle boil" viewBox="0 0 40 40" style="position:absolute;left:1060px;top:300px;width:56px;height:56px" aria-hidden="true"><path d="M20 2 L24.6 15.4 L38 20 L24.6 24.6 L20 38 L15.4 24.6 L2 20 L15.4 15.4 Z" fill="#B83A32"/></svg>
-      <h2 class="s-title t" style="position:absolute;left:130px;top:110px;color:#25292B;font-size:110px">Meet Cuethie.</h2>`,
-    steps: [
-      (el) => {
-        const mo = el.querySelector(".mo");
-        gsap.set([el.querySelector(".b1"), el.querySelector(".sparkle")], { opacity: 0, scale: 0.5 });
-        const walk = walkCycle(mo, 7);
-        return gsap.timeline({ onComplete: () => walk.kill() })
-          .from(mo, { x: -1300, duration: 2.5, ease: "none" }, 0)
-          .add(walk, 0)
-          .from(el.querySelector(".t"), { y: -60, opacity: 0, duration: 0.5, ease: "power2.out" }, 0.4)
-          .to(mo.querySelectorAll(".mo-leg-l, .mo-leg-r"), { rotate: 0, duration: 0.15 }, 2.5)
-          .to(el.querySelector(".b1"), { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 2.55)
-          .add(() => Deck.ctx.sfx("pop"), 2.55);
-      },
-      (el) => {
-        const mo = el.querySelector(".mo");
-        return gsap.timeline()
-          .add(() => Deck.ctx.sfx("tada"))
-          .to(mo, { scaleX: -1, duration: 0.25, yoyo: true, repeat: 3, ease: "power1.inOut" })
-          .to(mo.querySelector(".mo-arm-r"), { rotate: -35, duration: 0.3, ease: "power2.out" }, 0.2)
-          .to(mo.querySelector(".mo-hand-cup"), { y: -60, rotate: -8, duration: 0.3, ease: "power2.out" }, 0.2)
-          .to(el.querySelector(".sparkle"), { opacity: 1, scale: 1.15, rotate: 12, duration: 0.4, ease: "power2.out" }, 0.5)
-          .add(() => Deck.ctx.sfx("sparkle"), 0.5)
-          .to(mo, { y: -36, duration: 0.3, yoyo: true, repeat: 1, ease: "power2.out" }, 1.0);
-      }
-    ]
-  });
-
-  // ---------------- 3. The spill ----------------
-  Deck.add({
-    n: 3, stage: "plant", title: "The spill", budget: 20, music: "brand", musicVol: 0.15,
-    notes: "Click once: Cuethie trips and the smoothie splats. Act surprised: \"Oh no, Cuethie!\"\nClick again: \"That's okay. We'll show you how to make a new one, from the seed up.\"",
-    html: (ctx) => `${sceneBG}
-      <div class="mo boil" style="position:absolute;left:760px;top:330px;width:420px;height:540px">${ctx.art.mascot({ cup: true })}</div>
-      <div class="splat-wrap">${splatSVG()}</div>
-      <div class="bubble b1" style="left:250px;top:150px;font-size:110px;background:#B83A32;color:#F8EBDA">Oh no!!</div>
-      <div class="bubble b2" style="left:250px;top:150px;font-size:58px;max-width:900px;line-height:1.1">That's okay… we'll show you how to make a new one.</div>`,
-    ambient: (el) => idle(el.querySelector(".mo")),
-    steps: [
-      (el) => {
-        gsap.set(el.querySelectorAll(".sp-main, .sp-drop"), { scale: 0, transformOrigin: "50% 50%" });
-        gsap.set(el.querySelectorAll(".sp-drip"), { scaleY: 0, transformOrigin: "50% 0%" });
-        gsap.set(el.querySelectorAll(".b1, .b2"), { opacity: 0, scale: 0.4 });
-        return gsap.timeline().from(el.querySelector(".mo"), { y: 20, duration: 0.3 });
-      },
-      (el) => {
-        const mo = el.querySelector(".mo"), cup = mo.querySelector(".mo-hand-cup");
-        return gsap.timeline()
-          .to(mo.querySelector(".mo-body"), { rotate: 18, duration: 0.15, ease: "power2.in" })
-          .to(mo.querySelector(".mo-leg-r"), { rotate: -50, duration: 0.15 }, 0)
-          .to(mo.querySelector(".mo-arm-r"), { rotate: -80, duration: 0.15 }, 0)
-          .add(() => Deck.ctx.sfx("whoosh"), 0.05)
-          .to(cup, { x: 120, y: -420, rotate: 540, scale: 3.4, duration: 0.55, ease: "power2.out" }, 0.08)
-          .to(cup, { opacity: 0, duration: 0.05 }, 0.6)
-          .to(el.querySelector(".sp-main"), { scale: 1, duration: 0.25, ease: "power2.out" }, 0.6)
-          .to(el.querySelectorAll(".sp-drop"), { scale: 1, duration: 0.3, ease: "power2.out", stagger: 0.008 }, 0.62)
-          .add(() => Deck.ctx.sfx("splat"), 0.6)
-          .to(el.querySelectorAll(".sp-drip"), { scaleY: 1, duration: 2.2, ease: "power1.in", stagger: 0.12 }, 0.9)
-          .to(mo.querySelector(".mo-body"), { rotate: 0, duration: 0.3, ease: "power2.out" }, 0.8)
-          .to(mo.querySelectorAll(".mo-leg-r, .mo-arm-r"), { rotate: 0, duration: 0.3 }, 0.8)
-          .to(mo.querySelector(".mo-mouth"), { opacity: 0, duration: 0.1 }, 0.9)
-          .to(mo.querySelector(".mo-mouth-sad"), { opacity: 1, duration: 0.1 }, 0.9)
-          .to(el.querySelector(".b1"), { opacity: 1, scale: 1, rotate: -4, duration: 0.35, ease: "power2.out" }, 1.0)
-          .add(() => Deck.ctx.sfx("sad"), 1.1);
-      },
-      (el) => {
-        const mo = el.querySelector(".mo");
-        return gsap.timeline()
-          .to(el.querySelector(".b1"), { opacity: 0, scale: 0.6, duration: 0.2 })
-          .to(el.querySelector(".b2"), { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 0.1)
-          .to(mo.querySelector(".mo-mouth-sad"), { opacity: 0, duration: 0.1 }, 0.3)
-          .to(mo.querySelector(".mo-mouth"), { opacity: 1, duration: 0.1 }, 0.3)
-          .to(mo.querySelector(".mo-arm-l"), { rotate: 60, duration: 0.3, yoyo: true, repeat: 1 }, 0.3)
-          .to(mo.querySelector(".mo-arm-r"), { rotate: -60, duration: 0.3, yoyo: true, repeat: 1 }, 0.3);
-      }
-    ]
-  });
+  // Slides 1-3 (brand opener, Cuethie, the spill) now live in 00-opener.js (one scene, crosshatch).
 
   // ---------------- 4. Let's grow something new + professor's order ----------------
   Deck.add({
     n: 4, stage: "plant", title: "Let's grow something new", budget: 40, usesOrder: true,
     notes: "Hand the phone to the professor (order app already open).\n\"Professor, you're our first customer. Build your smoothie as we go: we'll reveal it at the end of Blend.\"\nPress R any time to pull in the newest order.",
     html: (ctx) => `
-      <div style="position:absolute;inset:0;background:#25292B"></div>
-      <div class="splat-wrap">${splatSVG()}</div>
-      <div class="pad" style="display:grid;grid-template-columns:1fr 520px 620px;gap:60px;align-items:center">
-        <div>
-          <h2 class="s-title big" style="font-size:150px;color:#F2D9C2">${Kit.splitLetters("Let's grow", "w")}<br>${Kit.splitLetters("something new.", "w")}</h2>
-          <p class="s-sub ask" style="color:#F2D9C2;opacity:.85;margin-top:40px">What should we make? <b>You decide:</b> scan to place Order #1.</p>
+      <div class="pad" style="inset:80px 130px 90px">
+        <h2 class="s-title big" style="font-size:150px;color:#25292B;line-height:.92">${Kit.splitLetters("Let's grow", "w")}<br>${Kit.splitLetters("something new.", "w")}</h2>
+        <div style="position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 440px 600px;gap:70px;align-items:end">
+          <p class="s-sub ask" style="color:#25292B;opacity:1;font-size:44px;max-width:15ch;margin:0">What should we make? <b style="color:#B83A32">You decide.</b> Scan to place Order #1.</p>
+          <div class="qrbox" style="text-align:center;color:#25292B"><a href="../order/index.html?room=${CueOrders.room()}" target="_blank" rel="noopener" data-interactive style="display:block;padding:14px;background:#FFF1DD;border:5px solid #25292B;border-radius:22px;transform:rotate(-2deg)">${Kit.qrSVG(Kit.siteURL("order/index.html?room=" + CueOrders.room()), 380)}</a><div style="font-weight:700;font-size:30px;margin-top:14px">Scan to order</div></div>
+          <div class="order-card oc" style="position:relative;width:600px">${Kit.orderCardHTML(null, ctx)}</div>
         </div>
-        <div class="qrbox" style="text-align:center;color:#F2D9C2"><a href="../order/index.html?room=${CueOrders.room()}" target="_blank" rel="noopener" data-interactive>${Kit.qrSVG(Kit.siteURL("order/index.html?room=" + CueOrders.room()), 440)}</a><div style="font-weight:600;font-size:28px;margin-top:16px">Scan to order</div></div>
-        <div class="order-card oc" style="position:relative">${Kit.orderCardHTML(null, ctx)}</div>
       </div>`,
     onOrder: (el, o, ctx) => { const c = el.querySelector(".oc"); if (c) c.innerHTML = o.source === "example" ? `<div class="who">Order #1</div><h4>Waiting for the next order…</h4><div class="src">It appears here the moment it's placed</div>` : Kit.orderCardHTML(o, ctx); },
     steps: [
       (el) => {
-        gsap.set(el.querySelectorAll(".sp-drip"), { scaleY: 1, transformOrigin: "50% 0%" });
         gsap.set(el.querySelectorAll(".qrbox, .oc, .ask"), { opacity: 0, y: 40 });
         return gsap.timeline()
-          .add(() => Deck.ctx.sfx("riser"))
-          .to(el.querySelector(".splat-wrap"), { scale: 0.02, rotate: 200, duration: 0.8, ease: "power3.in", transformOrigin: "50% 48%" })
           .add(() => Deck.ctx.sfx("pop"))
-          .from(el.querySelectorAll(".big .w"), { y: 90, opacity: 0, duration: 0.5, ease: "power2.out", stagger: 0.03 });
+          .from(el.querySelectorAll(".big .w"), { y: 110, opacity: 0, rotate: 6, duration: 0.55, ease: "back.out(1.7)", stagger: 0.035 });
       },
       (el) => gsap.timeline()
         .to(el.querySelector(".ask"), { opacity: 1, y: 0, duration: 0.4 })
@@ -208,10 +98,9 @@
     n: 5, stage: "plant", title: "The seed: our idea", budget: 45,
     notes: "Role 1: who we are and the idea.\nThe inspiration: Booster Juice, a Canadian chain built on fresh smoothies with optional \"boosters\" — the add-a-shot idea CUE keeps.",
     html: () => `
-      <div style="position:absolute;inset:0;background:#F8EBDA;color:#25292B">
-      <div style="position:absolute;left:0;right:0;bottom:0;height:330px;background:#EBCDB1"></div>
-      <div style="position:absolute;left:0;right:0;bottom:330px;height:3px;background:repeating-linear-gradient(90deg,#25292B 0 26px,transparent 26px 44px)"></div>
-      <svg class="plant boil" viewBox="0 0 400 600" style="position:absolute;right:300px;bottom:240px;width:400px;height:600px;overflow:visible" aria-hidden="true">
+      <div style="position:absolute;inset:0;color:#25292B">
+      ${Kit.earth(200, "#B98050")}
+      <svg class="plant boil" viewBox="0 0 400 600" style="position:absolute;right:300px;bottom:130px;width:400px;height:600px;overflow:visible" aria-hidden="true">
         <ellipse class="hole" cx="200" cy="520" rx="70" ry="16" fill="#25292B" opacity=".18"/>
         <path class="stem" d="M200 520 C200 430 190 380 205 300" stroke="#25292B" stroke-width="3" stroke-linecap="round" fill="none"/>
         <path class="leaf1" d="M203 340 C150 300 120 320 110 350 C150 370 180 360 203 340Z" fill="#F2D9C2" stroke="#25292B" stroke-width="2" stroke-linejoin="round"/>
@@ -220,7 +109,7 @@
       </svg>
       <div class="pad">
         <div class="s-kicker">Plant the seed</div>
-        <h2 class="s-title tt" style="font-size:104px;margin:12px 0 40px;max-width:14ch">It started with one idea.</h2>
+        <h2 class="s-title tt" style="font-size:96px;margin:8px 0 28px;max-width:14ch">It started with one idea.</h2>
         <ul class="points pp" style="max-width:26ch">
           <li><span>Campus drinks are <b>canteen tea and vending cans</b>. Fresh fruit is hard to find.</span></li>
           <li><span>Inspired by <b>Booster Juice</b>, Canada's fresh-smoothie-and-boosters chain.</span></li>

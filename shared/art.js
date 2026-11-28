@@ -90,7 +90,7 @@
     </g>
   </g>
   ${cup}
-  <g class="mo-arm-r" style="transform-origin:142px 168px">${opts.cup ? `${hose("M140 170 Q192 180 193 158", 11)}${fist(197, 136, 8)}` : `${hose("M140 170 Q192 178 190 158", 11)}${glove(190, 146, -4)}`}</g>
+  <g class="mo-arm-r" style="transform-origin:142px 168px">${opts.cup ? `${hose("M140 170 Q192 180 193 158", 11)}${fist(197, 136, 8)}` : `${hose("M140 170 Q192 178 190 158", 11)}<g class="mo-hand" style="transform-origin:190px 158px">${glove(190, 146, -4)}</g>`}</g>
 </svg>`;
   }
 
@@ -116,12 +116,13 @@
           ${chunk(36, 150, 8, "#D9B77A", 14)}<circle cx="72" cy="146" r="8" fill="#B5506A" stroke="${INK}" stroke-width="2"/>${chunk(56, 172, 7, "#D9B77A", -26)}<circle cx="84" cy="172" r="6" fill="#8E4B4F" stroke="${INK}" stroke-width="2"/>
           <circle cx="50" cy="132" r="3" fill="#F8EBDA" opacity=".35"/><circle cx="88" cy="128" r="2.5" fill="#F8EBDA" opacity=".35"/><circle cx="30" cy="112" r="2.5" fill="#F8EBDA" opacity=".35"/>
         </g>
+        <path d="M70 52 L62 176" stroke="${INK}" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M70 52 L62 176" stroke="#F8EBDA" stroke-width="5" stroke-linecap="round" opacity=".85"/>
       </g>
       <path d="M18 52 L102 52 L92 190 Q60 198 28 190 Z" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M29 66 L36 178" stroke="#F8EBDA" stroke-width="6" stroke-linecap="round" opacity=".5"/>
       <ellipse cx="90" cy="84" rx="2.6" ry="3.6" fill="#F8EBDA" opacity=".6"/><ellipse cx="86" cy="104" rx="2.2" ry="3.2" fill="#F8EBDA" opacity=".55"/><ellipse cx="92" cy="128" rx="2.4" ry="3.4" fill="#F8EBDA" opacity=".55"/>
       <g class="cup-lid"><path d="M14 54 Q14 18 60 16 Q106 18 106 54 Z" fill="#F2D9C2" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M28 44 Q32 28 52 24" stroke="#F8EBDA" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><rect x="8" y="48" width="104" height="11" rx="5.5" fill="#F8EBDA" stroke="${INK}" stroke-width="3.2"/></g>
-      <g class="cup-straw"><path d="M72 40 L86 -6 L102 -6" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M72 40 L86 -6 L102 -6" stroke="#F2D9C2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M72 40 L86 -6 L102 -6" stroke="#B83A32" stroke-width="7" stroke-dasharray="5 8" stroke-linecap="butt" fill="none"/></g>
+      <g class="cup-straw"><ellipse cx="72" cy="42" rx="9" ry="3.4" fill="${INK}"/><path d="M72 40 L86 -6 L102 -6" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M72 40 L86 -6 L102 -6" stroke="#F2D9C2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M72 40 L86 -6 L102 -6" stroke="#B83A32" stroke-width="7" stroke-dasharray="5 8" stroke-linecap="butt" fill="none"/></g>
       ${label}
     </g>`;
   }

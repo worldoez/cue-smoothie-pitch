@@ -1,3 +1,5 @@
+> **2026-11-28 (deck v3):** the running order changed (opener + spill merged into one slide; new slides 11.5 "Is it real? The tests", 19.5 "Promotion: the posters", 19.8 "Store layout"). The newest wording lives in `SCRIPT_v3_draft.md`; this file still describes the v2 slides. Reconcile both before the next edit.
+
 How to use — read this first
 1. Paste new text here first (from the team Google Doc), keeping the block format and the slide numbers.
 2. Then reconcile `deck/slides/0X-<stage>.js` to match: change strings only (kicker, title, points, notes, source). Never the animation code.

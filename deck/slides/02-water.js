@@ -1,14 +1,13 @@
 /* Stage 2: WATER & GROW (Role 2) — slides 7–9 */
 (function () {
   const D = () => CONTENT.data;
-  const ground = `<div style="position:absolute;left:0;right:0;bottom:0;height:200px;background:#EBCDB1"></div>
-    <div style="position:absolute;left:0;right:0;bottom:200px;height:3px;background:repeating-linear-gradient(90deg,#25292B 0 26px,transparent 26px 44px)"></div>`;
+  const ground = Kit.earth(200, "#9C6B45");
 
   // ---------------- 7. Two interviews: watering the sprout ----------------
   Deck.add({
     n: 7, stage: "water", title: "Two interviews first", budget: 60,
     notes: "Role 2. Before the survey we ran 2 exploratory interviews (a Year 2 undergraduate; an informal chat with a friend) to find what matters and which ideas were worth testing. They are not part of the 55 answers kept. Team: confirm which transcript is Caleb's.",
-    html: () => `<div style="position:absolute;inset:0;background:#F8EBDA;color:#25292B">${ground}
+    html: () => `<div style="position:absolute;inset:0;color:#25292B">${ground}
       <svg class="can boil" viewBox="0 0 320 220" style="position:absolute;left:1180px;top:140px;width:340px;overflow:visible" aria-hidden="true">
         <path d="M70 70 h150 v120 h-150z" fill="#F2D9C2" stroke="#25292B" stroke-width="2" stroke-linejoin="round"/>
         <path d="M220 100 L310 44" stroke="#25292B" stroke-width="2.5" stroke-linecap="round"/>
@@ -68,7 +67,7 @@
     notes: "Role 2. The survey runs in this order: eligibility, habits and spend, importance of six factors, agreement statements with a hidden attention check, product choices, price and intent, two free-text questions, location, demographics.\nThe QR opens a read-only copy of the form.",
     html: () => {
       const n = (D()["10_question_coverage"] || []).length;
-      return `<div style="position:absolute;inset:0;background:#F8EBDA;color:#25292B">${ground}
+      return `<div style="position:absolute;inset:0;color:#25292B">${ground}
       <svg class="vine boil" viewBox="0 0 400 900" style="position:absolute;left:1100px;top:60px;width:400px;height:900px;overflow:visible" aria-hidden="true">
         <path class="vp" d="M200 900 C120 800 280 720 200 620 C120 520 280 440 200 340 C120 240 280 160 200 40" stroke="#25292B" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
       ${BLOCKS.map((b, i) => {
@@ -115,7 +114,7 @@
       const DOTS = ["#E3B23C", "#B5506A", "#9BB36A", "#6B3F7A", "#EBCDB1"];
       const dots = Array.from({ length: nDots }, (_, i) => `<i class="dot" data-i="${i}" style="position:absolute;left:${(i % COLS) * S}px;top:${Math.floor(i / COLS) * S}px;width:36px;height:36px;border-radius:50%;background:${DOTS[i % 5]};box-shadow:inset 0 0 0 2px #25292B"></i>`).join("");
       const steps = f.slice(1).map((r, i) => ({ label: r.step, n: r.n, removed: f[i].n - r.n }));
-      return `<div style="position:absolute;inset:0;background:#F8EBDA;color:#25292B">
+      return `<div style="position:absolute;inset:0;color:#25292B">
       <div class="pad" style="right:1000px">
         <div class="s-kicker" style="color:#B83A32">Water: washing the fruit</div>
         <h2 class="s-title tt" style="font-size:100px;margin:14px 0 26px"><span class="count">${nDots}</span> answers</h2>

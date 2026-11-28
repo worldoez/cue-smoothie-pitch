@@ -14,7 +14,7 @@ TABLES = [
     "02_drinks_per_week", "03_price_summary", "03_demand_curve", "03_candidate_prices",
     "04_fruit", "04_base", "04_addons", "04_where", "04_occasion", "05_segments",
     "05_intent_distribution", "06_theme_counts", "08_tier_stability", "09_sample_size_targets",
-    "10_question_coverage",
+    "10_question_coverage", "08_course_tests_summary", "12_factor_ranking_tests",
 ]
 
 

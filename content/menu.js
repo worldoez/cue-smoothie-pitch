@@ -47,8 +47,8 @@ window.CONTENT.menu = {
   sizeEvidence: { pct: 0.736, text: "74% want a choice of cup size" },
   // 03_candidate_prices.csv — share who would pay at each price
   priceLadder: [
-    { price: 25, share: 0.774 }, { price: 28, share: 0.604 }, { price: 30, share: 0.528 },
-    { price: 32, share: 0.415 }, { price: 35, share: 0.396 }
+    { price: 25, share: 0.745 }, { price: 28, share: 0.582 }, { price: 30, share: 0.509 },
+    { price: 32, share: 0.400 }, { price: 35, share: 0.382 }
   ],
   // Menu sections: every drink is priced by cup size (see sizes), so no per-section price.
   sections: [

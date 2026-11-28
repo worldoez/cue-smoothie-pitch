@@ -36,8 +36,9 @@ body { color: var(--ink); }
 .bar .fill { display: block; height: 100%; width: 0; border-radius: 23px; background: var(--accent); }
 .bar .val { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .bar.hl .fill { background: var(--fg); }
-.bubble { position: absolute; background: var(--paper); color: var(--ink); font-family: var(--font-display); font-weight: 800; padding: 26px 40px; border-radius: 18px; border: 1px solid var(--rule-ink); box-shadow: none; font-size: 64px; }
-.bubble::after { content: ""; position: absolute; left: 70px; bottom: -30px; border: 22px solid transparent; border-top: 30px solid var(--paper); border-bottom: 0; }
+.bubble { position: absolute; width: max-content; max-width: 880px; box-sizing: border-box; text-align: center; text-wrap: balance; background: #FBF3E6; color: var(--ink, #25292B); font-family: var(--font-display); font-weight: 800; line-height: 1.08; padding: 22px 44px 26px; border-radius: 30px 34px 28px 36px; border: 5px solid #25292B; box-shadow: 9px 9px 0 rgba(37,41,43,.28); font-size: 58px; }
+.bubble::before { content: ""; position: absolute; left: 64px; bottom: -44px; border: 26px solid transparent; border-top: 40px solid #25292B; border-bottom: 0; }
+.bubble::after { content: ""; position: absolute; left: 70px; bottom: -31px; border: 20px solid transparent; border-top: 32px solid #FBF3E6; border-bottom: 0; }
 .order-card { position: absolute; background: var(--paper); color: var(--ink); border: 1px solid var(--rule-ink); border-radius: 10px; padding: 34px 40px; box-shadow: none; width: 620px; font-size: 28px; }
 .order-card h4 { font-family: var(--font-display); font-weight: 800; font-size: 54px; margin: 4px 0 18px; line-height: 1; }
 .order-card .who { font-weight: 700; color: var(--straw); font-size: 26px; }
@@ -273,3 +274,10 @@ body.print #progress-tip { display: none; }
 .bd-twinkle { transform-box: fill-box; transform-origin: center; animation: bd-tw 2.4s ease-in-out infinite; }
 body.print .bd *, .bd-static * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .bd * { animation: none !important; } }
+
+/* ===== music volume popup (above the sound button) ===== */
+#volpop { position: fixed; bottom: 64px; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #25292B; color: #F2D9C2; border: 1px solid rgba(242,217,194,.25); box-shadow: 0 8px 24px rgba(0,0,0,.35); font: 600 13px var(--font-body); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .15s, transform .15s; }
+#volpop.show { opacity: 1; transform: none; pointer-events: auto; }
+#volpop input { width: 140px; accent-color: #B83A32; }
+#volpop b { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+body.print #volpop { display: none; }

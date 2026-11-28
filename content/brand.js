@@ -18,7 +18,8 @@ window.CONTENT.brand = {
   repo: { owner: "worldoez", name: "cue-smoothie-pitch", branch: "main", path: "data/orders.json" },
   // Drop files into assets/audio/ with these names. Missing files fall back to synth sounds.
   audio: {
-    brandSong: "assets/audio/brand-song.mp3",
+    brandSong: "assets/audio/brand-song.mp3",   // jingle slot: drop the file here later
+    tracks: { study: "assets/audio/library-and-latte.mp3" }, // study music for the store-layout slide
     loops: {
       plant: "assets/audio/loop-plant.mp3", water: "assets/audio/loop-water.mp3",
       harvest: "assets/audio/loop-harvest.mp3", blend: "assets/audio/loop-blend.mp3",

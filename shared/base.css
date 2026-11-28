@@ -58,15 +58,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
-/* Mascot wave (opt in with CueArt.mascot({ wave: true, boil: false })): three friendly swings, a pause, repeat.
-   Scoped to .mo-wave so the deck's own GSAP mascot animation is untouched. */
+/* Mascot wave (opt in with CueArt.mascot({ wave: true, boil: false })): the forearm lifts slightly and the hand
+   waggles from the wrist (three quick waggles, a pause, repeat). Scoped to .mo-wave so the deck's GSAP mascot is untouched. */
 @media (prefers-reduced-motion: no-preference) {
-  .mo-wave .mo-arm-r { animation: mo-wave 3.6s ease-in-out infinite; }
+  .mo-wave .mo-arm-r { animation: mo-lift 3.6s ease-in-out infinite; }
+  .mo-wave .mo-hand { animation: mo-wave 3.6s ease-in-out infinite; }
   .mo-wave .mo-body { animation: mo-sway 3.6s ease-in-out infinite; }
 }
+@keyframes mo-lift { 0%, 70%, 100% { transform: rotate(0deg); } 10%, 56% { transform: rotate(-5deg); } }
 @keyframes mo-wave {
-  0%, 62%, 100% { transform: rotate(0deg); }
-  10% { transform: rotate(-16deg); } 20% { transform: rotate(10deg); } 30% { transform: rotate(-16deg); }
-  40% { transform: rotate(10deg); } 50% { transform: rotate(-12deg); } 58% { transform: rotate(0deg); }
+  0%, 70%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(0deg); } 18% { transform: rotate(22deg); } 26% { transform: rotate(-20deg); }
+  34% { transform: rotate(22deg); } 42% { transform: rotate(-20deg); } 50% { transform: rotate(14deg); } 58% { transform: rotate(0deg); }
 }
 @keyframes mo-sway { 0%, 62%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-1.2deg); } }

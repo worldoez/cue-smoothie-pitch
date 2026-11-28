@@ -12,8 +12,7 @@
       const drink = CONTENT.drinkImage(o);
       const c0 = juice(o.fruits && o.fruits[0]);
       return `
-      <div style="position:absolute;inset:0;background:#25292B"></div>
-      <div class="rays" style="position:absolute;left:720px;top:620px;width:2400px;height:2400px;margin:-1200px;background:repeating-conic-gradient(from 0deg, rgba(248,235,218,.09) 0 10deg, transparent 10deg 20deg);border-radius:50%;opacity:0"></div>
+      <div class="rays" style="position:absolute;left:720px;top:620px;width:2400px;height:2400px;margin:-1200px;background:repeating-conic-gradient(from 0deg, rgba(255,241,221,.10) 0 10deg, transparent 10deg 20deg);border-radius:50%;opacity:0"></div>
       <svg class="jar boil" viewBox="0 0 400 640" style="position:absolute;left:330px;top:-40px;width:330px;overflow:visible;transform-origin:80% 20%" aria-hidden="true">
         <path d="M70 40 H330 L300 440 H100 Z" fill="#F8EBDA" fill-opacity=".3" stroke="#F2D9C2" stroke-width="2" stroke-linejoin="round"/>
         <path d="M100 160 H320 L300 440 H100 Z" fill="${c0}"/>

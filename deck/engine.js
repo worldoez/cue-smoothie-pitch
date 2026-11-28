@@ -21,13 +21,14 @@
   // Printed-label palette (see base.css tokens): charcoal / peach grounds alternate;
   // accents are straw-red or one muted product colour. Keys and shape are stable — slides read them.
   const STAGES = {
-    plant:   { name: "Plant the seed", bg: "#25292B", fg: "#F2D9C2", accent: "#B83A32" },
-    water:   { name: "Water & grow",   bg: "#F2D9C2", fg: "#25292B", accent: "#B83A32" },
-    harvest: { name: "Harvest",        bg: "#30363A", fg: "#F2D9C2", accent: "#E3B23C" },
-    blend:   { name: "Blend",          bg: "#E9CDB0", fg: "#25292B", accent: "#B83A32", sfx: "blender" },
-    pour:    { name: "Pour",           bg: "#25292B", fg: "#F2D9C2", accent: "#B5506A" },
-    serve:   { name: "Serve",          bg: "#F2D9C2", fg: "#25292B", accent: "#9BB36A" },
-    cheers:  { name: "Cheers",         bg: "#30363A", fg: "#F2D9C2", accent: "#B83A32" }
+    // v3: each section is its own colour world (the logo stays charcoal + peach).
+    plant:   { name: "Plant the seed", bg: "#F6C27A", fg: "#25292B", accent: "#B83A32" }, // dawn apricot
+    water:   { name: "Water & grow",   bg: "#9EC9D3", fg: "#1F2B33", accent: "#B83A32" }, // rain sky
+    harvest: { name: "Harvest",        bg: "#EFC94C", fg: "#25292B", accent: "#B83A32" }, // golden field
+    blend:   { name: "Blend",          bg: "#EE8A78", fg: "#25292B", accent: "#25292B", sfx: "blender" }, // coral
+    pour:    { name: "Pour",           bg: "#6C4F9B", fg: "#FFF1DD", accent: "#F6C27A" }, // plum
+    serve:   { name: "Serve",          bg: "#9CC77F", fg: "#25292B", accent: "#B83A32" }, // leaf green
+    cheers:  { name: "Cheers",         bg: "#B83A32", fg: "#FFF1DD", accent: "#F6C27A" }  // straw red party
   };
   const W = 1920, H = 1080;
   const slides = [];
@@ -70,6 +71,7 @@
     slideEl.style.setProperty("--bg", st.bg); slideEl.style.setProperty("--fg", st.fg); slideEl.style.setProperty("--accent", st.accent);
     slideEl.dataset.n = s.n;
     slideEl.innerHTML = typeof s.html === "function" ? s.html(ctx) : (s.html || "");
+    if (window.Backdrop && s.backdrop !== false) slideEl.insertAdjacentHTML("afterbegin", Backdrop.html(s.stage));
     rig(slideEl);
     return slideEl;
   }
@@ -429,6 +431,19 @@
     // Live orders: the phone sends Order #1 over the relay; it shows up here without pressing anything.
     if (window.CueOrders.listen) CueOrders.listen(() => { refreshOrder(false); window.DeckAudio && DeckAudio.sfx("chime"); });
     $("#btn-mute").onclick = () => { const m = DeckAudio.toggleMute(); $("#btn-mute").classList.toggle("off", m); toast(m ? "Sound off" : "Sound on"); };
+    // Volume popup: hover (or focus) the sound button to turn the background music down without muting the jingles.
+    (function () {
+      const btn = $("#btn-mute"), pop = document.createElement("div"); pop.id = "volpop";
+      pop.innerHTML = '<span class="vl">Music</span><input type="range" min="0" max="100" step="5" aria-label="Background music volume"><b>100%</b>';
+      document.body.appendChild(pop);
+      const rng = pop.querySelector("input"), out = pop.querySelector("b"); let hide = null;
+      const show = () => { clearTimeout(hide); const r = btn.getBoundingClientRect(); pop.style.right = Math.max(8, innerWidth - r.right - 60) + "px"; pop.classList.add("show"); };
+      const later = () => { clearTimeout(hide); hide = setTimeout(() => pop.classList.remove("show"), 700); };
+      rng.value = Math.round(DeckAudio.musicLevel * 100); out.textContent = rng.value + "%";
+      rng.oninput = () => { DeckAudio.setMusicLevel(rng.value / 100); out.textContent = rng.value + "%"; };
+      [btn, pop].forEach(e => { e.addEventListener("mouseenter", show); e.addEventListener("mouseleave", later); });
+      btn.addEventListener("focus", show); btn.addEventListener("blur", later);
+    })();
     $("#btn-menu").onclick = (e) => { e.stopPropagation(); toggle("#menu"); };
     document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) toggle("#menu", false); });
     $("#menu").onclick = (e) => {
