@@ -31,6 +31,19 @@
     serve:   { name: "Serve",          bg: "#9CC77F", fg: "#25292B", accent: "#B83A32" }, // leaf green
     cheers:  { name: "Cheers",         bg: "#B83A32", fg: "#FFF1DD", accent: "#F6C27A" }  // straw red party
   };
+  // Slides trimmed for time: a quiet pointer to where the detail now lives (the product website).
+  const MORE_ON_SITE = {
+    9.5: "More on our website: the survey results",
+    10: "More on our website: the survey results",
+    10.5: "More on our website: the survey results",
+    11: "More on our website: the survey results",
+    11.2: "More on our website: the survey results",
+    11.5: "More on our website: the survey tests",
+    12.2: "More on our website: the full menu",
+    13.5: "More on our website: opening hours and where to find us",
+    17.5: "More on our website: the full menu and prices",
+    19.8: "More on our website: how we will test it"
+  };
   const W = 1920, H = 1080;
   const slides = [];
   let idx = -1, stepIdx = 0, currentTl = null, ambientTl = null, busy = false;
@@ -74,6 +87,15 @@
     slideEl.innerHTML = typeof s.html === "function" ? s.html(ctx) : (s.html || "");
     if (window.Backdrop && s.backdrop !== false) slideEl.insertAdjacentHTML("afterbegin", Backdrop.html(s.stage, { dry: !!s.dry }));
     rig(slideEl);
+    // "More on our website" pill for trimmed slides (inside the slide element, so it clears on slide change)
+    slideEl.querySelectorAll(".more-pill").forEach(p => p.remove());
+    const moreLabel = MORE_ON_SITE[s.n];
+    if (moreLabel) {
+      const pill = document.createElement("div");
+      pill.className = "more-pill";
+      pill.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/></svg><span>' + moreLabel + '</span>';
+      slideEl.appendChild(pill);
+    }
     return slideEl;
   }
 
@@ -115,7 +137,14 @@
       killAll();
       idx = i; stepIdx = 0;
       render(i, $("#slide"));
-      if (!stageStart[s.stage] && started) stageStart[s.stage] = Date.now();
+      // Section clocks FOLLOW the presenter: every arrival in a new section (forward,
+      // back, or a toolbar jump) starts that section's clock at this moment, so the
+      // chip and drip cup always read the section you are actually standing in.
+      if (started && stageChange) {
+        stageStart[s.stage] = Date.now();
+        warned = {}; // a re-entered section can warn again from its new start time
+        toast(`${STAGES[s.stage] ? STAGES[s.stage].name : s.stage}: ${fmt(stageBudget(s.stage))} planned for this section`);
+      } else if (!stageStart[s.stage] && started) stageStart[s.stage] = Date.now();
       if (s.ambient && !toEnd) ambientTl = s.ambient($("#slide"), ctx);
       if (s.ambient && toEnd) { ambientTl = s.ambient($("#slide"), ctx); }
       if (toEnd) { for (let k = 0; k < (s.steps || []).length; k++) playStep(k, true); }
@@ -216,11 +245,16 @@
   // ---------- section timing module (PLAN_water_v4.md, "Section timing") ----------
   // Per-slide `budget` values are only RELATIVE weights inside their section.
   // The presenter plans (and edits: toolbar menu → "Section timing", key T) the
-  // SECTION totals below: 1020 s = 17:00, plus 90 s of live order activity that
-  // shares the 20:00 hard limit with the talk.
-  const SECTION_DEFAULTS = { plant: 180, water: 180, harvest: 180, blend: 165, serve: 210, cheers: 105 }; // sums to 1020 s = 17:00
+  // SECTION totals below. They never have to add up to the 20:00 hard limit —
+  // whatever is left over is the buffer, where the live order reveal and any
+  // overruns live.
+  // Defaults: 0:30 intro (opener + the spill) then 2:30 the why/competitor run
+  // = plant 3:00; water (our method) 3:00; harvest (STP) 3:00; blend
+  // (product + place) 3:30; serve (price + promo) 3:30; cheers (conclusion)
+  // 2:30 → 18:30 planned, leaving a 1:30 buffer under the 20:00 limit.
+  const SECTION_DEFAULTS = { plant: 180, water: 180, harvest: 180, blend: 210, serve: 210, cheers: 150 }; // sums to 1110 s = 18:30, +1:30 buffer
   const BUDGETS_KEY = "cue_section_budgets"; // JSON {stage: seconds}
-  const ORDER_WINDOW = 90 * 1000; // live order #1 arrives and plays a slide inside the 20:00 limit
+  const ORDER_WINDOW = 90 * 1000; // the live order reveal shares the buffer with overruns
 
   function readBudgets() {
     try {
@@ -248,11 +282,17 @@
   }
   // Two separate clocks, two separate warnings:
   //  - SECTION (stage) budget: chip "Water 3:21 left" in the toolbar + the drip-cup on the slide ("section 12s").
-  //  - WHOLE TALK: chip "Talk 4:10 of 20:00" + an on-slide banner at 18:30 / 19:30 / 20:00 (visible in fullscreen).
-  const TALK_LIMIT = 20 * 60000, TALK_WARN = 18.5 * 60000, TALK_FINAL = 19.5 * 60000;
+  //  - WHOLE TALK: chip "Talk 4:10 of 20:00" + an on-slide banner once the plan
+  //    runs out (buffer starts) / at 19:30 / at 20:00 (visible in fullscreen).
+  const TALK_LIMIT = 20 * 60000, TALK_FINAL = 19.5 * 60000;
   const shortStage = (k) => k.charAt(0).toUpperCase() + k.slice(1);
   let warned = {}, banner = null;
-  function talkLevel(total) { return total >= TALK_LIMIT ? "over" : total >= TALK_FINAL ? "final" : total >= TALK_WARN ? "warn" : ""; }
+  // The plan does not have to fill the 20:00 limit — the rest is buffer. "Warn"
+  // fires where the PLAN ends, so the presenter knows they are in buffer time.
+  function talkLevel(total) {
+    const planEnd = plannedTotal() || TALK_LIMIT;
+    return total >= TALK_LIMIT ? "over" : total >= TALK_FINAL ? "final" : total >= planEnd ? "warn" : "";
+  }
   function updateTimer() {
     const el = $("#timer"); if (!el) return;
     const s = slides[idx]; if (!s) return;
@@ -282,7 +322,9 @@
     if (!banner) banner = $("#talkbanner"); if (!banner) return;
     if (!level || talkHidden) { banner.classList.remove("show"); return; }
     const left = TALK_LIMIT - total;
-    const text = level === "over" ? "Time is up. Say thank you." : level === "final" ? `Last ${Math.max(1, Math.ceil(left / 1000))} seconds. Finish now.` : `Wrap up the talk: ${fmt(left)} left`;
+    const text = level === "over" ? "Time is up. Say thank you."
+      : level === "final" ? `Last ${Math.max(1, Math.ceil(left / 1000))} seconds. Finish now.`
+      : `Past the plan — buffer: ${fmt(left)} left`;
     banner.querySelector(".tbt").textContent = text;
     banner.dataset.lv = level; banner.classList.add("show");
     if (!warned["talk" + level]) { warned["talk" + level] = true; gsap.fromTo(banner, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }); }
@@ -343,9 +385,9 @@
   }
   function updateTimingTotal() {
     const el = $("#timing-total"); if (!el) return;
-    const planned = plannedTotal();
-    el.textContent = `Planned ${fmt(planned)} of ${fmt(TALK_LIMIT)} hard limit (incl. 1:30 order activity = ${fmt(planned + ORDER_WINDOW)})`;
-    el.classList.toggle("over", planned + ORDER_WINDOW > TALK_LIMIT);
+    const planned = plannedTotal(), buffer = TALK_LIMIT - planned;
+    el.textContent = `Planned ${fmt(planned)} — ${fmt(buffer)} buffer under the ${fmt(TALK_LIMIT)} hard limit (the 1:30 order reveal shares the buffer)`;
+    el.classList.toggle("over", buffer < 0);
   }
   function resetSectionTiming() {
     try { localStorage.removeItem(BUDGETS_KEY); } catch {}

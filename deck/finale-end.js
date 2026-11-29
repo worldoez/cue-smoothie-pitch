@@ -152,7 +152,7 @@
     .fe-qa-key{font-weight:800;font-size:19px;background:${CREAM};border:3px solid ${INK};border-radius:999px;padding:9px 17px;flex:0 0 auto;line-height:1}
     a.fe-cta{cursor:pointer;transition:box-shadow .15s ease,background .15s ease}
     a.fe-cta:hover{box-shadow:0 16px 0 ${INK};background:${PEACH}}
-    .fe-logo{position:absolute;left:74px;top:866px;width:132px;height:auto}
+    .fe-logo{width:132px;height:auto}
     .fe-foot{position:absolute;left:0;right:0;top:962px;text-align:center;font-size:25px;font-weight:600;letter-spacing:.3px;color:${INK};opacity:.55}
     .fe-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
     .fe-paper{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -190,12 +190,14 @@
         ${TILES.map((t, i) => `<a class="fe-tile" href="${siteURL(t.path)}" target="_blank" rel="noopener" style="left:${tileX(i)}px">
           ${qrSVG(t.path, 260)}<h3>${t.title}</h3><p>${t.sub}</p></a>`).join("")}
         <a class="fe-cta" href="${siteURL(QA_PATH)}" target="_blank" rel="noopener" data-interactive
-          aria-label="Questions? Start our Q&A — opens the Q&A page on our website in a new tab, or press Q">
+          aria-label="Questions? Start our Q&A — opens the Q&A page on our website in a new tab">
           <span class="fe-qa-bub" aria-hidden="true">${bubSVG()}</span>
           <span class="fe-qa-txt"><span class="fe-qa-big">Questions? Start our Q&amp;A</span><span class="fe-qa-sub">Open the Q&amp;A page on our website</span></span>
-          <span class="fe-qa-key" aria-hidden="true">Press Q</span>
         </a>
-        <img class="fe-logo" src="../assets/img/cue-logo.png" alt="CUE">
+        <div class="fe-brandlock" style="position:absolute;left:74px;top:866px;text-align:left">
+          <img class="fe-logo" src="../assets/img/cue-logo.png" alt="CUE" style="display:block;width:132px;height:auto;margin:0 0 10px 4px">
+          <div style="font-family:var(--font-display);font-weight:800;font-size:34px;color:${INK};opacity:.85;line-height:1">CUE Smoothie</div>
+        </div>
         <div class="fe-foot">${slogan}</div>
         <div class="fe-confetti"></div>
       </div>
@@ -408,19 +410,19 @@
         try { confetti(Object.assign({ colors: CONF_COLORS }, vars)); } catch (e) {}
       };
       tl.add(() => { sfx("cheer"); sfx("confetti"); }, 1.5)
-        .add(() => burst({ particleCount: 160, spread: 100, startVelocity: 46, gravity: 0.9,
+        .add(() => burst({ shapes: ["circle"], particleCount: 160, spread: 100, startVelocity: 46, gravity: 0.9,
           ticks: 230, scalar: 1.1, origin: { x: 0.5, y: 0.42 } }), 1.55);
       for (let k = 0; k < 3; k++) { // two short side volleys
         const t = 1.85 + k * 0.35;
-        tl.add(() => burst({ particleCount: 30, angle: 60, spread: 55, startVelocity: 52,
+        tl.add(() => burst({ shapes: ["circle"], particleCount: 30, angle: 60, spread: 55, startVelocity: 52,
           gravity: 0.9, ticks: 200, origin: { x: 0, y: 0.72 } }), t)
-          .add(() => burst({ particleCount: 30, angle: 120, spread: 55, startVelocity: 52,
+          .add(() => burst({ shapes: ["circle"], particleCount: 30, angle: 120, spread: 55, startVelocity: 52,
             gravity: 0.9, ticks: 200, origin: { x: 1, y: 0.72 } }), t);
       }
       for (let k = 0; k < 4; k++) { // gentle occasional fall afterwards: 4 bounded calls
         tl.add(() => {
           if (!el || !document.contains(el)) return;
-          burst({ particleCount: 12, spread: 120, startVelocity: 18, gravity: 0.55, ticks: 320,
+          burst({ shapes: ["circle"], particleCount: 12, spread: 120, startVelocity: 18, gravity: 0.55, ticks: 320,
             scalar: 0.85, origin: { x: 0.15 + Math.random() * 0.7, y: -0.05 } });
         }, 5.0 + k * 1.3);
       }
@@ -443,12 +445,13 @@
     for (let i = 0; i < 18; i++) {
       const size = 12 + Math.round(r() * 16);
       const col = CONF_COLORS[Math.floor(r() * CONF_COLORS.length)];
+      // all-blob confetti (the client asked for blobby, not sharp): two circle kinds, one droplet
       const kind = i % 3;
       const glyph = kind === 0
-        ? `<rect width="${size}" height="${Math.round(size * 0.68)}" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`
+        ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size * 0.42}" fill="${col}" stroke="${INK}" stroke-width="1.5"/><circle cx="${size / 2 - 2}" cy="${size / 2 - 2}" r="${size * 0.18}" fill="rgba(255,255,255,.55)"/>`
         : kind === 1
           ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${col}" stroke="${INK}" stroke-width="1.5"/><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="url(#hx-dot)" opacity=".4"/>`
-          : `<path d="M0 ${size} L${size / 2} 0 L${size} ${size}Z" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`;
+          : `<path d="M${size / 2} ${size} C0 ${size * 0.6} 0 ${size * 0.25} Q0 0 ${size * 0.5} 0 Q${size} 0 ${size} ${size * 0.25} C${size} ${size * 0.6} ${size} ${size * 0.6} ${size / 2} ${size}Z" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`;
       const piece = document.createElement("i");
       piece.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" overflow="visible">${glyph}</svg>`;
       piece.style.left = Math.round(r() * 1920 - 40) + "px";

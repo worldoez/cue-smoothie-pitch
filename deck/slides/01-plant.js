@@ -77,14 +77,14 @@
 
   // A meadow at sunrise: sun peeking over green hills, a ploughed bed in front. Nothing planted yet.
   function meadow() {
-    const rays = [...Array(11)].map((_, i) => { const a = Math.PI + (i + 0.5) / 11 * Math.PI; return `M${900 + Math.cos(a) * 210} ${740 + Math.sin(a) * 210} L${900 + Math.cos(a) * 270} ${740 + Math.sin(a) * 270}`; }).join(" ");
+    const rays = [...Array(14)].map((_, i) => { const a = i / 14 * Math.PI * 2; return `M${1700 + Math.cos(a) * 125} ${170 + Math.sin(a) * 125} L${1700 + Math.cos(a) * 175} ${170 + Math.sin(a) * 175}`; }).join(" ");
     let furrows = "";
     for (let i = 0; i < 5; i++) furrows += ln4(`M${-40 + i * 40} ${860 + i * 46} Q960 ${835 + i * 46 - 20} 1960 ${860 + i * 46}`, 2.5);
     return `<svg class="meadow ink" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;filter:url(#ink-boil)" aria-hidden="true">
       <rect width="1920" height="1080" fill="${LIME}"/>
       <rect width="1920" height="1080" fill="url(#hx-dot)" opacity=".25"/>
-      <circle cx="900" cy="740" r="170" fill="#FBEB9A"/>${ln4(rays, 5)}${ln4("M730 740 a170 170 0 0 1 340 0", 4)}
-      <path d="M0 760 Q300 640 640 700 T1300 690 T1920 720 V1080 H0Z" fill="#7DBB5A"/>${Hatch.shade("M0 760 Q300 640 640 700 T1300 690 T1920 720 V1080 H0Z", { kind: "a", op: 0.3 })}${ln4("M0 760 Q300 640 640 700 T1300 690 T1920 720", 5)}
+      <circle cx="1700" cy="170" r="95" fill="#FBEB9A"/>${ln4(rays, 5)}${ln4("M1605 170 a95 95 0 1 0 190 0 a95 95 0 1 0 -190 0", 4)}
+      <path d="M0 790 Q520 690 980 740 T1920 715 V1080 H0Z" fill="#7DBB5A"/>${Hatch.shade("M0 790 Q520 690 980 740 T1920 715 V1080 H0Z", { kind: "a", op: 0.3 })}${ln4("M0 790 Q520 690 980 740 T1920 715", 5)}
       <path d="M0 880 Q480 830 960 860 T1920 850 V1080 H0Z" fill="#9A6A3E"/>${ln4("M0 880 Q480 830 960 860 T1920 850", 6)}
       ${furrows}
     </svg>`;
@@ -130,7 +130,7 @@
     ]
   });
 
-  // ---------------- 5.8. Our foundation (after Why a drink / Why CUHK) (dig the bed, stack the stones) ----------------
+  // ---------------- 5.2. Our foundation (right after Why a drink) (dig the bed, stack the stones) ----------------
   const slabPath = (y, w) => { const L = 940 - w / 2, R = 940 + w / 2;
     return `M${L} ${y + 26} Q${L} ${y} ${L + 26} ${y} L${R - 26} ${y} Q${R} ${y} ${R} ${y + 26} L${R} ${y + 54} Q${R} ${y + 80} ${R - 26} ${y + 80} L${L + 26} ${y + 80} Q${L} ${y + 80} ${L} ${y + 54} Z`; };
   const stoneArt = (cls, y, w, fill, label) => `<g class="stone ${cls}" style="transform-box:fill-box;transform-origin:50% 100%">
@@ -173,8 +173,8 @@
       <path d="M1120 790 Q1170 726 1240 716 Q1330 706 1400 790" fill="none" stroke="${INK4}" stroke-width="5" stroke-linejoin="round"/>
       <path d="M1190 770 Q1230 742 1270 750 M1280 772 Q1320 750 1355 768" fill="none" stroke="#B98050" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>`;
   Deck.add({
-    n: 5.8, stage: "plant", title: "Our foundation", budget: 22,
-    notes: "SAY: \"We had the idea, now we need a foundation. We took inspiration from Booster Juice, the Canadian company that makes similar beverages and lets you add on extras. We keep that base-plus-add-ons idea and make it our own.\"\nIdea provenance only: Booster Juice is Canadian, sells fresh smoothies with add-in boosters; we borrow the base-plus-extras idea, not the price. CUE calls its own add-ins \"extras\", never boosters (content/menu.js): bases are yogurt, fruit juice, fresh milk, coconut milk.\nOne click plays everything: the shovel digs three scoops, the three foundation stones drop in (Fresh fruit, Your base, Your extras), then the Booster Juice card slides in. No seed and no plant here: the seed drops on the next slide.",
+    n: 5.2, stage: "plant", title: "Our foundation", budget: 22,
+    notes: "SAY: \"We took inspiration from the Booster Juice company, which makes similar beverages and has the feature of add-ons. We kept that idea, and it became our foundation: fresh fruit, your base, your extras.\"\nIdea provenance only: Booster Juice is Canadian, sells fresh smoothies with add-in boosters; we borrow the base-plus-extras idea, not the price. CUE calls its own add-ins \"extras\", never boosters (content/menu.js): bases are yogurt, fruit juice, fresh milk, coconut milk.\nOne click plays everything: the shovel digs three scoops, the three foundation stones drop in (Fresh fruit, Your base, Your extras), then the Booster Juice card slides in. No seed and no plant here: the seed drops on the next slide.",
     html: () => `
       <div class="pad" style="color:${INK4}">
         <div class="s-kicker">Plant the seed</div>
@@ -222,7 +222,8 @@
         gsap.set(shv, { x: DX + 330, y: GY - 420, rotation: 32, svgOrigin: "0 0", opacity: 0 });
         gsap.set(blade, { rotation: 0, svgOrigin: "0 -50" });
         gsap.set(soil, { opacity: 0 });
-        const tl = gsap.timeline().to(el.querySelectorAll(".pad > *"), { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" }, 0);
+        const ti = gsap.timeline().to(el.querySelectorAll(".pad > *"), { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" }, 0);
+        const tl = gsap.timeline();
         const SX = [0.5, 0.8, 1], SY = [0.4, 0.72, 1], PX = [0.6, 0.82, 1], PY = [0.4, 0.72, 1];
         for (let k = 0; k < 3; k++) {
           const t = 0.3 + k * 1.3; // timeline is sped up below
@@ -281,8 +282,8 @@
           .set(el.querySelector(".bj"), { opacity: 1 }, 0)
           .from(el.querySelector(".bj"), { x: -580, duration: 0.7, ease: "power3.out" }, 0)
           .add(() => Deck.ctx.sfx("sparkle"), 0.25);
-        // one click plays the whole story: dig, lay the stones, then the inspiration card
-        return gsap.timeline().add(tl).add(st, ">0.05").add(card, ">0.1");
+        // one click plays the whole story in the order we tell it: title, the Booster Juice inspiration, THEN the foundation (dig, lay the stones)
+        return gsap.timeline().add(ti).add(card, 0.25).add(tl, ">0.5").add(st, ">0.05");
       }
     ]
   });
@@ -392,7 +393,7 @@
         <h2 class="s-title tt" style="font-size:104px;margin:6px 0 0">Where CUHK drinks now</h2>
       </div>
       ${stalks()}${legend}
-      <div class="take" style="${card("position:absolute;left:640px;top:440px;width:640px;padding:20px 30px;transform:rotate(-2deg);font-family:var(--font-display);font-weight:800;font-size:42px;line-height:1.1;color:" + INK4)}">Everyday drinks win.<br><span style="color:${RED}">Specialists barely register.</span></div>
+      <div class="take" style="${card("position:absolute;left:110px;top:915px;width:640px;padding:20px 30px;transform:rotate(-2deg);font-family:var(--font-display);font-weight:800;font-size:42px;line-height:1.1;color:" + INK4)}">Everyday drinks win.<br><span style="color:${RED}">Specialists barely register.</span></div>
       ${Kit.sprout(0, 0)}`,
     steps: [
       (el) => {

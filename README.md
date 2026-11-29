@@ -11,7 +11,7 @@ Static site for our CUHK smoothie marketing project, hosted on GitHub Pages.
 | Survey copy (read-only) | `survey/` |
 | Phone remote / presenter view | `remote/` |
 
-- Plan and storyline: `PLAN.md`. Slide words: `SCRIPT.md`. How to edit: `AGENTS.md`.
+- Plan and storyline: `PLAN_water_v4.md` (older plans are archived in `docs/archive/`). Spoken script: `SCRIPT_TALK.md`; per-speaker scripts: `SCRIPT_STP.md`, `SCRIPT_4Ps_product_place.md`, `SCRIPT_4Ps_price_promo.md`. Generated tech notes (do not edit): `SCRIPT_LIVE.md` — rebuild with `node tools/build_script_live.js` after changing slides. How to edit: `AGENTS.md`.
 - Phone remote: in the deck press P (or the phone icon), scan the QR with your phone: big Next/Back, speaker notes, timer, reload order, jump to slide. `remote/index.html` also works as a presenter view in a second window on the laptop (offline).
 - Deck keys: → / space next, ← back, F fullscreen, R reload Order #1, O enter order by hand, G all slides, N notes, M sound.
 - PDF: open `deck/index.html?print` and print to PDF.

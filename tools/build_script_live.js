@@ -11,11 +11,27 @@ const deep = () => new Proxy(function () {}, {
 });
 const sandbox = {
   console, setTimeout, clearTimeout, Math, JSON, Date, Object, Array, String, Number, RegExp, Promise,
-  Deck: { add: (s) => slides.push(s), ctx: deep() }, Kit: deep(), CONTENT: deep(), gsap: deep(), Hatch: deep(),
+  Deck: { add: (s) => slides.push(s), ctx: deep() },
+  // Kit.content forwards into Deck.add for real (deck/slides/kit.js), so capture those objects too
+  // (2026-11-29: 5.5 "Why CUHK", 13 "Place" etc. were silently missing from the generated script).
+  Kit: new Proxy({}, {
+    get: (t, k) => k === "content"
+      ? (s) => { if (s && s.n != null) slides.push(s); return deep(); }
+      : deep(),
+    apply: () => deep(), construct: () => deep(), set: () => true
+  }), CONTENT: deep(), gsap: deep(), Hatch: deep(),
   Backdrop: deep(), SectionFX: deep(), FinaleEnd: deep(), CueCount: deep(),
   document: deep(), localStorage: deep(), sessionStorage: deep(), location: { hash: "", search: "" }, navigator: {},
   SproutArt: deep(), SproutOrders: deep()
 };
+// Browser globals some slide files touch at load time: stub them so every slide parses (2026-11-29).
+sandbox.addEventListener = () => {};
+sandbox.removeEventListener = () => {};
+sandbox.matchMedia = () => ({ matches: false, addEventListener: () => {}, addListener: () => {} });
+sandbox.requestAnimationFrame = () => {};
+sandbox.URLSearchParams = deep(); // constructible via the proxy's construct trap
+sandbox.WebSocket = deep();
+sandbox.history = deep();
 sandbox.window = sandbox; sandbox.self = sandbox; sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 const dir = path.join(root, "deck", "slides"), failed = [];

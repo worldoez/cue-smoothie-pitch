@@ -1,6 +1,7 @@
 /* Slide 13 (Blend, Role 4): PLACE — a dart flies from outer space at a real 3D Earth,
    dives into real satellite imagery of CUHK, sticks into our pick, then the photo
-   gets the deck's crosshatch treatment and the survey hotspots pop up.
+   gets the deck's crosshatch treatment and the survey bubbles pop up (one per
+   place, each bubble drawn with an AREA equal to that place's share).
 
    The slide lives in the coral blend world (deck/backdrop.js paints the backdrop):
    the Earth opens right-of-centre inside a hand-inked double ring with sparkles,
@@ -11,12 +12,12 @@
             reveals through a circular iris; THUNK at the centre of the frame.
    Click 3: building-level close-up of our pick + "Why here?" card.
    Click 4: pull back; the photo gets the "toon" treatment (tint + hatched corner
-            border); hotspots + survey shares pop in.
+            border); survey bubbles pop in (smallest share first, our pick last).
    Click 5: the verdict card.
 
    Libraries: three.js r128 (globe), Leaflet 1.9.4 + Esri World Imagery tiles (satellite).
    Places/coordinates: content/places.js. Textures: assets/img/earth/ (NASA Blue Marble).
-   Needs internet for the satellite tiles; without it the slide still shows the globe + hotspots. */
+   Needs internet for the satellite tiles; without it the slide still shows the globe + bubbles. */
 (function () {
   const P = () => CONTENT.places;
   const where = () => Object.fromEntries((CONTENT.data["04_where"] || []).map(r => [r.key, r]));
@@ -130,7 +131,7 @@
 
   Deck.add({
     n: 13, stage: "blend", title: "Place: a dart from space", budget: 50,
-    notes: "Role 4. Click 2: the dart flies from space into CUHK and sticks at YIA (pause on the thunk).\nClick 3: close-up of YIA and why it works.\nClick 4: the photo turns animated; the hotspots are where students want the shop: YIA 47% and Central Campus 45% lead, colleges 36%.\nClick 5: the verdict..",
+    notes: "Role 4. Click 2: the dart flies from space into CUHK and sticks at YIA (pause on the thunk).\nClick 3: close-up of YIA and why it works.\nClick 4: the photo turns animated; a bubble pops up for each place, and each bubble's AREA equals that place's share of students. YIA 47% and Central Campus 45% are a near tie, colleges 36% — bigger bubble, more students picked it.\nClick 5: the verdict: start with a grab-and-go counter at YIA; Central Campus is the natural second spot.",
     html: () => `${STYLE}
       <canvas class="globe3d" width="1920" height="1080" style="position:absolute;inset:0;width:1920px;height:1080px"></canvas>
       <svg class="rings ink" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;overflow:visible;filter:url(#ink-boil)" aria-hidden="true">
@@ -161,17 +162,44 @@
       <div class="why order-card ink" style="left:40px;bottom:44px;width:660px;background:${CREAM};color:${INK};border:5px solid ${INK};border-radius:18px;padding:26px 32px;font-size:34px;transform:rotate(-1.5deg);opacity:0"></div>
       <div class="verdict order-card ink" style="right:40px;left:auto;bottom:44px;width:560px;background:${CREAM};color:${INK};border:5px solid ${INK};border-radius:18px;padding:26px 32px;font-size:34px;transform:rotate(-1.5deg);opacity:0">
         <div class="who" style="font-size:28px">Our pick</div><h4 class="vt" style="color:${INK}">YIA Building</h4>
-        <div class="vnote" style="font-size:34px;line-height:1.25;margin:-6px 0 10px;color:${INK}">Next to University Station: grab it on the way to class. Weekdays 10:00 to 18:00.</div>
+        <div class="vnote" style="font-size:34px;line-height:1.25;margin:-6px 0 10px;color:${INK}">Start with a grab-and-go counter here. Central Campus is the natural second spot once this one works.</div>
         
       </div>
       <div class="source" style="left:760px;bottom:16px;color:${INK};opacity:.75">Earth: NASA Blue Marble. Satellite: Esri World Imagery. Data: 04_where.csv</div>`,
-    // Sparkles twinkle while the slide is open (infinite loop must live outside the step timeline).
-    ambient: (el) => gsap.timeline().to(el.querySelectorAll(".spark"), { scale: 1.25, rotation: 45, transformOrigin: "50% 50%", duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.25 }),
+    // Sparkles twinkle while the slide is open; survey bubbles bob and "our pick"
+    // pulses once they exist. Infinite loops must live OUTSIDE the step timelines
+    // (this ambient hook), skipped under reduced motion and in ?print — the same
+    // pattern as deck/slides/07-cheers.js. The engine kills ambient on slide change,
+    // so replay is safe: it rebuilds the hook, and step 4 rebuilds the bubbles.
+    ambient: (el) => {
+      if (window.Deck && Deck.reduceMotion) return null;
+      if (location.search.indexOf("print") >= 0) return null;
+      const tl = gsap.timeline()
+        .to(el.querySelectorAll(".spark"), { scale: 1.25, rotation: 45, transformOrigin: "50% 50%", duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.25 }, 0);
+      // the bubbles are built in step 4 — poll until they exist, then drift each one
+      // 5 px up/down on its own 2.6–3.4 s sine (a different phase per bubble) and
+      // pulse the pick's ring. Lives inside this timeline so slide change kills it all.
+      const find = () => {
+        const bs = el.querySelectorAll(".bub");
+        if (!bs.length) { tl.add(gsap.delayedCall(0.3, find)); return; }
+        bs.forEach((b, i) => tl.to(b, { y: -5, duration: 2.6 + i * 0.2, ease: "sine.inOut", yoyo: true, repeat: -1 }, 0.01 + i * 0.37));
+        const pk = el.querySelector(".ring-pk");
+        if (pk) {
+          const r0 = parseFloat(pk.getAttribute("r"));
+          tl.fromTo(pk, { attr: { r: r0 }, opacity: 0.7 }, { attr: { r: r0 + 16 }, opacity: 0, duration: 2, ease: "sine.out", repeat: -1 }, 0);
+        }
+      };
+      tl.add(gsap.delayedCall(0, find));
+      return tl;
+    },
     steps: [
       // 1. Earth on coral, inside the hand-inked rings
       (el) => {
         const g = makeGlobe(el.querySelector(".globe3d")); el._g = g;
         el._m = makeMap(el.querySelector(".sat"));
+        // replay safety: bubbles are rebuilt (and collapsed) in step 4; if a previous
+        // run left them on screen, park them at scale 0 until their pop-in replays
+        gsap.set(el.querySelectorAll(".bub"), { scale: 0, opacity: 0 });
         const rings = el.querySelectorAll(".ring-draw");
         Hatch.prep(rings);
         el.querySelectorAll(".s-title .tl").forEach(l => {
@@ -254,7 +282,7 @@
           .fromTo(el.querySelector(".ring"), { scale: 0.3, opacity: 0.9 }, { scale: 5, opacity: 0, duration: 1.1, ease: "power2.out", repeat: 1 }, 0)
           .add(() => Deck.ctx.sfx("chime"), 0.1);
       },
-      // 4. Pull back: photo gets the toon treatment + hotspots for every option
+      // 4. Pull back: photo gets the toon treatment + a survey bubble per option
       (el) => {
         const m = el._m, W = where(), svg = el.querySelector(".hot"), P0 = P();
         gsap.to(el.querySelector(".why"), { opacity: 0, y: 60, duration: 0.3 });
@@ -263,55 +291,64 @@
           // the map jumps to the wider zoom; scaling it from the old size back to 1 reads as a smooth pull-back
           gsap.fromTo(el.querySelector(".sat"), { scale: 2 ** ((P0.landZoom || 17.8) - P0.finalZoom), transformOrigin: "50% 50%" }, { scale: 1, duration: 0.9, ease: "power3.inOut" }); }
         const pt = (s) => m ? m.map.latLngToContainerPoint([s.lat, s.lng]) : { x: 890 + (s.lng - 114.2093) * 9000, y: 470 - (s.lat - 22.416) * 9000 };
-        // A stadium ("capsule") outline around the line a→b with radius r: the two long
-        // sides plus semicircle caps. Points are ordered counterclockwise on screen, so both arcs take sweep 0.
-        const capsulePath = (a, b, r) => {
-          const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-          const A = [a.x + nx * r, a.y + ny * r], B = [b.x + nx * r, b.y + ny * r],
-                C = [b.x - nx * r, b.y - ny * r], D = [a.x - nx * r, a.y - ny * r];
-          return `M${A[0].toFixed(1)} ${A[1].toFixed(1)} L${B[0].toFixed(1)} ${B[1].toFixed(1)} A${r} ${r} 0 0 0 ${C[0].toFixed(1)} ${C[1].toFixed(1)} L${D[0].toFixed(1)} ${D[1].toFixed(1)} A${r} ${r} 0 0 0 ${A[0].toFixed(1)} ${A[1].toFixed(1)} Z`;
-        };
-        svg.innerHTML = P0.spots.map(s => {
-          const r = W[s.key] ? W[s.key].pct : 0, on = s.key === P0.target, lab = `${s.name} ${Math.round(r * 100)}%`;
-          const lw = lab.length * 16 + 44, area = s.type === "area";
-          const p1 = area ? pt(s.from) : pt(s);           // areas: projections of the two strip ends
-          const p2 = area ? pt(s.to) : p1;
-          const p = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-          const R = area ? 35 : 34;
-          // labels for areas anchor off their nearest-to-the-edge end, so the left/right
-          // gap clears the capsule itself; points keep the plain 36 px gap
-          const lx = Math.max(14, Math.min(FW - lw - 14, (s.label === "left" || p.x > FW - lw - 60)
-            ? (area ? Math.min(p1.x, p2.x) : p.x) - lw - (area ? 52 : 36)
-            : p.x + 36));
-          const ly = Math.max(12, Math.min(FH - 64, p.y + (s.dy != null ? s.dy : -70)));
-          const ex = lx + (lx < p.x ? lw : 0), ey = ly + 26;
-          const fill = on ? "rgba(184,58,50,.5)" : "rgba(255,241,221,.42)", st = on ? STRAW : CREAM, sw = on ? 7 : 4, dash = on ? "0" : "14 12";
-          const body = area
-            ? [`<path d="${capsulePath(p1, p2, R)}" fill="${fill}" stroke="${INK}" stroke-width="${sw + 5}" opacity=".85"/>`,
-               `<path d="${capsulePath(p1, p2, R)}" fill="none" stroke="${st}" stroke-width="${sw}" stroke-dasharray="${dash}" stroke-linejoin="round"/>`]
-            : [`<circle cx="${p1.x}" cy="${p1.y}" r="${R}" fill="${fill}" stroke="${INK}" stroke-width="${sw + 5}" opacity=".85"/>`,
-               `<circle cx="${p1.x}" cy="${p1.y}" r="${R}" fill="none" stroke="${st}" stroke-width="${sw}" stroke-dasharray="${dash}"/>`,
-               `<circle cx="${p1.x}" cy="${p1.y}" r="12" fill="${STRAW}" stroke="${CREAM}" stroke-width="5"/>`];
-          return `<g class="hs" data-k="${s.key}">
-            <path d="M${p.x} ${p.y} L${ex} ${ey}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-            ${body.join("\n            ")}
-            <g class="lab"><rect x="${lx}" y="${ly}" rx="22" width="${lw}" height="52" fill="${CREAM}" stroke="${INK}" stroke-width="4"/>
-            <text x="${lx + 20}" y="${ly + 36}" font-family="Hanken Grotesk, sans-serif" font-weight="700" font-size="30" fill="${INK}">${lab}</text></g></g>`;
-        }).join("");
+        // BUBBLES: one round marker per place, AREA proportional to its survey share:
+        // diameter = 277.1 * sqrt(pct) — YIA 47% → 190 px, University Station 22% →
+        // 130 px (277.1 * sqrt(.47) = 190.0, 277.1 * sqrt(.22) = 130.0, same k).
+        // Anchors are the existing spot projections; three get small nudges (px) so
+        // nothing touches, even with ±5 px of drift (checked below):
+        //   University Station is only ~93 px from YIA on screen, so its 130 px bubble
+        //   slides ~85 px south-west of its anchor — the anchor ends ~20 px past the
+        //   bubble edge (two adjacent buildings this large cannot both keep the anchor
+        //   inside: 93 + 65 < 160 px minimum separation, so this is as close as it gets).
+        const K = 277.1, NUDGE = { cc: [-7, -10], colleges: [0, 7], lsk: [0, 0], univ_station: [-25, 81] };
+        // name tabs sit 10 px off the bubble, below by default, moved sideways where
+        // bubbles crowd (University Station + YIA are close: tabs split above/right)
+        const TAB = { cc: "above", colleges: "left", yia: "above", univ_station: "right" };
+        const cxy = (s) => s.type === "area"
+          ? { x: (pt(s.from).x + pt(s.to).x) / 2, y: (pt(s.from).y + pt(s.to).y) / 2 }   // strip midpoint
+          : pt(s);
+        svg.innerHTML = `<defs><filter id="bubsh" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="${INK}" flood-opacity="0.3"/></filter></defs>` +
+          P0.spots.map(s => {
+            const r = W[s.key] ? W[s.key].pct : 0, on = s.key === P0.target;
+            const b0 = cxy(s), nu = NUDGE[s.key] || [0, 0];
+            const x = b0.x + nu[0], y = b0.y + nu[1];
+            const d = K * Math.sqrt(r), R = d / 2;
+            const fs = Math.max(44, Math.min(60, Math.round(d * 0.3)));     // % type: 44–60 px
+            // glossy crescent: a round-cap arc hugging the inside of the top-left rim
+            const hl = (a) => `${(x + (R - 9) * Math.cos(a * DEG)).toFixed(1)} ${(y + (R - 9) * Math.sin(a * DEG)).toFixed(1)}`;
+            const tw = s.name.length * 15 + 34, th = 44, gap = R + 10, side = TAB[s.key] || "below";
+            const tx = side === "left" ? x - gap - tw : side === "right" ? x + gap : x - tw / 2;
+            const ty = side === "above" ? y - gap - th : side === "below" ? y + gap : y - th / 2;
+            return `<g class="bub" data-k="${s.key}" data-ox="${x.toFixed(1)}" data-oy="${y.toFixed(1)}">
+            ${on ? `<circle class="ring-pk" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R + 6).toFixed(1)}" fill="none" stroke="${STRAW}" stroke-width="6" opacity="0"/>` : ""}
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R.toFixed(1)}" fill="${on ? STRAW : CREAM}" fill-opacity=".94" stroke="${INK}" stroke-width="5" filter="url(#bubsh)"/>
+            <path d="M${hl(196)} A${(R - 9).toFixed(1)} ${(R - 9).toFixed(1)} 0 0 1 ${hl(252)}" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity=".75"/>
+            <text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-display),sans-serif" font-weight="800" font-size="${fs}" fill="${on ? CREAM : INK}">${Math.round(r * 100)}%</text>
+            <g class="bubtab"><rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tw}" height="${th}" rx="${th / 2}" fill="${CREAM}" stroke="${INK}" stroke-width="4" filter="url(#bubsh)"/>
+            <text x="${(tx + tw / 2).toFixed(1)}" y="${(ty + th / 2).toFixed(1)}" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font-body),sans-serif" font-weight="700" font-size="28" fill="${INK}">${s.name}</text></g></g>`;
+          }).join("");
         const tl = gsap.timeline()
           .to(el.querySelector(".sat"), { filter: "saturate(.75) contrast(1.05)", duration: 0.8 }, 0)
           .to(el.querySelector(".toon"), { opacity: 1, duration: 0.8 }, 0)
           .to(el.querySelector(".corners"), { opacity: 1, duration: 0.6 }, 0.1)
           .add(() => Deck.ctx.sfx("sparkle"), 0.3);
-        svg.querySelectorAll(".hs").forEach((h, i) => tl.from(h, { scale: 0, transformOrigin: "50% 50%", opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 0.4 + i * 0.14).add(() => Deck.ctx.sfx("pop"), 0.4 + i * 0.14));
-        const tgt = svg.querySelector(`.hs[data-k="${P0.target}"] circle`);
-        if (tgt) tl.add(() => gsap.to(tgt, { attr: { r: "+=26" }, duration: 0.6, yoyo: true, repeat: -1, ease: "sine.inOut" }), 1.4);
+        // pop smallest share first, our pick (YIA) last; pop for the places, thunk for the pick
+        const order = P0.spots.slice().sort((a, b) => (W[a.key] ? W[a.key].pct : 0) - (W[b.key] ? W[b.key].pct : 0));
+        const yi = order.findIndex(s => s.key === P0.target);
+        if (yi >= 0) order.push(order.splice(yi, 1)[0]);   // YIA always lands last
+        order.forEach((s, i) => {
+          const b = svg.querySelector(`.bub[data-k="${s.key}"]`);
+          tl.fromTo(b, { scale: 0, opacity: 0, svgOrigin: `${b.dataset.ox} ${b.dataset.oy}` },
+            { scale: 1, opacity: 1, svgOrigin: `${b.dataset.ox} ${b.dataset.oy}`, duration: 0.6, ease: "elastic.out(1, 0.5)" }, 0.9 + i * 0.22)
+            .add(() => Deck.ctx.sfx(s.key === P0.target ? "thunk" : "pop"), 0.9 + i * 0.22);
+        });
         return tl;
       },
       // 5. Verdict
       (el) => {
         const W = where(), P0 = P();
-        /* percentages are on the hotspot labels; the YIA slide shows the bars */
+        /* percentages are on the bubble labels; the YIA slide shows the bars */
         return gsap.timeline().fromTo(el.querySelector(".verdict"), { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.5, ease: "back.out(2)" });
       }
     ],
@@ -321,6 +358,10 @@
       gsap.set(el.querySelector(".sat"), { clipPath: "none", filter: "saturate(.75) contrast(1.05)" });
       gsap.set(el.querySelectorAll(".toon, .corners"), { opacity: 1 });
       gsap.set(el.querySelector(".dart-side"), { opacity: 1, x: 0, y: 0, rotate: -32, scale: 0.6 });
+      // final frame: every bubble and its tab shown, settled (ambient drift is skipped in print)
+      gsap.set(el.querySelectorAll(".bub"), { scale: 1, opacity: 1, y: 0 });
+      const pk = el.querySelector(".ring-pk");
+      if (pk) gsap.set(pk, { opacity: 0.7 });
     }
   });
 })();

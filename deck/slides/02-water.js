@@ -27,16 +27,59 @@
   const bub = (x, y, rot, txt) => `<div class="bub" data-rot="${rot}" style="position:absolute;left:${x}px;top:${y}px">
     <svg viewBox="0 0 24 14" style="position:absolute;left:22px;bottom:-16px;width:24px;height:14px;z-index:2" aria-hidden="true"><path d="M3 0 L11 12 L19 0" fill="${CREAM}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>
     <span style="${card("display:inline-block;padding:8px 22px;border-width:3.5px;box-shadow:0 4px 0 rgba(37,41,43,.18);white-space:nowrap;font-size:27px;font-weight:700;font-family:var(--font-body);color:" + INK)}">${txt}</span></div>`;
-  const cup = (x) => `<div class="cup" style="position:absolute;left:${x}px;top:455px;width:132px;height:173px">
-    <svg viewBox="0 0 160 210" ${cupSVG}>
+  // Two character cups, one per interviewee: 1 = the daily fruit-tea buyer (amber tea, citrus
+  // slice on the rim, teabag tag on the straw), 2 = the exchange student's smoothie (mango +
+  // berry layers, leaf garnish, floater ice cube). Same body so the slide layout does not move.
+  const cupBody = "M30 50 H130 L120 196 Q80 206 40 196Z";
+  const cupFace = (fy) => `
+      <g class="cf">
+        <circle cx="66" cy="${fy}" r="4.5" fill="${INK}"/><circle cx="94" cy="${fy}" r="4.5" fill="${INK}"/>
+        <circle cx="67.5" cy="${fy - 1.5}" r="1.3" fill="${CREAM}"/><circle cx="95.5" cy="${fy - 1.5}" r="1.3" fill="${CREAM}"/>
+        <path d="M70 ${fy + 12} Q80 ${fy + 19} 90 ${fy + 12}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round" class="red"/></g>`;
+  const cup = (x, kind) => {
+    const id = "cupclip" + kind;
+    const straw = `
       <path d="M84 46 L106 -8" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
-      <path d="M30 50 H130 L120 196 Q80 206 40 196Z" fill="#F6E4C8"/>
-      <path d="M30 50 H130 L120 196 Q80 206 40 196Z" fill="url(#hx-b)" opacity=".22"/>
-      <path d="M30 50 H130 L120 196 Q80 206 40 196Z" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M26 50 H134" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg></div>`;
+      <path d="M84 46 L106 -8" stroke="#D4584E" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 7"/>`;
+    if (kind === 1) { // fruit tea
+      const tea = `
+      <defs><clipPath id="${id}"><path d="${cupBody}"/></clipPath></defs>
+      <g clip-path="url(#${id})">
+        <path d="M30 62 Q55 70 80 62 Q105 74 130 66 L130 210 L30 210Z" fill="#E8C26A"/>
+        <g opacity=".28" fill="#B98A2E">${[[64, 96, 7], [98, 118, 5.5], [72, 152, 6.5], [104, 168, 4.5]].map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join("")}</g>
+        ${cupFace(96)}</g>
+      <path d="${cupBody}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <g>
+        <path d="M74 40 Q70 78 62 96" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+        <g transform="rotate(-8 62 96)"><rect x="48" y="96" width="30" height="26" rx="4" fill="${CREAM}" stroke="${INK}" stroke-width="3.5"/><path d="M54 104 H72 M54 111 H66" stroke="${RED}" stroke-width="2.5" stroke-linecap="round"/></g></g>
+      <g>
+        <circle cx="38" cy="50" r="17" fill="#F2C94C" stroke="${INK}" stroke-width="4"/>
+        <path d="M38 35 V65 M24 42 L52 58 M24 58 L52 42 M32 36 L44 64 M44 36 L32 64" stroke="${INK}" stroke-width="1.8" opacity=".65"/></g>
+      <path d="M26 50 H134" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+      ${straw}`;
+      return `<div class="cup" data-kind="tea" style="position:absolute;left:${x}px;top:455px;width:132px;height:173px">
+    <svg viewBox="0 0 160 210" ${cupSVG}>${tea}</svg></div>`;
+    }
+    // smoothie (interview 2)
+    const sm = `
+      <defs><clipPath id="${id}"><path d="${cupBody}"/></clipPath></defs>
+      <g clip-path="url(#${id})">
+        <path d="M30 58 Q55 66 80 58 Q105 70 130 62 L130 210 L30 210Z" fill="#E08A45"/>
+        <path d="M30 132 Q60 124 88 132 Q110 138 130 130 L130 210 L30 210Z" fill="#9A3E4B"/>
+        ${cupFace(112)}
+        <g transform="rotate(-12 60 84)"><rect x="52" y="76" width="18" height="18" rx="4" fill="#9EC4C0" stroke="${INK}" stroke-width="3"/><path d="M56 82 H66 M56 88 H64" stroke="${INK}" stroke-width="1.6" opacity=".6"/></g></g>
+      <path d="${cupBody}" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <g>
+        <path d="M116 46 Q124 36 136 32" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M136 32 Q146 24 154 27 Q152 38 141 40 Q134 40 136 32Z" fill="#6A9467" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>
+      <path d="M26 50 H134" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+      ${straw}`;
+    return `<div class="cup" data-kind="smoothie" style="position:absolute;left:${x}px;top:455px;width:132px;height:173px">
+    <svg viewBox="0 0 160 210" ${cupSVG}>${sm}</svg></div>`;
+  };
   Deck.add({
     n: 7, stage: "water", title: "Who we asked first", budget: 30, dry: true,
-    notes: "SAY: \"So far you have heard two of the three Cs: the company, our idea, and the competitors, canteens and vending machines. The third C is the customer. Before we could count anyone we had to decide who we mean. Our working customer is a CUHK student who is on campus most days, because we sell on campus and only people who walk past can buy. The interviews told us that is where the drink decision happens. We started exploratory: two interviews, open questions. Then descriptive: one survey, the same 27 questions for everyone, so we could count. First, the exploratory part. Interview 1 was in depth, semi-structured, with a Year 2 CUHK student who buys a drink on campus every day — fruit tea, nothing sugary. We asked what factors matter most when choosing: habits, priorities, pain points, then smoothies. Interview 2 was with a Year 3 exchange student: health, fresh versus vending machines, smoothies.\"\nThe team text mentions one interview; the repo has two transcripts (data/interviews), so the slide shows both, leading with the daily buyer. Neither interview is part of the 55 survey answers — their words became the survey's answer options. Each card shows one real question from that interview and why it was asked.\nClick 1: the three points. Click 2: the watering can — the plant grows its first seed leaves (level 2).\nWHY WE DEFINE THE CUSTOMER BEFORE THE SURVEY (methodology, Lesson 7): the first design step is the target population, then the sampling frame, then the method. Population = CUHK students on campus. That is why the form's first question (Q1, days on campus) screens out 'rarely or never' and why slide 9 removes 5 such answers. WHO ACTUALLY BUYS comes AFTER the survey: slides 10.5 to 11.2 segment the 55 answers and pick the target. So: define the population before, discover the target after. 3C mapping: Company = slide 5.8, Competitors = slides 6 to 6.6, Customer = this section (who they are: 9.5; what they want: 10; how they buy: shops, occasions, times, price in the later slides).",
+    notes: "SAY: \"So far you have heard two of the three Cs: the company, our idea, and the competitors, canteens and vending machines. The third C is the customer. Before we could count anyone we had to decide who we mean. Our working customer is a CUHK student who is on campus most days, because we sell on campus and only people who walk past can buy. The interviews told us that is where the drink decision happens. We started exploratory: two interviews, open questions. Then descriptive: one survey, the same 27 questions for everyone, so we could count. First, the exploratory part. Interview 1 was in depth, semi-structured, with a Year 2 CUHK student who buys a drink on campus every day — fruit tea, nothing sugary. We asked what factors matter most when choosing: habits, priorities, pain points, then smoothies. Interview 2 was with a Year 3 exchange student: health, fresh versus vending machines, smoothies.\"\nThe team text mentions one interview; the repo has two transcripts (data/interviews), so the slide shows both, leading with the daily buyer. Neither interview is part of the 55 survey answers — their words became the survey's answer options. Each card shows one real question from that interview and why it was asked.\nThe two cups are little characters to match: left = the daily fruit-tea cup (amber tea, citrus slice, teabag tag) for interview 1; right = the layered smoothie (mango + berry, leaf, ice cube) for interview 2.\nClick 1: the three points. Click 2: the watering can — the plant grows its first seed leaves (level 2).\nWHY WE DEFINE THE CUSTOMER BEFORE THE SURVEY (methodology, Lesson 7): the first design step is the target population, then the sampling frame, then the method. Population = CUHK students on campus. That is why the form's first question (Q1, days on campus) screens out 'rarely or never' and why slide 9 removes 5 such answers. WHO ACTUALLY BUYS comes AFTER the survey: slides 10.5 to 11.2 segment the 55 answers and pick the target. So: define the population before, discover the target after. 3C mapping: Company = slide 4.5, Competitors = slides 6 to 6.6, Customer = this section (who they are: 9.5; what they want: 10; how they buy: shops, occasions, times, price in the later slides).",
     html: () => `${GROUND}
       <div class="pad" style="color:${INK}">
         <div class="s-kicker">${KICKER}</div>
@@ -57,7 +100,7 @@
       ${bub(760, 340, 2, "healthy drinks")}
       ${bub(722, 434, -3, "fresh, not vending")}
       ${bub(772, 522, 1.5, "smoothies")}
-      ${cup(480)}${cup(1120)}
+      ${cup(480, 1)}${cup(1120, 2)}
       <div class="icard c1" style="${card("position:absolute;left:130px;top:648px;width:560px;padding:16px 24px;box-sizing:border-box;")}">
         <div style="${disp};font-size:38px;color:${INK}">Interview 1</div>
         <div style="font-family:var(--font-body);font-size:26px;line-height:1.22;color:${INK};margin-top:5px">A Year 2 CUHK student, in depth.</div>
@@ -148,7 +191,6 @@
           <span class="step-pill" style="${card("display:inline-block;padding:7px 20px;border-radius:999px;border-width:4px;box-shadow:0 4px 0 rgba(37,41,43,.18);white-space:nowrap;")}${disp};font-size:26px;letter-spacing:.04em;color:${RED}">Technique: thematic analysis</span>
         </div>
         <h2 class="s-title" style="${disp};font-size:96px;line-height:.98;margin:10px 0 0">What they kept saying</h2>
-        <div class="s-sub" style="font-size:28px;max-width:1220px;margin-top:10px">We read the interview notes and open answers, coded repeated ideas into themes (with AI help), and counted the words.</div>
       </div>
       <ul class="points pp" style="position:absolute;left:130px;top:500px;max-width:560px;gap:12px;font-size:30px;color:${INK}">
         <li><span>Taste and price came up most.</span></li>
@@ -197,19 +239,16 @@
   // The plant holds at level 4 (no watering step here): slide 8 grew it to 4, slide 9 grows it on.
   const N_RAW = Kit.nRaw(); // resolves through Kit.funnelN (01_funnel.csv): never typed in
   // Snowball network: 1 (us) -> 5 friends -> 20 forwards -> the rest (group chats) = N_RAW people, on 4 ellipses.
+  // N_RAW people, one per reply: a loose crowd (jittered grid). No generations or sub-counts: only the real total is shown.
   const SNOW = (() => {
-    const cx = 600, cy = 560;
-    const rings = [{ n: 1, rx: 0, ry: 0 }, { n: 5, rx: 150, ry: 88 }, { n: 20, rx: 300, ry: 172 }, { n: Math.max(0, N_RAW - 26), rx: 450, ry: 248 }];
-    const out = [];
-    rings.forEach((rg, g) => { for (let i = 0; i < rg.n; i++) {
-      const a = (i / rg.n) * Math.PI * 2 - Math.PI / 2 + (g === 2 ? 0.1 : 0);
-      out.push({ g, x: cx + rg.rx * Math.cos(a), y: cy + rg.ry * Math.sin(a), a, p: -1 }); } });
-    out.forEach((o) => { if (!o.g) return; let bd = 9;
-      out.forEach((q, qi) => { if (q.g !== o.g - 1) return;
-        const d = Math.abs(Math.atan2(Math.sin(o.a - q.a), Math.cos(o.a - q.a))); if (d < bd) { bd = d; o.p = qi; } }); });
+    const out = [], cols = 12, rows = Math.ceil(N_RAW / cols);
+    for (let i = 0; i < N_RAW; i++) {
+      const c = i % cols, r = Math.floor(i / cols), j = (k) => Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1;
+      out.push({ g: 3, x: 190 + c * 80 + j(1) * 16, y: 360 + r * (400 / Math.max(1, rows - 1)) + j(2) * 14, a: 0, p: -1 });
+    }
     return out;
   })();
-  const SNOW_COL = [RED, "#D08B2C", "#3E7C59", "#2F6FA8"], SNOW_SZ = [[62, 82], [46, 60], [38, 50], [30, 39]];
+  const SNOW_COL = [RED, "#D08B2C", "#3E7C59", "#3E7C59"], SNOW_SZ = [[62, 82], [46, 60], [38, 50], [40, 52]];
   const snowPerson = (n, i) => { const [w, h] = SNOW_SZ[n.g], c = SNOW_COL[n.g];
     return `<svg class="sn g${n.g}" data-i="${i}" viewBox="0 0 26 34" style="position:absolute;left:${(n.x - w / 2).toFixed(1)}px;top:${(n.y - h / 2).toFixed(1)}px;width:${w}px;height:${h}px;overflow:visible;opacity:0" aria-hidden="true">
       <circle cx="13" cy="7.5" r="6" fill="${c}" stroke="${INK}" stroke-width="3"/>
@@ -223,7 +262,7 @@
   ];
   Deck.add({
     n: 8.5, stage: "water", title: "How we sampled", budget: 35,
-    notes: `SAY: "We built the survey. Now, who did we actually ask? We could not draw a random sample of every CUHK student, because no list like that exists. So we did what students do: we messaged friends and asked them to pass it on, friends asked their friends, and we posted in group chats. We also emailed professors and administrative staff for help, but few of them replied. Friends bringing in friends is a snowball, and in Lesson 7 terms the whole thing is convenience sampling, a nonprobability technique. It is fast and cheap, but it is not random, so it may not represent all CUHK students. We call our results exploratory, not proof."\nClick 1: title and us, the first person.\nClick 2: friends, then friends of friends; the counter climbs.\nClick 3: group chats and the staff emails; the counter reaches ${N_RAW}.\nClick 4: strength and limit.\nHONEST NOTE: the people drawn here are an illustration of how it spread, NOT a count by route. We did not track how many replies came from friends, group chats or staff emails, so never quote a split. The only real number is ${N_RAW} replies in total (01_funnel.csv; never say 55 here, usable answers come on the next slide).`,
+    notes: `SAY: "Step two, descriptive: one survey, the same 27 questions for everyone, built from the interviews, with a hidden attention check to keep answers honest. There is no list of every CUHK student, so a random sample was impossible. We picked convenience sampling with a snowball: we sent it to friends, friends forwarded it, and we posted in group chats. Quick and cheap, but not random, so we read our results as direction, not proof."\nClick 1: title and us, the first person.\nClick 2: friends, then friends of friends; the counter climbs.\nClick 3: group chats and the staff emails; the counter reaches ${N_RAW}.\nClick 4: strength and limit (say only "not random" — the method name is on the pill).\nHONEST NOTE: the people drawn here are an illustration of how it spread, NOT a count by route. We did not track how many replies came from friends, group chats or staff emails, so never quote a split. The only real number is ${N_RAW} replies in total (01_funnel.csv; never say 55 here, usable answers come on the next slide).`,
     html: () => `${GROUND}
       <div class="pad" style="inset:auto;left:130px;top:70px;width:1240px;color:${INK}">
         <div class="s-kicker">${KICKER}</div>
@@ -234,7 +273,7 @@
       </div>
       <svg class="snedges" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;overflow:visible;filter:url(#ink-boil)" aria-hidden="true">${SNOW.map(snowEdge).join("")}</svg>
       <div class="snpeople" style="position:absolute;inset:0;pointer-events:none">${SNOW.map(snowPerson).join("")}</div>
-      <div class="snyou" style="position:absolute;left:${SNOW[0].x - 70}px;top:${SNOW[0].y + 50}px;width:140px;text-align:center;${disp};font-size:28px;color:${RED};opacity:0">Us</div>
+      <div class="snyou" style="display:none;position:absolute;left:${SNOW[0].x - 70}px;top:${SNOW[0].y + 50}px;width:140px;text-align:center;${disp};font-size:28px;color:${RED};opacity:0">Us</div>
       <div class="sncol" style="position:absolute;left:1090px;top:318px;width:350px">
         <div class="sncount" style="${card("padding:16px 26px 18px;opacity:0;")}">
           <div style="display:flex;align-items:baseline;gap:14px"><b class="fnum" style="${disp};font-size:96px;line-height:1;color:${RED}">1</b><span style="${body};font-size:32px;color:${INK}">replies</span></div>
@@ -260,46 +299,20 @@
       const f = el.querySelector(".fnum"); if (f) f.textContent = String(N_RAW);
     },
     steps: [
-      (el) => { // 1: title; the first person (us) appears
+      (el) => { // 1: one click: the crowd of replies fills in, the real total counts up, the three ways we reached people appear
         gsap.set(el.querySelectorAll(".sn, .snyou, .sncount, .strow, .snverdict"), { opacity: 0 });
-        gsap.set(el.querySelectorAll(".se"), { opacity: 0 });
-        const f = el.querySelector(".fnum"); if (f) f.textContent = "1";
+        const cnt = { v: 0 }, f = el.querySelector(".fnum"); if (f) f.textContent = "0";
         const tl = gsap.timeline()
           .from(el.querySelectorAll(".pad > *"), { y: 50, opacity: 0, stagger: 0.08, duration: 0.5, ease: "back.out(1.6)" }, 0)
-          .fromTo(el.querySelector(".sn.g0"), { scale: 0, opacity: 0, transformOrigin: "50% 85%" }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(2.4)" }, 0.35)
-          .to(el.querySelector(".snyou"), { opacity: 1, duration: 0.3 }, 0.6)
-          .fromTo(el.querySelector(".sncount"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.5)
-          .add(() => Deck.ctx.sfx("pop"), 0.4);
+          .fromTo(el.querySelector(".sncount"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.3)
+          .add(() => Deck.ctx.sfx("pour"), 0.5)
+          .to(cnt, { v: N_RAW, duration: 2.2, ease: "power1.inOut", onUpdate: () => { if (f) f.textContent = String(Math.round(cnt.v)); } }, 0.5);
+        el.querySelectorAll(".sn").forEach((n, i) => tl.fromTo(n, { scale: 0, opacity: 0, transformOrigin: "50% 85%" }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 0.5 + i * 0.03));
+        el.querySelectorAll(".strow").forEach((r, k) => tl.fromTo(r, { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.7 + k * 0.7).add(() => Deck.ctx.sfx("pop"), 0.7 + k * 0.7));
+        tl.to(f, { scale: 1.15, transformOrigin: "0% 100%", duration: 0.2, yoyo: true, repeat: 1 }, 2.7).add(() => Deck.ctx.sfx("sparkle"), 2.7);
         return tl;
       },
-      (el) => { // 2: friends, then their forwards: edges draw, people pop ring by ring, the counter climbs
-        const tl = gsap.timeline(), cnt = { v: 1 }, f = el.querySelector(".fnum");
-        const seq = (g, at, gap) => {
-          el.querySelectorAll(`.sn.g${g}`).forEach((n, i) => tl.fromTo(n, { scale: 0, opacity: 0, transformOrigin: "50% 85%" }, { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(2.2)" }, at + i * gap));
-          el.querySelectorAll(`.se.g${g}`).forEach((e, i) => { const len = e.getTotalLength();
-            tl.fromTo(e, { opacity: 1, strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.35, ease: "power1.out" }, at + i * gap - 0.08); });
-        };
-        seq(1, 0.1, 0.14); seq(2, 0.95, 0.05);
-        tl.to(cnt, { v: 26, duration: 1.9, ease: "power1.inOut", onUpdate: () => { if (f) f.textContent = String(Math.round(cnt.v)); } }, 0.1)
-          .add(() => Deck.ctx.sfx("pour"), 0.1)
-          .fromTo(el.querySelectorAll(".strow")[0], { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.2)
-          .fromTo(el.querySelectorAll(".strow")[1], { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 1.0)
-          .add(() => Deck.ctx.sfx("pop"), 1.0);
-        return tl;
-      },
-      (el) => { // 3: group chats: the outer ring floods in and the counter reaches the real total
-        const tl = gsap.timeline(), cnt = { v: 26 }, f = el.querySelector(".fnum");
-        el.querySelectorAll(".sn.g3").forEach((n, i) => tl.fromTo(n, { scale: 0, opacity: 0, transformOrigin: "50% 85%" }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 0.1 + i * 0.03));
-        el.querySelectorAll(".se.g3").forEach((e, i) => { const len = e.getTotalLength();
-          tl.fromTo(e, { opacity: 1, strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 0.3, ease: "power1.out" }, 0.05 + i * 0.03); });
-        tl.to(cnt, { v: N_RAW, duration: 0.1 + (N_RAW - 26) * 0.03, ease: "none", onUpdate: () => { if (f) f.textContent = String(Math.round(cnt.v)); } }, 0.1)
-          .add(() => Deck.ctx.sfx("pour"), 0.1)
-          .fromTo(el.querySelectorAll(".strow")[2], { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.2)
-          .to(f, { scale: 1.15, transformOrigin: "0% 100%", duration: 0.2, yoyo: true, repeat: 1 }, 0.1 + (N_RAW - 26) * 0.03)
-          .add(() => Deck.ctx.sfx("sparkle"), 0.15 + (N_RAW - 26) * 0.03);
-        return tl;
-      },
-      (el) => { // 4: the verdict replaces the three steps
+      (el) => { // 2: the verdict replaces the three steps
         const tl = gsap.timeline();
         tl.to(el.querySelectorAll(".strow"), { opacity: 0, x: 30, duration: 0.25, stagger: 0.05 }, 0)
           .fromTo(el.querySelector(".snverdict"), { opacity: 0, y: 40, top: 0 }, { opacity: 1, y: 0, top: 150, duration: 0.5, ease: "back.out(1.5)" }, 0.25)
@@ -407,7 +420,7 @@
     const LAB = 410, TRK = 384, GAP = 8, PX = TRK / 100;
     if (okData) {
       const rows = pick.map((r, i) => ({
-        label: i === 0 ? "Keep everyone" : (/lenient/i.test(r.tier || "") ? "Lenient attention check" : "Our cleaning"),
+        label: i === 0 ? "Keep everyone" : (/lenient/i.test(r.tier || "") ? "Lenient check" : "Our cleaning"),
         n: r.n, p: r.intent_top2 * 100
       }));
       const lo = Math.min.apply(null, rows.map(r => r.p)), hi = Math.max.apply(null, rows.map(r => r.p));
@@ -417,8 +430,8 @@
       const dip = Math.round(rows[1].p);
       const tenth = Math.round(((lo + hi) / 2) / 10);
       const take = verified
-        ? `The dip to ${dip}% is just ${extra} extra people (the lenient check keeps ${rows[1].n}, not ${rows[2].n}): both said no. The answer stays about ${tenth} in 10.`
-        : `Cleaning choices move the would-buy number by about ${Math.round(hi - lo)} points: the answer stays about ${tenth} in 10.`;
+        ? `The answer stays about ${tenth} in 10.`
+        : `The answer stays about ${tenth} in 10.`;
       const meds = pick.map(r => r.median_wtp).filter(v => v != null);
       const priceLine = meds.length === 3 && meds.every(v => v === meds[0]) ? `typical price they would pay: HK$${meds[0]} in all three` : "";
       const rowHtml = (r, i) => {
@@ -451,7 +464,6 @@
         <div class="wlab" style="position:relative;height:30px">
           <span style="position:absolute;left:${Math.round(LAB + GAP + bandC * PX - 140)}px;top:0;width:280px;text-align:center;${body};font-size:28px;line-height:1.1;color:#2F6B3F">2-point wobble</span>
         </div>
-        ${priceLine ? `<div class="rprice" style="${body};font-size:28px;line-height:1.15;color:${INK};opacity:.8;margin-top:5px">${priceLine}</div>` : ""}
         <div class="rtake" style="margin-top:7px;${body};font-weight:700;font-size:28px;line-height:1.2;color:${INK}">${take}</div>
       </div>`;
     }
@@ -474,7 +486,7 @@
   // Removal-reason chips: a tidy right rail (x 1140..1370, tops 200/282/364) clear of the robustness
   // card (ends x 1120), the crate (from y 640), the plant (x 1390+) and the station signs (y 436+).
   // ZOOMX/ZOOMY is the header slot inside the attention zoom card where the chip flies to.
-  const CHIP_LEFT = 1140, CHIP_TOP = 200, CHIP_PITCH = 82, CHIP_W = 230, ZOOMX = 354, ZOOMY = 336;
+  const CHIP_TOP = 884, CHIP_W = 250, ZOOMX = 354, ZOOMY = 336;
   const FRUITC = ["#F2B134", "#D8465A", "#8FB85A", "#6B3F7A", "#F2C9A8"];
   const gWord = (step) => /duplicat/i.test(step) ? "Duplicate" : /attention/i.test(step) ? "Failed attention check" : "Screened out";
   function gatesPlan() { // one inspection gate per funnel step that removes answers, in belt order
@@ -497,7 +509,7 @@
   }
   Deck.add({
     n: 9, stage: "water", title: "Cleaning the data", budget: 40,
-    notes: "SAY: \"Every answer here is a piece of fruit, and it arrives muddy. We wash it before we blend anything. The 72 answers roll in at the answers-in counter and ride the belt through three wash stations. Station 1 brushes off the 5 answers from students who are rarely on campus. Station 2 knocks off the 1 duplicate. Station 3 showers off the 11 that failed the attention check. Seventeen answers drop into the compost bins — 5, 1 and 11 — and the kept counter over the crate falls from 72 to 55. Past the last brush the mud pops off and the fruit sparkle: only clean answers reach the kept-answers crate, and every number in this talk comes from those 55.\"\nThe belt is the 01_funnel.csv chain drawn as fruit (72 raw → 67 eligible → 66 not duplicates → 55 passed the attention check), so the bin counts are the funnel differences (5, 1, 11); the removal-reason chips and crate wording follow 01_exclusion_log.csv / gWord when it is exported. The kept counter above the crate ticks down at every rejection and settles on 55; each removal chip's red count ticks up as its rejects land in the bin below it.\nClick 1 plays the wash: the bins, chips, crate and counters set up, muddy fruit roll in past the answers-in counter and ride the belt; at each station the brush spins and flicks that station's rejects into its compost bin (the chips land on 5, 1, 11) while soap bubbles rise and the belt scrolls; past the last brush each survivor's mud pops off with a sparkle shine and the clean fruit settle into the crate, the kept counter ending on 55.\nClick 2 zooms in on the 'Failed attention check' chip: the other chips dim, that chip flies to the card's header and the card shows the real question — Q22 of the form: 'As an attention check, please select \"Disagree\" for this statement.' on a 1 to 5 agreement scale, strict rule = only 'Disagree' passes, wrong answer = removed, 11 of 72 replies (wording from survey/questionnaire.txt and survey/index.html).\nClick 3: \"If we had cleaned differently, would the answer change?\" The zoom card fades, the chips fly home, the station signs fade out, the tunnel dims to 25% and the robustness dot chart takes the sign row: one 0-100% 'would buy' axis (ticks at 0/25/50/75/100) and three dots that slide in one after another, about half a second apart, each counting up beside the dot — Keep everyone (67 answers) 69%, Lenient attention check (57) 67%, Our cleaning (55) 69% in red with a bigger dot. A soft green band marks the 2-point wobble between 67% and 69%, and all three tiers share the same HK$30 median would-pay. Under the chart: the dip to 67% is just 2 extra people (the lenient check keeps 57, not 55), both said no — the answer stays about 7 in 10 (buyers derived as n x intent_top2: 38 in both the lenient and the cleaned tier). If 11_robustness_by_cleaning_tier.csv were missing, the card falls back to the 08_tier_stability.csv check counts.\nIf asked about the importance rule: 01_q9_rule_sensitivity.csv compares only-rows-summing-to-100 with all rows — taste moves from 28% to 30%.\nClick 4 waters the plant — the bud appears (level 5).",
+    notes: "SAY: \"Then the muddy part: 72 answers came in, and we had to screen some people out — 5 from students rarely on campus, 1 duplicate, and 11 that failed the attention check. That leaves 55 clean answers, and every number in this talk comes from those 55.\"\nThe belt is the 01_funnel.csv chain drawn as fruit (72 raw → 67 eligible → 66 not duplicates → 55 passed the attention check), so the bin counts are the funnel differences (5, 1, 11); the removal-reason chips and crate wording follow 01_exclusion_log.csv / gWord when it is exported. The kept counter above the crate ticks down at every rejection and settles on 55; each removal chip's red count ticks up as its rejects land in the bin below it.\nClick 1 plays the wash: the bins, chips, crate and counters set up, muddy fruit roll in past the answers-in counter and ride the belt; at each station the brush spins and flicks that station's rejects into its compost bin (the chips land on 5, 1, 11) while soap bubbles rise and the belt scrolls; past the last brush each survivor's mud pops off with a sparkle shine and the clean fruit settle into the crate, the kept counter ending on 55.\nClick 2 zooms in on the 'Failed attention check' chip: the other chips dim, that chip flies to the card's header and the card shows the real question — Q12 of the form (one row of the agreement grid): 'As an attention check, please select \"Disagree\" for this statement.' on a 1 to 5 agreement scale, strict rule = only 'Disagree' passes, wrong answer = removed, 11 of 72 replies (wording from survey/questionnaire.txt and survey/index.html).\nClick 3: \"If we had cleaned differently, would the answer change?\" The zoom card fades, the chips fly home, the station signs fade out, the tunnel dims to 25% and the robustness dot chart takes the sign row: one 0-100% 'would buy' axis (ticks at 0/25/50/75/100) and three dots that slide in one after another, about half a second apart, each counting up beside the dot — Keep everyone (67 answers) 69%, Lenient attention check (57) 67%, Our cleaning (55) 69% in red with a bigger dot. A soft green band marks the 2-point wobble between 67% and 69%, and all three tiers share the same HK$30 median would-pay. Under the chart: the dip to 67% is just 2 extra people (the lenient check keeps 57, not 55), both said no — the answer stays about 7 in 10 (buyers derived as n x intent_top2: 38 in both the lenient and the cleaned tier). If 11_robustness_by_cleaning_tier.csv were missing, the card falls back to the 08_tier_stability.csv check counts.\nIf asked about the importance rule: 01_q9_rule_sensitivity.csv compares only-rows-summing-to-100 with all rows — taste moves from 28% to 30%.\nClick 4 waters the plant — the bud appears (level 5).\nDETAIL (moved off-screen): Strict rule: only “Disagree” passes — respondents were never told which answer to give outside the statement itself.\nDETAIL (moved off-screen): Wrong answer = removed (the count is on the chip).",
     html: () => {
       const f = funnel(), n0 = f.length ? f[0].n : Kit.nRaw();
       const gs = gatesPlan(), bag = fruitPlan(n0);
@@ -542,7 +554,7 @@
           </g>`).join("")}
           ${GX.map((gx, k) => `<path d="M${gx - 10} 606 q5 12 0 22 M${gx + 8} 610 q5 14 0 26" stroke="#8FB9D9" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`).join("")}
         </svg>
-        ${[[470, "1 Screen: on campus?"], [760, "2 Duplicates"], [1040, "3 Attention check"]].map(s => `<div class="sign" style="position:absolute;left:${s[0]}px;top:436px;transform:translateX(-50%);${card("padding:6px 16px;border-width:4px;border-radius:12px;box-shadow:0 4px 0 rgba(37,41,43,.18);white-space:nowrap;")}${body};font-size:24px;line-height:1.1;color:${INK}"><b style="color:${RED}">${s[1][0]}</b>${s[1].slice(1)}</div>`).join("")}
+        ${[[470, "1 Screen on campus"], [760, "2 Duplicates"], [1040, "3 Attention check"]].map(s => `<div class="sign" style="position:absolute;left:${s[0]}px;top:436px;transform:translateX(-50%);${card("padding:6px 16px;border-width:4px;border-radius:12px;box-shadow:0 4px 0 rgba(37,41,43,.18);white-space:nowrap;")}${body};font-size:24px;line-height:1.1;color:${INK}"><b style="color:${RED}">${s[1][0]}</b>${s[1].slice(1)}</div>`).join("")}
         ${[[380, 664, 7], [468, 650, 10], [560, 662, 8], [660, 652, 12], [756, 666, 7], [858, 656, 10], [958, 664, 8], [1056, 654, 11], [1140, 662, 7]].map(p => `<i class="suds" style="position:absolute;left:${p[0]}px;top:${p[1]}px;width:${p[2] * 2}px;height:${p[2] * 2}px;border-radius:50%;background:#FFFFFF;border:2.5px solid ${INK};opacity:0"></i>`).join("")}
       </div>`;
       // Kept-answers crate at the belt's right end, drawn in TWO layers so fruit that settles
@@ -602,10 +614,10 @@
       // Removal-reason chips: equal cream chips in a tidy right-rail column (one per cleaning gate,
       // same order), label + the count as a large red numeral (.ccount). They replace the old
       // in-bin labels so nothing touches the bins, the ground or the fruit heaps any more.
-      const chipRow = (r) => `<div class="rchip" data-k="${r.k}" style="position:absolute;left:${CHIP_LEFT}px;top:${CHIP_TOP + r.k * CHIP_PITCH}px;width:${CHIP_W}px;height:64px;display:flex;align-items:center;gap:10px;z-index:10;${card("padding:8px 14px 8px 16px;border-width:4px;border-radius:14px;box-shadow:0 4px 0 rgba(37,41,43,.18);")}${body};font-size:22px;line-height:1.04;color:${INK}">
+      const chipRow = (r) => `<div class="rchip" data-k="${r.k}" style="position:absolute;left:${r.gx - CHIP_W / 2}px;top:${CHIP_TOP}px;width:${CHIP_W}px;height:76px;display:flex;align-items:center;gap:10px;z-index:10;${card("padding:8px 14px 8px 16px;border-width:4px;border-radius:14px;box-shadow:0 4px 0 rgba(37,41,43,.18);")}${body};font-size:22px;line-height:1.08;color:${INK}">
         <span style="flex:1;min-width:0">${r.label.split(" (")[0].replace("Failed attention check", "Failed attention<br>check")}</span>
         <b class="ccount" style="flex:none;${disp};font-size:38px;line-height:1;text-align:right;color:${RED}">0</b></div>`;
-      const chipsHTML = gs.map((r, i) => chipRow({ label: r.label, k: i })).join("");
+      const chipsHTML = gs.map((r, i) => chipRow({ label: r.label, k: i, gx: r.gx })).join("");
       // Attention-check zoom card (hidden until its step): quote of the real Q22 wording from
       // survey/questionnaire.txt + survey/index.html ("strict rule = only "Disagree" passes").
       const attK = gs.findIndex((g) => /attention/i.test(g.label || ""));
@@ -614,13 +626,11 @@
       const zoomHTML = `<div class="zoomcard" style="${card("position:absolute;left:330px;top:318px;width:780px;box-sizing:border-box;padding:16px 24px 14px;")}">
         <div style="height:74px"></div>
         <div class="zq" style="background:#FFFFFF;border:4px solid ${INK};border-radius:14px;padding:12px 16px">
-          <div style="${body};font-size:20px;letter-spacing:.02em;color:${RED}">Q22 · as shown in the form</div>
+          <div style="${body};font-size:20px;letter-spacing:.02em;color:${RED}">Question 12, as shown in the form</div>
           <div style="font-family:var(--font-body);font-style:italic;font-size:25px;line-height:1.2;color:${INK};margin-top:4px">“As an attention check, please select ‘Disagree’ for this statement.”</div>
         </div>
         <div class="zopts" style="display:flex;gap:9px;align-items:center;margin-top:12px">${zopt("Strongly disagree")}${zopt("Disagree", true)}${zopt("Neutral")}${zopt("Agree")}${zopt("Strongly agree")}</div>
-        <div class="zrule" style="${body};font-size:23px;line-height:1.1;color:${INK};opacity:.85;margin-top:10px">Strict rule: only “Disagree” passes — respondents were never told which answer to give outside the statement itself.</div>
-        <div class="zverdict" style="margin-top:8px;${disp};font-size:29px;line-height:1.05;color:${INK}">Wrong answer = removed: <b style="color:${RED}">${attN}</b> of <b>${n0}</b> replies</div>
-      </div>`;
+                      </div>`;
       return `${sky}
       ${GROUND}
       <div class="pad" style="color:${INK}">
@@ -753,7 +763,7 @@
         Array.prototype.forEach.call(el.querySelectorAll(".rchip"), (c) => {
           if (c !== attn) tl.to(c, { opacity: 0.18, duration: 0.3, ease: "power2.out" }, 0);
         });
-        tl.to(attn, { x: ZOOMX - CHIP_LEFT, y: ZOOMY - (CHIP_TOP + attK * CHIP_PITCH), scale: 1.05, duration: 0.55, ease: "power3.inOut" }, 0.1)
+        tl.to(attn, { x: ZOOMX - (gs0[attK].gx - CHIP_W / 2), y: ZOOMY - CHIP_TOP, scale: 1.05, duration: 0.55, ease: "power3.inOut" }, 0.1)
           .add(() => Deck.ctx.sfx("whoosh"), 0.1)
           .fromTo(cardEl, { opacity: 0, y: 30, scale: 0.96, transformOrigin: "50% 0%" }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "power3.out" }, 0.3)
           .from(cardEl.querySelectorAll(".zq, .zrule, .zverdict"), { opacity: 0, y: 16, stagger: 0.08, duration: 0.3, ease: "power2.out" }, 0.55)
@@ -774,7 +784,8 @@
           .to(el.querySelector(".zoomcard"), { opacity: 0, duration: 0.25, ease: "power1.in" }, 0)
           .to(el.querySelectorAll(".rchip"), { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.35, ease: "power2.inOut" }, 0)
           .to(el.querySelectorAll(".sign"), { opacity: 0, duration: 0.25, ease: "power1.in" }, 0)
-          .to(el.querySelector(".tunnel"), { opacity: 0.25, duration: 0.35, ease: "power2.out" }, 0.2)
+          .to(el.querySelector(".tunnel"), { opacity: 0.22, duration: 0.35, ease: "power2.out" }, 0.2)
+          .to(el.querySelectorAll(".bin, .usable, .rawin, .rchip .ccount, .crate-front, .crate-back"), { opacity: 0.5, duration: 0.4, ease: "power2.out" }, 0.2)
           .fromTo(el.querySelector(".rob"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, 0.35)
           .add(() => Deck.ctx.sfx("sparkle"), 0.5);
         const movers = Array.prototype.slice.call(el.querySelectorAll(".dmover"));
@@ -866,14 +877,14 @@
   const SOWHAT = `<div class="lens so" style="position:absolute;inset:0;padding:24px 30px;opacity:0">
       <div style="${disp};font-size:26px;letter-spacing:.05em;text-transform:uppercase;color:${RED}">So what</div>
       <div style="${disp};font-size:38px;line-height:1.1;color:${INK};margin-top:6px">Mostly undergraduates (<span style="color:${RED}">${Math.round(prof("affil_group", "Undergraduate") * 100)}%</span>), on campus daily (<span style="color:${RED}">${Math.round(prof("campus_freq", "Everyday or Almost everyday") * 100)}%</span>).</div>
-      <div style="${body};font-size:28px;line-height:1.2;color:${INK};margin-top:12px">A match for the working customer we defined before the survey.</div>
-      <div style="${body};font-size:26px;line-height:1.2;color:${INK};opacity:.85;margin-top:10px">But a young, student-only sample: a strong first read, not the whole market.</div></div>`;
+      <div style="${body};font-size:28px;line-height:1.2;color:${INK};margin-top:12px">Our working customer: a CUHK student on campus most days. 95% of respondents are on campus 3+ days a week (36 + 16 of 55).</div>
+      </div>`;
   Deck.add({
     n: 9.5, stage: "water", title: "Who answered", budget: 35,
-    notes: `SAY: "Who answered. Every person here is one answer: 55 people. First, who they are: 93% undergraduates. Now the same 55 people by year of study: Year 3 is the biggest group, 45% of the 51 who told us their year; the grey people did not say. By gender: 62% male, 38% female. Where from: 56% Hong Kong, 24% international, 20% Mainland China. And how often they are on campus: 66% every day or almost every day. So: mostly undergraduates, on campus daily. That matches the working customer we defined before the survey, so the sample fits who we are selling to. But it is a young, student-only sample, so we read the results as a strong first read, not the whole market. Who actually buys, we find in the next section."\nMethod: the crowd is 55 icons, one per respondent; the colour blocks use each table's real n (02_sample_profile, 02_study_year); year's 4 non-answers are grey. Percentages are the tables' pct.\nClick 1: the crowd. Clicks 2-6: one lens each (the same people change colour). Click 7: so-what.`,
+    notes: `SAY: "Who answered. Every person here is one answer: 55 people. First, who they are: 93% undergraduates. Now the same 55 people by year of study: Year 3 is the biggest group, 45% of the 51 who told us their year; the grey people did not say. By gender: 62% male, 38% female. Where from: 56% Hong Kong, 24% international, 20% Mainland China. And how often they are on campus: 66% every day or almost every day. So: mostly undergraduates, on campus daily. That matches the working customer we defined before the survey, so the sample fits who we are selling to. But it is a young, student-only sample, so we read the results as a strong first read, not the whole market. Who actually buys, we find in the next section."\nDETAIL (moved off-screen): But a young, student-only sample: a strong first read, not the whole market.\nMethod: the crowd is 55 icons, one per respondent; the colour blocks use each table's real n (02_sample_profile, 02_study_year); year's 4 non-answers are grey. Percentages are the tables' pct.\nClick 1: the crowd. Clicks 2-6: one lens each (the same people change colour). Click 7: so-what.`,
     html: () => `${GROUND}
       ${head(96, "Who answered")}
-      <div class="psub" style="position:absolute;left:130px;top:262px;${body};font-size:30px;color:${INK};opacity:0">One person = one answer. Same 55 people, five ways to look at them.</div>
+      <div class="psub" style="position:absolute;left:130px;top:262px;${body};font-size:30px;color:${INK};opacity:0">One person = one answer</div>
       <div class="tabs" style="position:absolute;left:130px;top:326px;display:flex;gap:12px;opacity:0">${LENSNAME.map((t, i) => `<span class="tab" data-li="${i}" style="${card("padding:8px 22px;border-width:4px;border-radius:999px;box-shadow:0 4px 0 rgba(37,41,43,.18);")}${disp};font-size:28px;color:${INK};white-space:nowrap">${t}</span>`).join("")}</div>
       <div class="crowd" style="position:absolute;left:130px;top:410px;width:${PCOL * PW}px;height:${5 * PH}px">${[...Array(55)].map((_, i) => crowdPerson(i)).join("")}</div>
       <div class="lenses" style="${card("position:absolute;left:900px;top:396px;width:560px;height:480px;opacity:0;")}">${ROWS.map(lensPanel).join("")}${SOWHAT}</div>

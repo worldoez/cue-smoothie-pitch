@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUE — What we learned</title>
+<meta name="description" content="Research and findings behind the CUE menu, pricing and cart placement.">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="page-learned">
+<main id="top">
+  <!-- Light hero band -->
+  <section class="support-head" aria-label="What we learned"><div class="wrap"><h1 class="display support-title">What we learned</h1><p class="lede">Everything on this site traces back to two interviews and a survey of 72 CUHK students — 55 answers after cleaning. The findings behind the menu, the price and the cart spot.</p></div></section>
+
+  <!-- How we built it strip -->
+  <section class="build" id="how-built" aria-label="How we built it">
+    <div class="wrap">
+      <h2 class="build-title">How we built it</h2>
+      <ul class="build-steps">
+        <li class="step"><span class="step-no">1</span><span class="step-name">Interview</span><p class="step-text">Two campus interviews wrote the 27‑question survey.</p></li>
+        <li class="step"><span class="step-no">2</span><span class="step-name">Survey</span><p class="step-text">72 replies, 55 kept after cleaning.</p></li>
+        <li class="step"><span class="step-no">3</span><span class="step-name">Analysis</span><p class="step-text">Three segments; every result re‑tested under three cleaning levels.</p></li>
+        <li class="step"><span class="step-no">4</span><span class="step-name">Menu</span><p class="step-text">Ten named blends, priced by cup size.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- WHEN WE OPEN (day clock) -->
+  <section class="when dark on-dark" id="when-we-open" aria-label="When we open">
+    <div class="wrap">
+      <h2 class="sec-title" id="when-open-hours" data-reveal>Weekdays 10:00 to 18:00</h2>
+      <p class="when-place" data-reveal>YIA Building, ground floor</p>
+      <div class="when-clock" id="when-open-clock" data-reveal>
+        <p class="when-cap">When students buy, across the day</p>
+        <ul class="when-bars">
+          <li class="when-row"><p class="when-day">Before class 8-10</p><div class="when-track"><span class="when-bar" id="when-open-bar-early"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Late morning 10-12</p><div class="when-track"><span class="when-bar" id="when-open-bar-late-morning"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Lunchtime 12-2</p><div class="when-track"><span class="when-bar" id="when-open-bar-lunch"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Afternoon classes 2-5</p><div class="when-track"><span class="when-bar" id="when-open-bar-afternoon"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Evening after 5</p><div class="when-track"><span class="when-bar" id="when-open-bar-evening"><span class="when-pct"></span></span></div></li>
+        </ul>
+        <div class="when-axis">
+          <div class="when-open-band" id="when-open-band"><span class="when-band-label">We are open</span></div>
+          <span class="when-tick when-tick-start" data-h="8">8:00</span>
+          <span class="when-tick when-tick-key" data-h="10">10:00</span>
+          <span class="when-tick when-tick-quiet" data-h="12">12:00</span>
+          <span class="when-tick when-tick-quiet" data-h="14">14:00</span>
+          <span class="when-tick when-tick-quiet" data-h="17">17:00</span>
+          <span class="when-tick when-tick-key" data-h="18">18:00</span>
+        </div>
+        <p class="when-lead" id="when-open-leadin">Late morning is the lead-in, so pre‑orders are ready before lunch.</p>
+      </div>
+      <p class="when-takeaway" id="when-open-takeaway" data-reveal></p>
+      <p class="when-morning" id="when-open-morning-note" data-reveal>Morning Blends is our late‑morning break, not a breakfast.</p>
+      <p class="when-sample" id="when-open-sample-note"></p>
+    </div>
+  </section>
+
+  <!-- WHY CUE facts strip -->
+  <section class="big-strip" id="why" aria-label="Why CUE">
+    <div class="wrap">
+      <h2 class="sec-title" data-reveal>Why CUE</h2>
+      <p class="big-lede" data-reveal>Before we picked a price, a flavour or a spot, we asked CUHK students. These three answers shaped most of what you see here.</p>
+      <ul class="fact-row big-facts">
+        <li class="fact" data-reveal>
+          <p class="fact-num"><span class="num" id="nIntent">69</span><span class="fact-unit">%</span></p>
+          <p class="fact-body">would probably or definitely buy the smoothie they built</p>
+        </li>
+        <li class="fact" data-reveal>
+          <p class="fact-num"><span class="num" id="nPre">65</span><span class="fact-unit">%</span></p>
+          <p class="fact-body">would use order‑ahead on their phone</p>
+        </li>
+        <li class="fact" data-reveal>
+          <p class="fact-num"><span class="num" id="nSize">75</span><span class="fact-unit">%</span></p>
+          <p class="fact-body">want a choice of cup size</p>
+        </li>
+      </ul>
+      <p class="facts-src" id="factsSrc"></p>
+    </div>
+  </section>
+
+  <!-- Footer links row -->
+  <section class="place" aria-label="Keep reading"><div class="wrap"><p><a class="btn ghost" href="../survey/index.html">Take the survey</a> <a class="btn ghost" href="qa.html">Questions and answers</a></p></div></section>
+</main>
+<script src="../content/brand.js"></script>
+<script src="../content/menu.js"></script>
+<script src="../content/data.js"></script>
+<script src="../shared/art.js"></script>
+<script src="chrome.js"></script>
+<script src="site.js"></script>
+<script src="finds.js"></script>
+</body>
+</html>

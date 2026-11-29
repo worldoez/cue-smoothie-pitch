@@ -40,10 +40,11 @@ Nothing in the code loads from `ARTIFACTS/`; it is the source folder. I renamed 
 | Old name | New name |
 |---|---|
 | CUE logo.png | brand-cue-logo.png |
-| CUE_Studio_Menu_v16.pdf | menu-v16.pdf |
+| CUE_Studio_Menu_v16.pdf | menu.pdf |
 | Designer.png | poster-buddy-bundle.png |
 | Mobile app.png | poster-skip-the-queue.png |
 | study spot ad.png | poster-chill-hangout-spot.png |
+| (new, added 2026-11-29) | poster-mango-sunrise.png (the "MANGO RISE" poster; web copy in `assets/img/posters/mango-sunrise.jpg`) |
 | Gemini_Generated_Image_dgsgy9dgsgy9dgsg.jpeg | product-blue-moon.jpeg |
 | Gemini_Generated_Image_dgsgy9dgsgy9dgsg (1).jpeg | product-coffee-oat.jpeg |
 | Gemini_Generated_Image_dgsgy9dgsgy9dgsg (2).jpeg | product-berry-oat.jpeg |

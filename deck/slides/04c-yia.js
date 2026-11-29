@@ -38,8 +38,8 @@
       <path class="ss" d="M672 358 H734" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
       <path class="ss" d="M672 374 H716" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
       <text x="800" y="330" style="font-family:var(--font-display);font-weight:800;font-size:54px" fill="${STRAW}">&#9834;</text>
-      <rect x="556" y="196" width="288" height="56" rx="28" fill="${CREAM}" stroke="${INK}" stroke-width="4"/>
-      <text x="700" y="234" text-anchor="middle" style="font-family:var(--font-body);font-weight:700;font-size:27px" fill="${INK}">Small seating corner (test)</text>
+      <rect x="455" y="196" width="380" height="56" rx="28" fill="${CREAM}" stroke="${INK}" stroke-width="4"/>
+      <text x="645" y="234" text-anchor="middle" style="font-family:var(--font-body);font-weight:700;font-size:27px" fill="${INK}">Study seating: 2-week test</text>
     </g>`;
   }
 
@@ -87,20 +87,23 @@
       return `<div style="position:absolute;inset:0;color:${INK}">
       <style>
         .yia-bars .bar { grid-template-columns: 280px 1fr 92px; gap: 14px; font-size: 30px; }
-        .yia-bars .bar .track { height: 42px; border-radius: 21px; }
-        .yia-bars .bar .lab { color: ${INK}; }
+        .yia-bars .bar .track { height: 42px; border-radius: 21px; background: rgba(255,248,235,.22); }
+        .yia-bars .bar .fill { background: ${CREAM}; }
+        .yia-bars .bar.hl .fill { background: ${STRAW}; }
+        .yia-bars .bar .lab { color: ${INK}; font-weight: 600; }
         .yia-bars .bar .val { color: ${INK}; }
-        .rule-card { background: ${CREAM}; border: 4px solid ${INK}; border-radius: 16px; padding: 20px 28px;
-                     font-size: 34px; line-height: 1.3; color: ${INK}; font-weight: 600; }
+        .yia-bars .bar.hl .val { color: ${STRAW}; }
+        .rule-card { background: ${CREAM}; border: 4px solid ${INK}; border-radius: 16px; padding: 18px 26px;
+                     font-size: 32px; line-height: 1.3; color: ${INK}; font-weight: 600; box-shadow: 0 8px 0 rgba(37,41,43,.16); }
       </style>
       <div class="pad">
         <div class="s-kicker" style="color:${STRAW}">Place: where to buy</div>
         <h2 class="s-title" style="font-size:84px;margin:12px 0 36px;color:${INK}">A pickup counter at YIA</h2>
-        <div style="display:grid;grid-template-columns:780px 780px;gap:100px;align-items:start">
+        <div style="display:grid;grid-template-columns:820px 700px;gap:70px;align-items:center">
           <div class="yia-bars">${Kit.barsHTML(whereRows(), 0.6)}</div>
           <div>
             <div class="art">${artSVG}</div>
-            <div class="rule-card" style="opacity:0;margin-top:16px">Weekdays 10:00 to 18:00. Pick up and go: that is the business. A small seating corner is a 2-week test. Central Campus is the next place to try.</div>
+            <div class="rule-card" style="opacity:0;margin-top:16px"><b style="color:${STRAW}">YIA Building, ground floor</b> — right by University Station.<br>Weekdays 10:00 to 18:00. Pick up and go.</div>
           </div>
         </div>
       </div>

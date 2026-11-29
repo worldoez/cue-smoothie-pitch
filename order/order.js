@@ -73,6 +73,23 @@
   var HISTORY_KEY = "cue_app_history", HISTORY_MAX = 20;
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var set = function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+
+  // ---------- fresh session: a brand-new browser session starts the app empty ----------
+  // Cleared on a NEW session: saved orders history, the live tracker, the cart config,
+  // the remembered name, and the local orders shared/orders.js keeps. A reload in the
+  // SAME session clears nothing (the professor's order keeps its live tracker).
+  // The room link ("cue_order_join", sessionStorage) is never touched.
+  var SESSION_KEY = "cue_app_session";
+  var APP_STATE_KEYS = [ORDER_KEY, HISTORY_KEY, NAME_KEY, RECENT_KEY, ASKED_KEY, "cue_orders_local"];
+  function clearAppState() {
+    APP_STATE_KEYS.forEach(function (k) { set(k, null); });
+  }
+  try {
+    if (!sessionStorage.getItem(SESSION_KEY)) {
+      clearAppState();
+      sessionStorage.setItem(SESSION_KEY, "1");
+    }
+  } catch (e) {}
   var loadName = function () { return get(NAME_KEY) || ""; };
   var loadOrder = function () {
     try { return JSON.parse(get(ORDER_KEY) || "null"); } catch (e) { return null; }
@@ -254,15 +271,16 @@
     var h = new Date().getHours();
     return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   }
-  // Home rail: popularity meter built from the real fruit shares in content/menu.js.
-  function popDots(p) {
-    var best = 0, hit = null;
-    p.fruits.forEach(function (k) { var f = fruit(k); if (f && f.pct != null && f.pct > best) { best = f.pct; hit = f; } });
-    if (!best || !hit) return "";
-    var filled = best >= 0.5 ? 3 : best >= 0.35 ? 2 : 1;
-    var d = function (on) { return '<i class="pd' + (on ? " on" : "") + '"></i>'; };
-    return '<span class="pop-dots" role="img" aria-label="' + pct(best) + "% picked " + esc(hit.name.toLowerCase()) +
-      '">' + d(filled > 0) + d(filled > 1) + d(filled > 2) + "</span>";
+  // Home rail: the drink's survey pick share as one plain line, built from the fruit
+  // shares in content/menu.js ("Mango 73% + Strawberry 60% picked"). No share, no line.
+  function pickLine(p) {
+    var parts = [];
+    p.fruits.forEach(function (k) {
+      var f = fruit(k);
+      if (f && f.pct != null) parts.push(f.name + " " + pct(f.pct) + "%");
+    });
+    if (!parts.length) return "";
+    return '<span class="pick-line">' + esc(parts.join(" + ")) + " picked</span>";
   }
   // Transparent cut-out drink art on a soft tinted circle (assets/img/cutouts/<slug>.png,
   // the drink slug in kebab case). The circle anchors the cup's foot; the cup pokes above it.
@@ -272,7 +290,7 @@
     return '<button type="button" class="rail-card" data-open="' + p.slug + '">' +
       '<span class="art" style="--tint:' + tint + '">' + img + "</span>" +
       '<span class="nm">' + esc(p.name) + "</span>" +
-      popDots(p) +
+      pickLine(p) +
       '<span class="price-chip">HK$' + priceOf("S", 0) + "</span></button>";
   }
   function byoTile() {
@@ -300,7 +318,7 @@
           '<i class="hero-ground"></i>' +
         "</span>" +
       "</section>" +
-      '<h3 class="rail-head display">Popular with students</h3>' +
+      '<h3 class="rail-head display">Popular</h3>' +
       '<div class="rail">' + rail.map(railCard).join("") + "</div>" +
       byoTile() +
       '<h3 class="h3 display">How pickup works</h3>' +
@@ -748,6 +766,7 @@
     var addons = o.addons || [];
     var sz = size(o.size) || { name: o.size || "", oz: "" };
     var code = o.code || shortCode(o.id);
+    var when = fmtWhen(o.at);
     var extras = addons.map(function (k) { var a = addon(k); return a ? a.fancy : k; });
     var linked = window.CueOrders && CueOrders.linked();
     var chip = o.status === "picked" ? "Picked up" : o.status === "ready" ? "Ready for pickup" : "Order in progress";
@@ -760,7 +779,7 @@
             '<span class="tk-label">Pickup</span>' +
             '<span class="tk-num">1</span>' +
             '<span class="tk-code">Code ' + esc(code) + '</span>' +
-            '<span class="tk-who">for ' + esc(o.name) + "</span>" +
+            '<span class="tk-who">Order #1 for ' + esc(o.name) + (when ? " · " + esc(when) : "") + "</span>" +
           "</div>" +
           (cupArtHTML(o) ? '<span class="tk-cup" style="--sip:' + (CUP_FILL[o.status] == null ? 1 : CUP_FILL[o.status]) + '" role="img" aria-label="Blender progress: ' + esc(chip.toLowerCase()) + '">' + cupArtHTML(o) + "</span>" : "") +
         "</div>" +
@@ -848,10 +867,10 @@
           '<path d="M25 17 30 4" stroke="#B83A32"/>' +
           '<path d="M18 24h12M18 29h9"/>' +
         "</svg>" +
-        '<p class="oe-title display">No order on the way</p>' +
-        '<p class="oe-sub">One drink per person for now — your blend shows up here with live status.</p>' +
+        '<p class="oe-title display">No orders yet</p>' +
+        '<p class="oe-sub">Pick a drink and place Order #1. It shows here with live status.</p>' +
         '<div class="oe-acts">' +
-          '<button type="button" class="btn" id="toMenu">See the menu</button>' +
+          '<button type="button" class="btn" id="toMenu">Open the menu</button>' +
           '<button type="button" class="btn ghost" id="oeHome">' + ICON.home + "Home</button>" +
         "</div>" +
       "</div>";
@@ -995,6 +1014,9 @@
       '<a class="me-site" href="../index.html">' + ICON.home +
         '<span class="body"><span class="t1">Back to the CUE site</span>' +
         '<span class="t2">The pitch site and the big deck</span></span></a>' +
+      '<div class="me-row"><span class="body">Pitch screen link<span class="sub">' +
+        (on ? "Linked to the pitch screen" : "Not linked: orders stay on this phone") + "</span></span>" +
+        '<span class="dot' + (on ? " dot-linked" : "") + '" aria-hidden="true"></span></div>' +
       '<h3 class="me-grouph">Your orders</h3>' +
       '<button type="button" class="me-row" id="histRow">' + ICON.receipt +
         '<span class="body">Order history<span class="sub">Past orders on this device</span></span>' +
@@ -1005,6 +1027,10 @@
           '<span class="pill">Payments</span><span class="pill">Notifications</span><span class="pill">Loyalty and rewards</span>' +
           '<span class="soon-note">Pay at the counter for now — cash or Octopus.</span>' +
         "</div>" +
+      "</div>" +
+      '<div class="fresh-block">' +
+        '<button type="button" class="btn ghost fresh-btn" id="freshStart">Start fresh (clear demo data)</button>' +
+        '<p class="fresh-note">Demo: orders you place appear on the pitch screen.</p>' +
       "</div>" +
       '<details class="dev"><summary>Developer options</summary><div class="dev-body">' +
         '<div class="me-row"><span class="body">Stage connection<span class="sub">' +
@@ -1044,6 +1070,10 @@
         if (okBtn) okBtn.addEventListener("click", saveName);
         el.addEventListener("click", function (e) {
           if (e.target.closest("#histRow")) return setTab("order");
+          if (e.target.closest("#freshStart")) {
+            confirmFresh(function () { freshStart(); toast("Fresh start"); });
+            return;
+          }
           if (e.target.closest("#markReady")) return setOrderStatus("ready");
           if (e.target.closest("#resetOrder")) {
             if (watchHandle) { try { watchHandle.close(); } catch (err) {} watchHandle = null; }
@@ -1073,6 +1103,52 @@
     setTimeout(function () { if (!sheetHost.classList.contains("open")) { sheetHost.hidden = true; sheet.innerHTML = ""; } }, 300);
   }
   $("#sheetBackdrop").addEventListener("click", closeSheet);
+
+  // ---------- fresh start (Me tab) ----------
+  // Wipes the same saved state a new session clears (orders history, tracker, saved
+  // name, local relay orders) and puts the app back on the empty home screen.
+  function freshStart() {
+    clearAppState();
+    if (watchHandle) { try { watchHandle.close(); } catch (err) {} watchHandle = null; }
+    state.order = null; state.cfg = null; state.placing = false; state.walkIn = false;
+    state.reviewName = ""; state.q = "";
+    var host = $("#readyHost");
+    host.classList.remove("open"); host.hidden = true; host.innerHTML = "";
+    closeSheet();
+    syncBadge();
+    setTab("home");
+  }
+  // The confirm step is a bottom sheet inside the page, not a browser confirm().
+  function confirmFresh(onYes) {
+    openSheet(
+      '<div class="notice"><h2 class="display">Start fresh?</h2>' +
+      "<p>This clears the saved name, the order history and the maker tracker on this phone. The link to the pitch screen stays.</p></div>" +
+      '<div class="foot-cta"><button type="button" class="btn ghost" data-close>Cancel</button>' +
+      '<button type="button" class="btn" id="freshGo" style="flex:1;justify-content:center">Clear demo data</button></div>',
+      function (el) {
+        el.addEventListener("click", function (e) {
+          if (e.target.closest("[data-close]")) return closeSheet();
+          if (e.target.closest("#freshGo")) onYes();
+        });
+      }
+    );
+  }
+
+  // ---------- toast ----------
+  var toastTimer = null;
+  function toast(msg) {
+    var host = $("#toastHost");
+    if (!host) return;
+    host.textContent = msg;
+    host.hidden = false;
+    void host.offsetWidth;
+    host.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      host.classList.remove("show");
+      setTimeout(function () { if (!host.classList.contains("show")) host.hidden = true; }, 250);
+    }, 1800);
+  }
 
   function openStore() {
     openSheet(

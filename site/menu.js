@@ -224,7 +224,7 @@
   var info =
     '<section class="info-block" id="collections">' +
     "<h2>Flavors for different campus occasions</h2>" +
-    '<p>CUE offers three collections. <strong>Golden Hour</strong> is the signature show — visible layers of fruit puree, creamy bases and slush. <strong>Fruit Classics</strong> are familiar combinations: an easy first order and dependable repeats. <strong>Morning Blends</strong> bring matcha, coffee and oats for a pre-class pickup.</p>' +
+    '<p>CUE offers three collections. <strong>Golden Hour</strong> is the signature show — visible layers of fruit puree, creamy bases and slush. <strong>Fruit Classics</strong> are familiar combinations: an easy first order and dependable repeats. <strong>Morning Blends</strong> bring matcha, coffee and oats for a late-morning break.</p>' +
     "</section>" +
     '<section class="info-block" id="insight">' +
     "<h2>From the survey</h2>" +

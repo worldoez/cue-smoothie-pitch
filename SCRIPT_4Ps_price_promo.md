@@ -5,10 +5,11 @@ Old slides 17, 18, 19 and 19.8 (floor plan) are switched off (`disabled: true`);
 
 | Deck n | Time | Slide | One idea | Survey proof | Artifact |
 |---|---|---|---|---|---|
-| 17 | 0:00-0:40 | Students would pay more than they spend | Room to price above the canteen | Usual spend median HK$10 (n=50) vs smoothie + 1 add-on median HK$30 (n=55): bar pair. Demand curve: HK$25 keeps 75% (revenue index 18.6, top of the curve), HK$28 58%, HK$30 51% | bars + the demand curve drawn on click 2 |
+| 17 | 0:00-0:40 | Room to price above the canteen | Room to price above the canteen | Usual spend median HK$10 (n=50) vs smoothie + 1 add-on median HK$30 (n=55): bar pair. Demand curve: HK$25 keeps 75% (revenue index 18.6, top of the curve), HK$28 58%, HK$30 51% | bars + the demand curve drawn on click 2 |
 | 17.5 | 0:40-1:30 | The menu | Five price rules (last: optional takeaway bag HK$2, not printed on menu v16), highlighted on the real menu | CUHK ID HK$25 / 30 / 34; everyone else HK$28 / 33 / 37; first extra free then HK$5 (median extra HK$5, n=53); 75% support a size choice | the real `CUE_Studio_Menu_v16` page, price boxes highlighted one by one |
 | 18 | 1:30-2:05 | Skip the queue | The app is 3 taps from craving to ticket | 65% would use a pre-order app; 44% loyalty | the REAL order app in a phone frame, driven live; UX talking points |
 | 19.5 | 2:05-2:20 | Posters (existing) | Brand on campus | 51% buy with friends | existing |
+| 19.55 | +0:20 | The CUE reel (new) | Our song sells the brand | none (no survey number; jokes on screen are not data) | assets/video/cue-promo.mp4 in a phone frame; click 1 plays it with sound, click 2 shows 3 points. Speak after the logo. Adds about 20 s to the Serve section. |
 | 19.6 | 2:20-2:40 | Buddy Bundle | Buy 2, get 10% off, afternoons | Friends 51%, dessert/treat 51%, afternoon snack 35% | bundle ticket card |
 | 19.8 | 2:40-3:30 | A study stop with pickup | Pickup and study in one place; test whether music keeps people | 40% buy while studying, 65% pre-order app; A/B test table | study music + volume bar |
 

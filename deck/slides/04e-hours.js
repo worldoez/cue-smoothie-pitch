@@ -103,8 +103,8 @@
   }
 
   Deck.add({
-    n: 13.6, stage: "blend", title: "When we open", budget: 30,
-    notes: "Three dayparts beat the rest: lunchtime 75%, evening 47%, afternoon classes 43%. We open for those, plus the late-morning slot as a lead-in so pre-orders are ready before lunch. Weekdays 10:00 to 18:00. These are stated habits, so we verify with a field count at YIA.\nNext: how the spot looks.",
+    disabled: true, n: 13.6, stage: "blend", title: "When we open", budget: 30,
+    notes: "Three dayparts beat the rest: lunchtime 75%, evening 47%, afternoon classes 43%. We open for those, plus the late-morning slot as a lead-in so pre-orders are ready before lunch. Weekdays 10:00 to 18:00. These are stated habits, so we verify with a field count at YIA.\nNext: how the spot looks.\nDETAIL (moved off-screen): We open for every slot that at least 4 in 10 students use, plus one lead-in slot before the lunch peak.",
     html: () => {
       const { slots, n } = tableRows();
       const pl = plan(slots);
@@ -126,7 +126,7 @@
             : `<div style="font-size:30px;opacity:.7">Table 04_when_buy not loaded - run sync_data.py.</div>`}</div>
           <div>
             <div class="hours-card" style="opacity:0">
-              <div class="rule">We open for every slot that at least <b>4 in 10</b> students use, plus one lead-in slot before the lunch peak.</div>
+              <div class="rule">We open for slots <b>4 in 10</b> students use.</div>
               <div class="bighours">${closed ? "closed, no slot qualifies" : "Weekdays " + pl.hours}</div>
               <div class="note">Stated habits, n = ${n}; we will check with a field count at YIA.</div>
             </div>

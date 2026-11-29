@@ -38,11 +38,14 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
   transition: background-color .18s ease-out, transform .18s ease-out; }
 .top-home:active { transform: scale(.97); background: rgba(37, 41, 43, .08); }
 .top-home svg { width: 22px; height: 22px; }
-.brand { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; min-height: 44px; min-width: 0; flex: 0 1 auto; overflow: hidden; padding: 0 2px; text-decoration: none; }
 .brand img { height: 32px; width: auto; display: block; }
+@media (max-width: 399px) { .brand img { height: 26px; } }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* location chip: inline with the page, visually small but with a 44px+ touch target */
-.top-loc { position: relative; flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 7px;
+/* location chip: inline with the page, visually small but with a 44px+ touch target.
+   flex:none + min-width for the name: the chip must never squeeze to "YIA B…" (it did at
+   deck-iframe width when the brand logo took the space); shrink the logo instead. */
+.top-loc { position: relative; flex: 0 0 auto; min-width: 0; display: inline-flex; align-items: center; gap: 7px;
   height: 36px; margin-left: 2px; padding: 0 12px 0 11px; border-radius: 999px; background: var(--paper);
   font-weight: 600; font-size: 13px; color: var(--text-on-light); white-space: nowrap; -webkit-tap-highlight-color: transparent;
   transition: transform .18s ease-out, background-color .18s ease-out; }
@@ -106,7 +109,7 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
   padding: 26px 8px 6px; text-align: center; }
 .oe-cup { flex: none; width: 84px; height: 84px; color: var(--charcoal); opacity: .75; stroke-width: 2; }
 .oe-title { margin: 8px 0 0; font-size: 26px; line-height: 1.1; }
-.oe-sub { margin: 0; max-width: 30ch; font-size: 13.5px; line-height: 1.45; color: var(--text-on-light-soft); }
+.oe-sub { margin: 0; max-width: 30ch; font-size: 14px; line-height: 1.45; color: var(--text-on-light-soft); }
 .oe-acts { display: flex; gap: 10px; margin-top: 12px; }
 .oe-acts .btn { min-height: 48px; }
 .hint { flex: none; font: 600 12px var(--font-body); color: var(--text-on-light-soft); }
@@ -160,9 +163,7 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
 .rail-card .art img { position: relative; height: 96px; width: auto; display: block; }
 .rail-card .nm { font: 800 16px var(--font-display); line-height: 1.15; min-height: 2.3em;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.rail-card .pop-dots { display: inline-flex; gap: 4px; }
-.rail-card .pop-dots .pd { width: 14px; height: 4px; border-radius: 2px; background: rgba(37, 41, 43, .16); }
-.rail-card .pop-dots .pd.on { background: var(--straw); }
+.rail-card .pick-line { font: 500 15px/1.3 var(--font-body); color: var(--text-on-light-soft); }
 .rail-card .price-chip { margin-top: auto; font: 700 12px var(--font-body); color: var(--text-on-light);
   background: var(--paper-2); border: 1px solid var(--rule-ink); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
 
@@ -389,6 +390,22 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
 .me-row .dot { flex: none; width: 12px; height: 12px; border-radius: 50%;
   background: var(--paper-2); border: 1px solid var(--rule-ink); }
 .me-row .dot.on { background: var(--straw); border-color: var(--straw); }
+.me-row .dot.dot-linked { background: #8FAE6B; border-color: #8FAE6B; }
+
+/* ---------- fresh start (Me tab) ---------- */
+.fresh-block { margin-top: 22px; }
+.btn.ghost.fresh-btn { width: 100%; min-height: 52px; font-size: 15px; color: var(--straw); border-color: var(--straw); }
+.btn.ghost.fresh-btn:hover, .btn.ghost.fresh-btn:active { background: rgba(184, 58, 50, .08); }
+.fresh-note { margin: 8px 2px 0; font-size: 14px; color: var(--text-on-light-soft); }
+
+/* ---------- toast ---------- */
+.toast-host { position: absolute; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 8px); z-index: 70; max-width: calc(100% - 48px);
+  padding: 11px 18px; border-radius: 999px; background: var(--charcoal); color: var(--peach);
+  font: 700 14px var(--font-body); text-align: center;
+  opacity: 0; transition: opacity .2s ease-out, transform .2s ease-out; pointer-events: none; }
+.toast-host.show { opacity: 1; transform: translate(-50%, 0); }
+.toast-host[hidden] { display: none; }
 .pill { flex: none; font: 700 11px/1 var(--font-body); color: var(--text-on-light-soft);
   background: var(--paper-2); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
 

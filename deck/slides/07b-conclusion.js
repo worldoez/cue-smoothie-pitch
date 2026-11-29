@@ -45,8 +45,10 @@
   .cn-side{flex:0 0 250px;display:flex;flex-direction:column;gap:10px;font-size:24px;font-weight:600;justify-content:center}
   .cn-side .cn-b{font-weight:800}
   .cn-txt{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
-  .cn-h{font-family:var(--font-display);font-weight:800;font-size:40px;line-height:1.02;margin:0}
-  .cn-s{font-size:34px;line-height:1.28;font-weight:500;margin:0;opacity:.92}
+  .cn-h{font-family:var(--font-display);font-weight:800;font-size:44px;line-height:1.02;margin:0}
+  .cn-s{font-size:32px;line-height:1.28;font-weight:500;margin:0;opacity:.92}
+  .cn20 .cn-card{padding:13px 34px}
+  .cn20 .cn-row{min-height:96px}
   .cn-s b{color:${STRAW}}
   .cn-brow{display:grid;grid-template-columns:118px 1fr 46px;align-items:center;gap:10px;font-size:20px;font-weight:600}
   .cn-brow .track{display:block;height:20px;border-radius:10px;background:rgba(37,41,43,.14);overflow:hidden}
@@ -159,7 +161,7 @@
   const tasteM = factor("Taste").mean || 1;
   Deck.add({
     n: 20, stage: "cheers", title: "What the survey told us", budget: 70,
-    notes: "Four findings, each with its own click. Speak for about 70 seconds.\nClick 1: We asked 55 usable answers to split 100 points over six things a drink must get right. Taste took 28 points, price 22, healthiness 14. Taste wins outright — so the advertising leads with flavour.\nClick 2: Freshness and wait time are smaller, about 11 points each, but they shape the product and the queue; and 65% would use a pre-order app. So: show fresh fruit, keep added sugar low, and let students order ahead between classes.\nClick 3: We build the spot at YIA (a near tie, so a logistics tie-break): 47% would buy or pick up there, Central Campus 45%, University Station 22%. Central is close, but YIA is next to University Station, where students already pass.\nClick 4: 75% have not bought a smoothie in the last three months — a novel drink for most — and 69% say they would probably or definitely buy. That is stated intent, so we test it for real with the one-week pop-up before committing.",
+    notes: "Four findings, each with its own click. Speak for about 70 seconds.\nClick 1: We asked 55 usable answers to split 100 points over six things a drink must get right. Taste took 28 points, price 22, healthiness 14. Taste wins outright — so the advertising leads with flavour.\nClick 2: Freshness and wait time are smaller, about 11 points each, but they shape the product and the queue; and 65% would use a pre-order app. So: show fresh fruit, keep added sugar low, and let students order ahead between classes.\nClick 3: We build the spot at YIA (a near tie, so a logistics tie-break): 47% would buy or pick up there, Central Campus 45%, University Station 22%. Central is close, but YIA is next to University Station, where students already pass.\nClick 4: 75% have not bought a smoothie in the last three months — a novel drink for most — and 69% say they would probably or definitely buy. That is stated intent, so we test it for real with the one-week pop-up before committing.\nDETAIL (moved off-screen): Students give taste more points than price and healthiness, so our ads lead with flavour. Show fresh fruit, less artificial sugar, and order-ahead to skip the queue — 65% would use the app. Central Campus is close, but YIA is next to University Station, where students pass. Most have not tried one recently, and most say they would buy if price and quality are right. (Side line shortened to '69% would buy'.)",
     html: () => {
       const it = intentTop2();
       const app = likert("Would use pre-order app").pct_agree;
@@ -169,7 +171,7 @@
         <div class="s-kicker">Cheers: the survey in four findings</div>
         <h2 class="s-title" style="font-size:96px;margin:4px 0 18px">What the survey told us</h2>
         ${spark(44, "right:24px;top:-2px")}
-        <div class="cn-stack" style="display:grid;gap:16px">
+        <div class="cn-stack cn20" style="display:grid;gap:16px">
 
           <div class="cn-card ink" data-i="0"><div class="cn-row">
             <div class="cn-left"><div>${miniBars([
@@ -179,7 +181,6 @@
             ], tasteM)}</div></div>
             <div class="cn-txt">
               <div class="cn-h">Lead with taste.</div>
-              <p class="cn-s">Students give taste more points than price and healthiness, so our ads lead with flavour.</p>
             </div>
           </div></div>
 
@@ -189,8 +190,8 @@
               { label: "Wait time", value: pts("Wait time") }
             ], Math.max(pts("Freshness"), pts("Wait time")))}</div></div>
             <div class="cn-txt">
-              <div class="cn-h">Then fresh fruit and no queue.</div>
-              <p class="cn-s">Show fresh fruit, less artificial sugar, and order-ahead to skip the queue — <b>${pct(app)}</b> would use the app.</p>
+              <div class="cn-h">Fresh fruit, no queue.</div>
+              <p class="cn-s">Low sugar, order ahead — <b>${pct(app)}</b> would use the app.</p>
             </div>
           </div></div>
 
@@ -198,17 +199,16 @@
             <div class="cn-left"><div class="cn-big" style="font-size:76px">${pct(yia.pct)}</div><div class="cn-biglab">YIA Building</div></div>
             <div class="cn-side"><div>Central Campus <span class="cn-b">${pct(cc.pct)}</span></div><div>University Station <span class="cn-b">${pct(st.pct)}</span></div></div>
             <div class="cn-txt">
-              <div class="cn-h">Build the spot at YIA.</div>
-              <p class="cn-s">Central Campus is close, but YIA is next to University Station, where students pass.</p>
+              <div class="cn-h">Build at YIA.</div>
+              <p class="cn-s">Near tie, so YIA wins on the walk.</p>
             </div>
           </div></div>
 
           <div class="cn-card ink" data-i="3"><div class="cn-row">
             <div class="cn-left"><div class="cn-big" style="font-size:76px;color:${STRAW}">${pct(noSmoothie3m().pct)}</div><div class="cn-biglab">have not bought a smoothie lately</div></div>
-            <div class="cn-side"><div><span class="cn-b">${pct(it)}</span> would probably or definitely buy</div></div>
+            <div class="cn-side"><div><span class="cn-b">${pct(it)}</span> would buy</div></div>
             <div class="cn-txt">
               <div class="cn-h">A novel drink for most.</div>
-              <p class="cn-s">Most have not tried one recently, and most say they would buy if price and quality are right.</p>
             </div>
           </div></div>
 
@@ -267,12 +267,10 @@
         </div>
 
         <div class="cn-card ink cn-hole" data-i="1" style="position:absolute;left:130px;right:130px;top:372px;height:488px;display:flex;flex-direction:column;padding:22px 40px">
-          ${spark(46, "right:20px;top:16px")}
           <div class="cn-title" style="margin:0">The honesty box</div>
           <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly">
-            <div class="cn-li cn-bl"><span>Convenience sample of <b>${collected}</b> students: a direction, not proof.</span></div>
+            <div class="cn-li cn-bl"><span>Convenience sample of <b>${collected}</b> students: a direction, not proof; about <b>${t.n_needed}</b> answers would give plus or minus 8 points.</span></div>
             <div class="cn-li cn-bl"><span>Sample skews senior: <b>${pct(y3.pct)}</b> are Year 3.</span></div>
-            <div class="cn-li cn-bl"><span><b>${collected}</b> answers; about <b>${t.n_needed}</b> would give plus or minus 8 points.</span></div>
             <div class="cn-li cn-bl"><span>Cost per cup not measured yet, so we do not quote a margin.</span></div>
           </div>
         </div>

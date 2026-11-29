@@ -1,3 +1,6 @@
 .DS_Store
 node_modules/
 *.log
+ad/pieces/cue-ad/frames/
+ad/pieces/cue-ad/renders/
+ad/pieces/cue-ad-paper/

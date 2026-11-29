@@ -46,7 +46,7 @@
   const SEGNAME = { 1: "Price + health watchers", 2: "Queue dodgers", 3: "Fresh seekers" };
   Deck.add({
     n: 10.5, stage: "harvest", title: "How we split them", budget: 35,
-    notes: "Role 3 · SEGMENT. We group customers by needs and occasions, not demographics: the sample is uniformly CUHK — 93% undergraduates (02_sample_profile.csv), 55 people — so demographics cannot separate customers, but what they value can. Three overlapping groups from the interview and survey findings: (1) Taste + value — students who want enjoyable drinks at reasonable prices: taste 28 + price 22 of the 100-point constant-sum split (02_importance.csv). (2) Convenience — students who prioritise nearby locations and short waits between classes: convenience 13 + waiting 11 points, and 65% agree they would use a pre-order app (02_likert_summary.csv). (3) Study breaks + social: 40% drink while studying, 51% while hanging out with friends (04_occasion.csv). The groups overlap — one person can sit in more than one — so they are needs and occasions, not fixed boxes. Click 2 is the data check: k-means, k = 3, on the six importance shares (05_segments.csv), 13 / 23 / 19 people. All three clusters rank taste first, and 2 of 3 also put real weight on convenience + waiting (28 and 33 points; cluster 1 gives them just 6). The circles stay the headline because the clusters are small and directional. Honest limit: convenience sample of 55 — a direction, not proof.",
+    notes: "Role 3 · SEGMENT. We group customers by needs and occasions, not demographics: the sample is uniformly CUHK — 93% undergraduates (02_sample_profile.csv), 55 people — so demographics cannot separate customers, but what they value can. Three overlapping groups from the interview and survey findings: (1) Taste + value — students who want enjoyable drinks at reasonable prices: taste 28 + price 22 of the 100-point constant-sum split (02_importance.csv). (2) Convenience — students who prioritise nearby locations and short waits between classes: convenience 13 + waiting 11 points, and 65% agree they would use a pre-order app (02_likert_summary.csv). (3) Study breaks + social: 40% drink while studying, 51% while hanging out with friends (04_occasion.csv). The groups overlap — one person can sit in more than one — so they are needs and occasions, not fixed boxes. Click 2 is the data check: k-means, k = 3, on the six importance shares (05_segments.csv), 13 / 23 / 19 people. All three clusters rank taste first, and 2 of 3 also put real weight on convenience + waiting (28 and 33 points; cluster 1 gives them just 6). The circles stay the headline because the clusters are small and directional. Honest limit: convenience sample of 55 — a direction, not proof.\nDETAIL (moved off-screen): Naming line in full: 'Three overlapping groups — named by needs and occasions, not fixed boxes.' Constant-sum explainer: 'Each person split 100 points across six benefits (a constant-sum scale: more to one benefit means less for another).' Circle captions: Taste + value — 'enjoyable drinks at reasonable prices', of 100 points taste + price; Convenience — 'nearby, short waits between classes; 65% would pre-order', of 100 points convenience + waiting; Study breaks + social — 'drinks during study breaks or social time', while studying and out with friends. Full data-check line: 'A k-means check agrees: taste first in every group — and 2 of 3 groups also put real weight on convenience + waiting (28 and 33 points).'",
     html: () => {
       const dd = D() || {};
       const imp = dd["02_importance"] || [];
@@ -59,28 +59,25 @@
       const TP = impPct("Taste"), PP = impPct("Price"), CP = impPct("Convenience"), WP = impPct("Wait time");
       const PRE = lk("Would use pre-order app"), STUDY = occ("studying"), FRIENDS = occ("friends");
       const GROUP = [
-        { cx: 556, name: "Taste + value", desc: "enjoyable drinks at reasonable prices", big: TP + " + " + PP, small: "of 100 points: taste + price" },
-        { cx: 970, name: "Convenience", desc: "nearby, short waits between classes; " + PRE + "% would pre-order", big: CP + " + " + WP, small: "of 100 points: convenience + waiting" },
-        { cx: 1384, name: "Study breaks + social", desc: "drinks during study breaks or social time", big: STUDY + "% + " + FRIENDS + "%", small: "while studying, and out with friends" }
+        { cx: 556, name: "Taste + value", big: TP + " + " + PP },
+        { cx: 970, name: "Convenience", big: CP + " + " + WP },
+        { cx: 1384, name: "Study breaks + social", big: STUDY + "% + " + FRIENDS + "%" }
       ];
       const CIRC = [{ x: 410, bg: "rgba(184,58,50,.26)" }, { x: 770, bg: "rgba(158,196,192,.55)" }, { x: 1130, bg: "rgba(232,194,106,.6)" }];
       return `<div style="position:absolute;inset:0;color:#25292B">${field}
       <div class="pad" style="bottom:auto">
         <div class="s-kicker" style="color:#B83A32">Harvest: how we segment</div>
         <h2 class="s-title tt" style="font-size:84px;margin:12px 0 0;color:#25292B">How we split them.</h2>
-        <div class="sub1" style="font-size:28px;font-weight:700;margin-top:10px;max-width:1560px">Three <b style="color:#B83A32">overlapping</b> groups — named by needs and occasions, not fixed boxes.</div>
-        <div class="sub2" style="font-size:26px;font-weight:600;margin-top:6px;max-width:1560px;opacity:.85">Each person split <b>100 points</b> across six benefits (a constant-sum scale: more to one benefit means less for another).</div>
+        <div class="sub1" style="font-size:30px;font-weight:700;margin-top:10px;max-width:1560px">Three <b style="color:#B83A32">overlapping</b> groups — needs and occasions, not boxes.</div>
       </div>
       <div class="venn" style="position:absolute;left:0;top:322px;width:100%;height:520px">
         ${CIRC.map((c) => `<div class="vc" style="position:absolute;left:${c.x}px;top:0;width:400px;height:400px;border-radius:50%;background:${c.bg};border:4px solid #25292B"></div>`).join("")}
         ${GROUP.map((g) => `
-          <div class="vt" style="position:absolute;left:${g.cx - 150}px;top:128px;width:300px;text-align:center;opacity:0">
+          <div class="vt" style="position:absolute;left:${g.cx - 150}px;top:170px;width:300px;text-align:center;opacity:0">
             <div style="font-family:var(--font-display);font-weight:800;font-size:54px;line-height:1;color:#25292B">${g.big}</div>
-            <div style="font-size:26px;line-height:1.25;margin-top:8px;font-weight:600">${g.small}</div>
           </div>
           <div class="vlab" style="position:absolute;left:${g.cx - 190}px;top:416px;width:380px;text-align:center">
-            <b style="font-family:var(--font-display);font-weight:800;font-size:30px;color:#B83A32">${g.name}</b>
-            <div style="font-size:26px;line-height:1.2;margin-top:4px;font-weight:600;opacity:.85">${g.desc}</div>
+            <b style="font-family:var(--font-display);font-weight:800;font-size:32px;color:#B83A32">${g.name}</b>
           </div>`).join("")}
       </div>
       <div class="kstrip" style="position:absolute;left:130px;right:130px;bottom:26px;background:#FFF1DD;border:3px dashed #B83A32;border-radius:16px;padding:14px 28px;display:flex;align-items:center;gap:36px;opacity:0;box-sizing:border-box">
@@ -90,7 +87,7 @@
             <span class="kbar" style="width:${(S[n] ? S[n].n : 0) * 10}px;height:22px;background:#E3B23C;border:2px solid #25292B;border-radius:6px"></span>
             <span style="white-space:nowrap">${S[n] ? S[n].n : 0} people</span></div>`).join("")}
         </div>
-        <div style="flex:1;font-size:26px;line-height:1.3;font-weight:600">A k-means check agrees: <b>taste first in every group</b> — and 2 of 3 groups also put real weight on convenience + waiting (<b>${PX(2, ["sh_conv", "sh_wait"])} and ${PX(3, ["sh_conv", "sh_wait"])} points</b>).</div>
+        <div style="flex:1;font-size:30px;line-height:1.3;font-weight:600"><b>K-means check:</b> taste first in every group.</div>
       </div>
       </div>`;
     },
@@ -98,7 +95,6 @@
       (el) => gsap.timeline()
         .from(el.querySelector(".tt"), { y: 40, opacity: 0, duration: 0.5, ease: "power2.out" })
         .from(el.querySelector(".sub1"), { y: -14, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.2)
-        .from(el.querySelector(".sub2"), { y: -14, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.32)
         .from(el.querySelectorAll(".vc"), { scale: 0.55, opacity: 0, stagger: 0.14, duration: 0.5, ease: "back.out(1.6)" }, 0.45)
         .from(el.querySelectorAll(".vlab"), { y: 24, opacity: 0, stagger: 0.1, duration: 0.35, ease: "power3.out" }, 0.85)
         .add(() => Deck.ctx.sfx("swoosh"), 0.3),
@@ -120,7 +116,7 @@
   const IN_TOP = 188, IN_BOT = 656;                 // cup interior (svg units)
   Deck.add({
     n: 11, stage: "harvest", title: "Would they buy?", budget: 30,
-    notes: "Role 3 · WOULD THEY BUY? Overall stated intent: 69% chose probably or definitely would buy — 38 of 55 (results.json intent.top2 = 0.691, mirrored in content/data.js; distribution in 05_intent_distribution.csv: 10.9% no, 20% maybe, 52.7% probably, 16.4% definitely). The 95% range around the 69% is 56–80% (results.json intent ci_lo 0.56, ci_hi 0.797). People overstate what they will do, so the dashed line marks the calibrated planning number, about 30% (results.json intent.calibrated = 0.301). Click 1 adds the per-segment top-2 shares (05_segments.csv): Fresh seekers 79%, Price + health watchers 69%, Queue dodgers 61%. Takeaway: we plan for the realistic ~30% and read the segment split as direction — the scorecard on the next slide picks the target. Honest limit: convenience sample, n = 55 — a direction, not proof.",
+    notes: "Role 3 · WOULD THEY BUY? Overall stated intent: 69% chose probably or definitely would buy — 38 of 55 (results.json intent.top2 = 0.691, mirrored in content/data.js; distribution in 05_intent_distribution.csv: 10.9% no, 20% maybe, 52.7% probably, 16.4% definitely). The 95% range around the 69% is 56–80% (results.json intent ci_lo 0.56, ci_hi 0.797). People overstate what they will do, so the dashed line marks the calibrated planning number, about 30% (results.json intent.calibrated = 0.301). Click 1 adds the per-segment top-2 shares (05_segments.csv): Fresh seekers 79%, Price + health watchers 69%, Queue dodgers 61%. Takeaway: we plan for the realistic ~30% and read the segment split as direction — the scorecard on the next slide picks the target. Honest limit: convenience sample, n = 55 — a direction, not proof.\nDETAIL (moved off-screen): Panel header: 'What 55 students told us'. Second card: big 'yes > buy' with the line 'people say yes more than they buy'. Bottom caption: 'Stated top-2 buy: 69% (95% range 56–80%). People overstate — the dashed line marks the realistic plan: ~30%.' Survey question card: 'Survey question — asked to all 55 · 1–5 likelihood scale', item as asked: 'Considering the drink options currently available on campus, how likely would you be to purchase the smoothie you created (including the fruits, base, and add-ons selected above) if it were offered at a price you consider fair?', scale chips: '2 · Probably would not', '3 · Might or might not', '4 · Probably would', '5 · Definitely would', with 'top 2 = 69%'.",
     html: () => {
       const segs = D()["05_segments"] || [];
       const R = D()["results"] || {};
@@ -176,10 +172,9 @@
           </g>
         </svg>
         <div class="cupcount" style="position:absolute;left:0;width:100%;top:${Math.round(LIQ_TOP + 34)}px;text-align:center;font-family:var(--font-display);font-weight:800;font-size:92px;line-height:1;color:#25292B;opacity:0">0%</div>
-        <div class="callab" style="position:absolute;left:${CUP_W + 16}px;top:${Math.round(CALY - 26)}px;white-space:nowrap;font-size:28px;font-weight:700;color:#B83A32;opacity:0">Realistic: ~${CAL}%</div>
+        <div class="callab" style="position:absolute;left:${CUP_W + 16}px;top:${Math.round(CALY - 26)}px;white-space:nowrap;font-size:30px;font-weight:700;color:#B83A32;opacity:0">Realistic: ~${CAL}%</div>
       </div>
       <div class="segwrap" style="position:absolute;left:820px;right:140px;top:268px;display:grid;gap:16px">
-        <div class="seghead" style="font-size:30px;font-weight:800;opacity:0">What 55 students told us</div>
         <div class="segrow" style="background:#FFF1DD;border:3px solid #25292B;border-radius:20px;padding:26px 34px 22px;opacity:0;box-shadow:0 8px 0 rgba(37,41,43,.2)">
           <div style="position:relative;height:196px">
             <div style="position:absolute;left:${TOP2}%;top:0;transform:translateX(-50%);text-align:center;white-space:nowrap">
@@ -197,22 +192,9 @@
             <div style="position:absolute;right:0;top:156px;font-size:22px;font-weight:600;opacity:.65">100%</div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
-          <div class="segrow" style="background:#FFF1DD;border:3px solid #25292B;border-radius:18px;padding:16px 24px;opacity:0"><b style="font-family:var(--font-display);font-weight:800;font-size:60px;line-height:1">38 of 55</b><div style="font-size:26px;line-height:1.2;margin-top:6px;opacity:.85">said probably or definitely</div></div>
-          <div class="segrow" style="background:#FFF1DD;border:3px solid #B83A32;border-radius:18px;padding:16px 24px;opacity:0"><b style="font-family:var(--font-display);font-weight:800;font-size:60px;line-height:1;color:#B83A32">yes &gt; buy</b><div style="font-size:26px;line-height:1.2;margin-top:6px;opacity:.85">people say yes more than they buy</div></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:18px">
+          <div class="segrow" style="border:0;background:none;padding:0;margin:0;text-align:center;opacity:0"><span style="font-family:var(--font-display);font-weight:800;font-size:34px">= 38 of 55 students</span></div>
         </div>
-      </div>
-      <div class="cupcap" style="display:none;position:absolute;left:150px;right:140px;bottom:20px;background:#FFF1DD;border:3px dashed #B83A32;border-radius:16px;padding:12px 26px;font-size:27px;font-weight:600;opacity:0">Stated top-2 buy: <b>${TOP2}%</b> (95% range ${LO}–${HI}%). People overstate — the dashed line marks the realistic plan: <b style="color:#B83A32">~${CAL}%</b>.</div>
-      <div class="surveycard" style="position:absolute;left:820px;right:140px;top:790px;background:#FFF1DD;border:3px solid #25292B;border-radius:18px;padding:14px 28px;box-sizing:border-box;opacity:0">
-        <div style="display:flex;align-items:baseline;gap:14px"><span style="font-size:24px;font-weight:800;color:#B83A32">Survey question</span><span style="font-size:21px;font-weight:600;opacity:.7">asked to all 55 · 1–5 likelihood scale</span></div>
-        <div style="font-size:22px;line-height:1.35;font-weight:600;margin-top:5px">&ldquo;Considering the drink options currently available on campus, how likely would you be to purchase the smoothie you created (including the fruits, base, and add-ons selected above) if it were offered at a price you consider fair?&rdquo;</div>
-        <div style="display:flex;gap:8px;margin-top:10px">
-          <span style="background:#FFFFFF;border:3px solid #25292B;border-radius:10px;padding:4px 10px;font-size:18px;font-weight:700;white-space:nowrap">2 &middot; Probably would not</span>
-          <span style="background:#FFFFFF;border:3px solid #25292B;border-radius:10px;padding:4px 10px;font-size:18px;font-weight:700;white-space:nowrap">3 &middot; Might or might not</span>
-          <span style="background:#6A9467;color:#F8EBDA;border:3px solid #25292B;border-radius:10px;padding:4px 10px;font-size:18px;font-weight:800;white-space:nowrap">4 &middot; Probably would</span>
-          <span style="background:#6A9467;color:#F8EBDA;border:3px solid #25292B;border-radius:10px;padding:4px 10px;font-size:18px;font-weight:800;white-space:nowrap">5 &middot; Definitely would</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="flex:1"></span><span style="font-size:22px;font-weight:800;color:#2F6B44">top 2 = ${TOP2}%</span><span style="width:410px;height:11px;border-left:3px solid #2F6B44;border-right:3px solid #2F6B44;border-bottom:3px solid #2F6B44;border-bottom-right-radius:10px"></span></div>
       </div>
       </div>`;
     },
@@ -238,14 +220,8 @@
         .fromTo(el.querySelector(".calib"), { attr: { "stroke-dashoffset": 272 } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power2.out" }, 0)
         .set(el.querySelector(".callab"), { opacity: 1 }, 0.25)
         .from(el.querySelector(".callab"), { x: 30, duration: 0.4, ease: "power2.out" }, 0.25)
-        .set(el.querySelector(".seghead"), { opacity: 1 }, 0.35)
-        .from(el.querySelector(".seghead"), { y: -20, duration: 0.3, ease: "power2.out" }, 0.35)
         .set(el.querySelectorAll(".segrow"), { opacity: 1 }, 0.45)
         .from(el.querySelectorAll(".segrow"), { y: 60, stagger: 0.12, duration: 0.4, ease: "back.out(1.5)" }, 0.45)
-        .set(el.querySelector(".cupcap"), { opacity: 1 }, 0.8)
-        .from(el.querySelector(".cupcap"), { y: 30, duration: 0.35, ease: "power2.out" }, 0.8)
-        .set(el.querySelector(".surveycard"), { opacity: 1 }, 0.95)
-        .from(el.querySelector(".surveycard"), { y: 30, duration: 0.35, ease: "power2.out" }, 0.95)
         .add(() => Deck.ctx.sfx("thunk"), 0.25)
         .add(() => Deck.ctx.sfx("thunk"), 0.9)
         .add(() => Deck.ctx.sfx("pop"), 1.15)
@@ -255,7 +231,7 @@
   // ---------------- 11.2 Targeting: the bullseye ----------------
   Deck.add({
     n: 11.2, stage: "harvest", title: "Who we pick", budget: 35,
-    notes: "Role 3 · TARGET — who we aim at and how we reach them, as three rings. PRIMARY (centre): CUHK students who want a tasty, affordable, convenient drink that fits the daily campus routine — segmentation groups 1 and 2 together, because taste, price and convenience are the top three of the 100-point split (taste 28, price 22, convenience 13; 02_importance.csv, n = 55). 65% would use the pre-order app (02_likert_summary.csv) and 47% pick YIA (04_where.csv). SECONDARY: students buying during study breaks or time with friends — reached with afternoon offers and the Buddy Bundle (buy 2, get 10% off): friends 51%, while studying 40%, afternoon snack 35% (04_occasion.csv). OUTER ring, deliberately not a target: fitness-oriented customers served only through the optional Power Up protein add-on — 51% want protein (04_addons.csv) but just 15% drink after exercise (04_occasion.csv). Supporting data point, not the target definition: the 19-person 'taste + fresh' k-means cluster (05_segments.csv) has the highest stated buy intent (79% top-2) and median would-pay HK$30; price barely separates the clusters (HK$28 / 29 / 30). It backs the primary choice but is too small (13–23 of 55) to define it. The stated 69% vs calibrated ~30% rule from the previous slide still applies. Honest limit: convenience sample, n = 55 — a direction, not proof.",
+    notes: "Role 3 · TARGET — who we aim at and how we reach them, as three rings. PRIMARY (centre): CUHK students who want a tasty, affordable, convenient drink that fits the daily campus routine — segmentation groups 1 and 2 together, because taste, price and convenience are the top three of the 100-point split (taste 28, price 22, convenience 13; 02_importance.csv, n = 55). 65% would use the pre-order app (02_likert_summary.csv) and 47% pick YIA (04_where.csv). SECONDARY: students buying during study breaks or time with friends — reached with afternoon offers and the Buddy Bundle (buy 2, get 10% off): friends 51%, while studying 40%, afternoon snack 35% (04_occasion.csv). OUTER ring, deliberately not a target: fitness-oriented customers served only through the optional Power Up protein add-on — 51% want protein (04_addons.csv) but just 15% drink after exercise (04_occasion.csv). Supporting data point, not the target definition: the 19-person 'taste + fresh' k-means cluster (05_segments.csv) has the highest stated buy intent (79% top-2) and median would-pay HK$30; price barely separates the clusters (HK$28 / 29 / 30). It backs the primary choice but is too small (13–23 of 55) to define it. The stated 69% vs calibrated ~30% rule from the previous slide still applies. Honest limit: convenience sample, n = 55 — a direction, not proof.\nDETAIL (moved off-screen): Sub-headline: 'One ring at a time — the groups overlap, so one daily cup serves several.' Primary card detail: 'Taste 28 + price 22 + convenience 13 — the top three of 100 points. 65% would pre-order, 47% pick YIA.' Secondary card detail: 'Reach: afternoon offers + the Buddy Bundle (buy 2, get 10% off). Out with friends 51%, while studying 40%, afternoon snack 35%.' Fitness card detail: 'Only 15% drink after exercise — serve it with the optional protein add-on (51% want protein).' Bottom note: 'Groups overlap — a person can sit in more than one. Clusters were 13 / 23 / 19 of 55, so the groups are a direction, not proof.'",
     html: () => {
       const dd = D() || {};
       const imp = dd["02_importance"] || [];
@@ -277,13 +253,12 @@
             <span style="background:${tagBg};color:${tagCol};border:3px solid #25292B;border-radius:999px;padding:4px 16px;font-size:26px;font-weight:800;white-space:nowrap">${tag}</span>
             <b style="font-family:var(--font-display);font-weight:800;font-size:32px;color:#25292B">${title}</b>
           </div>
-          <div style="font-size:26px;line-height:1.3;margin-top:8px;color:#25292B">${why}</div>
+          <div style="font-size:30px;line-height:1.3;margin-top:8px;color:#25292B">${why}</div>
         </div>`;
       return `<div style="position:absolute;inset:0;color:#25292B">${field}
       <div class="pad" style="bottom:auto">
         <div class="s-kicker" style="color:#B83A32">Harvest: targeting</div>
         <h2 class="s-title tt" style="font-size:88px;margin:12px 0 0;color:#25292B">Who we pick.</h2>
-        <div class="sub" style="font-size:28px;font-weight:700;margin-top:10px;max-width:1560px">One ring at a time — the groups overlap, so one daily cup serves several.</div>
       </div>
       <div class="bull" style="position:absolute;left:140px;top:300px;width:640px;height:640px">
         <div class="ring-out" style="position:absolute;inset:0;border-radius:50%;background:rgba(255,241,221,.45);border:4px solid #25292B;opacity:0"></div>
@@ -297,18 +272,16 @@
         </div>
       </div>
       ${card("p1", 300, "Primary", "#B83A32", "#F8EBDA", "Tasty, affordable, convenient daily drinks",
-        `Taste <b>${TP}</b> + price <b>${PP}</b> + convenience <b>${CP}</b> — the top three of 100 points. <b>${PRE}%</b> would pre-order, <b>${YIA}%</b> pick YIA.`)}
+        `Taste <b>${TP}</b>, price <b>${PP}</b>, convenience <b>${CP}</b> of 100`)}
       ${card("p2", 480, "Secondary", "#E8C26A", "#25292B", "Study breaks + friends",
-        `Reach: afternoon offers + the Buddy Bundle (buy 2, get 10% off). Out with friends <b>${FRIENDS}%</b>, while studying <b>${STUDY}%</b>, afternoon snack <b>${AFTER}%</b>.`)}
+        `Friends <b>${FRIENDS}%</b>, studying <b>${STUDY}%</b>`)}
       ${card("p3", 680, "Fitness", "#FFF1DD", "#25292B", "Optional protein add-on only",
-        `Only <b>${EXER}%</b> drink after exercise — serve it with the optional protein add-on (<b>${PROT}%</b> want protein).`)}
-      <div class="bullnote" style="position:absolute;left:130px;right:130px;bottom:36px;background:#FFF1DD;border:3px dashed #B83A32;border-radius:16px;padding:12px 28px;font-size:27px;font-weight:600;opacity:0">Groups overlap — a person can sit in more than one. Clusters were <b>${sizes}</b> of 55, so the groups are a direction, not proof.</div>
+        `Only <b>${EXER}%</b> after exercise, <b>${PROT}%</b> want protein`)}
       </div>`;
     },
     steps: [
       (el) => gsap.timeline()
         .from(el.querySelector(".tt"), { y: 40, opacity: 0, duration: 0.5, ease: "power2.out" })
-        .from(el.querySelector(".sub"), { y: -14, opacity: 0, duration: 0.3, ease: "power2.out" }, 0.25)
         .set(el.querySelector(".ring-core"), { opacity: 1 }, 0.35)
         .from(el.querySelector(".ring-core"), { scale: 0.4, duration: 0.5, ease: "back.out(1.6)" }, 0.35)
         .set(el.querySelector(".coretxt"), { opacity: 1 }, 0.6)
@@ -333,8 +306,6 @@
         .from(el.querySelector(".rlab-fit"), { y: -12, duration: 0.3, ease: "power3.out" }, 0.3)
         .set(el.querySelector(".tcard.p3"), { opacity: 1 }, 0.5)
         .from(el.querySelector(".tcard.p3"), { x: 70, duration: 0.4, ease: "power3.out" }, 0.5)
-        .set(el.querySelector(".bullnote"), { opacity: 1 }, 0.8)
-        .from(el.querySelector(".bullnote"), { y: 30, duration: 0.35, ease: "power3.out" }, 0.8)
         .add(() => Deck.ctx.sfx("whoosh"), 0)
         .add(() => Deck.ctx.sfx("thunk"), 0.5)
         .add(() => Deck.ctx.sfx("tada"), 1)
@@ -345,7 +316,7 @@
   const POS = "For CUHK students who want a tasty, affordable drink between classes, CUE is the fresh, customisable smoothie with student pricing and grab-and-go pickup.";
   Deck.add({
     n: 12, stage: "harvest", title: "How we position CUE", budget: 30,
-    notes: "Role 3 · POSITION. Plain positioning slide — no map, no bubbles, no segments here (segmentation lives on 10.5–11.2). One statement card typed in, then four pillars, then the contrast bar. Statement: 'For CUHK students who want a tasty, affordable drink between classes, CUE is the fresh, customisable smoothie with student pricing and grab-and-go pickup.' Pillars, all real numbers: FRESH — 58% agree they would pay more for fresh (02_likert_summary.csv) while today's options are canteen 78% and vending 61% used, never fresh-made (02_shops_used.csv). FAIR — HK$25 Regular with CUHK ID (menu.js) vs HK$30 median willingness to pay for a smoothie + 1 add-on (03_price_summary.csv, n 55); usual campus spend median HK$10. FAST — 65% would use the pre-order app (02_likert_summary.csv); pickup is at the YIA Building, which 47% pick (04_where.csv). YOUR OWN — students mix their own from 9 fruits (up to 2 in a cup), 4 bases and 7 extras, first extra free (menu.js). Contrast bar: canteen and vending are cheap and right there; CUE adds fresh, your own mix, fair price, fast pickup — that is the marketing mix: flavours, price, place, process. The corner pill is now 'Study seating: a small 2-week test' — a small A/B test of the secondary target from 11.2, not part of the core promise. Steps: click 1 title + statement (typewriter), click 2 the four pillars pop one by one, click 3 the contrast bar and the study-pill appear. Honest limit: n = 55, convenience sample — a direction, not proof.",
+    notes: "Role 3 · POSITION. Plain positioning slide — no map, no bubbles, no segments here (segmentation lives on 10.5–11.2). One statement card typed in, then four pillars, then the contrast bar. Statement: 'For CUHK students who want a tasty, affordable drink between classes, CUE is the fresh, customisable smoothie with student pricing and grab-and-go pickup.' Pillars, all real numbers: FRESH — 58% agree they would pay more for fresh (02_likert_summary.csv) while today's options are canteen 78% and vending 61% used, never fresh-made (02_shops_used.csv). FAIR — HK$25 Regular with CUHK ID (menu.js) vs HK$30 median willingness to pay for a smoothie + 1 add-on (03_price_summary.csv, n 55); usual campus spend median HK$10. FAST — 65% would use the pre-order app (02_likert_summary.csv); pickup is at the YIA Building, which 47% pick (04_where.csv). YOUR OWN — students mix their own from 9 fruits (up to 2 in a cup), 4 bases and 7 extras, first extra free (menu.js). Contrast bar: canteen and vending are cheap and right there; CUE adds fresh, your own mix, fair price, fast pickup — that is the marketing mix: flavours, price, place, process. The corner pill is now 'Study seating: a small 2-week test' — a small A/B test of the secondary target from 11.2, not part of the core promise. Steps: click 1 title + statement (typewriter), click 2 the four pillars pop one by one, click 3 the contrast bar and the study-pill appear. Honest limit: n = 55, convenience sample — a direction, not proof.\nDETAIL (moved off-screen): Corner pill: 'Study seating: a small 2-week test'. Full contrast bar: 'Canteen and vending: cheap and right there. CUE adds: fresh, your own mix, fair price, fast pickup.' Full pillar proof lines: Fresh — 'Canteen 78% and vending 61% today, never fresh-made.'; Fair — 'vs HK$30 median willingness to pay — details in the Price section.'; Fast — 'Pick up at the YIA counter — 47% pick YIA.'; Your own — 'Mix your own: up to 2 fruits, one base, extras (first extra free).'",
     html: () => {
       const dd = D() || {};
       const lk = (item) => { const r = (dd["02_likert_summary"] || []).find(x => x.item === item); return r && typeof r.pct_agree === "number" ? Math.round(r.pct_agree * 100) : null; };
@@ -366,24 +337,23 @@
         <div class="pl" style="background:#FFF1DD;border:4px solid #25292B;border-radius:20px;padding:14px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;opacity:0">
           <div style="font-family:var(--font-display);font-weight:800;font-size:32px;color:#25292B">${word}</div>
           <div style="font-family:var(--font-display);font-weight:800;font-size:56px;line-height:1;color:#B83A32">${num}</div>
-          <div style="font-size:26px;line-height:1.25;color:#25292B">${proof}</div>
+          <div style="font-size:30px;line-height:1.25;color:#25292B">${proof}</div>
         </div>`;
       return `<div style="position:absolute;inset:0;color:#25292B">
       <div style="position:absolute;left:130px;top:96px;right:130px">
         <div class="s-kicker" style="color:#B83A32">Harvest: positioning</div>
         <h2 class="s-title tt" style="font-size:96px;margin:10px 0 0;color:#25292B">How we position CUE</h2>
       </div>
-      <div class="laterpill" style="position:absolute;right:130px;top:152px;background:#B83A32;color:#F8EBDA;border:4px solid #25292B;border-radius:999px;padding:12px 28px;font-size:26px;font-weight:700;transform:rotate(2deg);box-shadow:0 10px 10px rgba(37,41,43,.25);opacity:0">Study seating: a small 2-week test</div>
       <div class="poscard" style="position:absolute;left:130px;top:272px;width:1660px;height:140px;box-sizing:border-box;background:#FFF1DD;border:5px solid #25292B;border-radius:22px;padding:16px 32px;transform:rotate(-1.2deg)">
         <div style="display:flex;align-items:center;font-family:var(--font-display);font-weight:800;font-size:32px;line-height:1.25;color:#25292B"><span class="typed"></span><span class="caret" style="color:#F2D9C2">|</span></div>
       </div>
       <div class="pillars" style="position:absolute;left:130px;top:444px;width:1660px;height:244px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
-        ${card("Fresh", P(fresh), `Canteen <b>${P(canteen)}</b> and vending <b>${P(vending)}</b> today, never fresh-made.`)}
-        ${card("Fair", `${HK(price)} <span style="font-size:26px;color:#25292B">with CUHK ID</span>`, `vs <b>${HK(wtp)}</b> median willingness to pay — details in the Price section.`)}
-        ${card("Fast", P(pre), `Pick up at the YIA counter — <b>${P(yia)}</b> pick YIA.`)}
-        ${card("Your own", `${nF} + ${nB} + ${nA}`, `Mix your own: up to <b>${nMax}</b> fruits, one base, extras (first extra free).`)}
+        ${card("Fresh", P(fresh), `would pay more for fresh`)}
+        ${card("Fair", `${HK(price)} <span style="font-size:30px;color:#25292B">with CUHK ID</span>`, `vs <b>${HK(wtp)}</b> median`)}
+        ${card("Fast", P(pre), `pre-order, <b>${P(yia)}</b> pick YIA`)}
+        ${card("Your own", `${nF} + ${nB} + ${nA}`, `mix up to <b>${nMax}</b> fruits`)}
       </div>
-      <div class="rowbar" style="position:absolute;left:130px;top:716px;width:1660px;height:60px;box-sizing:border-box;background:#25292B;color:#F8EBDA;border-radius:18px;display:grid;place-items:center;font-size:29px;font-weight:700;opacity:0">Canteen and vending: cheap and right there. CUE adds: fresh, your own mix, fair price, fast pickup.</div>
+      <div class="rowbar" style="position:absolute;left:130px;top:716px;width:1660px;height:60px;box-sizing:border-box;background:#25292B;color:#F8EBDA;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:700;opacity:0">Canteen and vending: cheap and right there. CUE adds the rest.</div>
       </div>`;
     },
     steps: [
@@ -409,8 +379,6 @@
         .set(el.querySelector(".rowbar"), { opacity: 1 }, 0)
         .from(el.querySelector(".rowbar"), { y: 26, duration: 0.4, ease: "power3.out" }, 0)
         .add(() => Deck.ctx.sfx("thunk"), 0.1)
-        .set(el.querySelector(".laterpill"), { opacity: 1 }, 0.3)
-        .from(el.querySelector(".laterpill"), { scale: 0.6, duration: 0.4, ease: "back.out(1.8)" }, 0.3)
         .add(() => Deck.ctx.sfx("tada"), 0.7)
     ]
   });

@@ -382,7 +382,7 @@
     const c = window.confetti;
     if (!c) return; // silent fallback when canvas-confetti failed to load
     try {
-      c({ particleCount: 150, spread: 80, startVelocity: 42, gravity: 0.9, ticks: 220,
+      c({ particleCount: 150, spread: 80, startVelocity: 42, gravity: 0.9, ticks: 220, shapes: ["circle"],
         origin: { x: 0.5, y: 0.44 },
         colors: ["#F6C27A", "#9EC9D3", "#FFF1DD", "#9CC77F", "#EFC94C", "#25292B"] });
     } catch (e) {}

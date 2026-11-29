@@ -152,85 +152,177 @@
     return out;
   }
 
-  // Thrown-smoothie splat on the glass, in the deck's flat vintage ink style, kept clean
-  // and readable: ONE rounded strawberry blob (a smooth lobed closed bezier) with a
-  // lighter inner highlight and two white glints, 8 round ink-ringed droplets around it,
-  // and 4 short gravity drips (thin wavy trail .fs-drail behind a fat sliding bulb head
-  // .fs-dhead). No shards, no light beams, no bubble clutter.
+  // Thrown-smoothie splat on the glass, in the deck's flat vintage ink style. Built from
+  // layers, all anchored to one deterministic star-burst outline base(a) so rays and
+  // drips sit exactly on the edge:
+  //   .fs-main   — irregular ~14-lobe burst: outer strawberry (3 px ink outline, outer
+  //                only), cream yogurt patches + swirls and a few blueberry patches
+  //                clipped inside it, white gloss streaks, seed dots, small fruit chunks.
+  //   .fs-streak — 22 tapered teardrop/claw splash rays pointing away from the centre,
+  //                drawn from their inner tip so the impact can scale them outward;
+  //                some end in a detached droplet.
+  //   .fs-drop   — 34 round/oval droplets flung far out, each with a white glint.
+  //   .fs-drip   — 7 thick gravity drips (thin trail .fs-drail behind a fat bulging
+  //                head .fs-dhead).
+  //   .fs-glass  — faint cream fog ring + two light wipes (no cracks) around the splat.
   // Contract kept for the impact timeline, the ambient step and FinaleEnd.step:
   // .fs-main, .fs-drop (data-cx/cy), .fs-drip (data-ox/oy), .fs-glass paths,
   // all inside .fs-slide. finDripMeta exports each drip's anchor {x0,y0,w,L,...}
   // so the impact timeline can animate heads vs trails.
+  // One seeded PRNG (t = 91) drives every random choice, so each replay is identical.
   let finDripMeta = [];
   function frontSplashSVG() {
-    const INKC = "#25292B", MAIN = "#D8445A", LIGHT = "#E8708A";
-    const CX = 960, CY = 520;
+    const INKC = "#25292B", PINK = "#D4506A", CREAM = "#F5ECD8", BERRY = "#5E3470", SEED = "#9C3050";
+    const CHUNK = ["#E8364F", "#F2A33A", "#6A9467"];
+    const NC = [PINK, CREAM, BERRY];
+    const CX = 960, CY = 540;
     const fx = (v) => (Math.round(v * 10) / 10).toFixed(1);
     const D2R = Math.PI / 180;
     let t = 91; const r = () => (t = (t * 16807) % 2147483647) / 2147483647;
-    // one rounded liquid blob: gentle 3- and 5-armed waves make the lobes; base(a)
-    // is the deterministic edge radius so droplets and drips anchor to the outline.
-    const N = 11, R = 330;
-    const base = (a) => R * (0.89 + 0.22 * (0.5 + 0.3 * Math.sin(a * 3 + 1.2) + 0.12 * Math.sin(a * 5 + 4)));
-    const pts = [];
+    const rr = (a, b) => a + r() * (b - a);
+    // Deterministic edge radius of the star-burst: stacked waves at 3/5/9/13 arms give
+    // uneven lobes (roughly 12–16 visible, some deep, some shallow) around a ~380 px
+    // mean radius; max reach ~500 px keeps the burst itself inside the 1920x1080 frame.
+    const P1 = rr(0, 6.283), P2 = rr(0, 6.283), P3 = rr(0, 6.283), P4 = rr(0, 6.283);
+    const base = (a) => 380 + 62 * Math.sin(a * 3 + P1) + 40 * Math.sin(a * 5 + P2)
+      + 20 * Math.sin(a * 9 + P3) + 10 * Math.sin(a * 13 + P4);
+    const lobePath = (P) => {
+      const n = P.length;
+      let d = "M" + fx((P[0][0] + P[n - 1][0]) / 2) + " " + fx((P[0][1] + P[n - 1][1]) / 2);
+      for (let i = 0; i < n; i++) {
+        const a = P[i], b = P[(i + 1) % n];
+        d += " Q" + fx(a[0]) + " " + fx(a[1]) + " " + fx((a[0] + b[0]) / 2) + " " + fx((a[1] + b[1]) / 2);
+      }
+      return d + "Z";
+    };
+    // the outer burst outline: 110 samples of base(a) with gentle jitter, smoothed
+    const N = 110, pts = [];
     for (let i = 0; i < N; i++) {
       const a = (i / N) * 6.283;
-      const rr = base(a) + (r() - 0.5) * 18;
-      pts.push([CX + Math.cos(a) * rr, CY + Math.sin(a) * rr]);
+      const rad = base(a) * (1 + (r() - 0.5) * 0.04);
+      pts.push([CX + Math.cos(a) * rad, CY + Math.sin(a) * rad]);
     }
-    let d = "M" + fx((pts[0][0] + pts[N - 1][0]) / 2) + " " + fx((pts[0][1] + pts[N - 1][1]) / 2);
-    for (let i = 0; i < N; i++) {
-      const a = pts[i], b = pts[(i + 1) % N];
-      d += " Q" + fx(a[0]) + " " + fx(a[1]) + " " + fx((a[0] + b[0]) / 2) + " " + fx((a[1] + b[1]) / 2);
+    const d0 = lobePath(pts);
+    // lobed inner blob (yogurt patches / berry patches / fruit chunks)
+    const blobPath = (cx, cy, rad, lobes, amp) => {
+      const ph = rr(0, 6.283), n = 22, P = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.283;
+        const k = 1 - amp * (0.5 + 0.5 * Math.sin(a * lobes + ph));
+        P.push([cx + Math.cos(a) * rad * k, cy + Math.sin(a) * rad * k]);
+      }
+      return lobePath(P);
+    };
+    // ---- inner layers, clipped to the outer shape: cream yogurt patches + two swirls,
+    // a few blueberry patches, glossy white streaks and glints, seed dots, fruit chunks
+    let inner = "";
+    for (let i = 0; i < 4; i++) {
+      const a = rr(0, 6.283), dist = base(a) * rr(0.12, 0.58);
+      inner += `<path d="${blobPath(CX + Math.cos(a) * dist, CY + Math.sin(a) * dist, rr(110, 205), Math.round(rr(4, 7)), rr(0.25, 0.42))}" fill="${CREAM}" opacity=".92"/>`;
     }
-    d += "Z";
-    // body: solid strawberry, ink outline, one smooth lighter inner highlight + glints
-    const body = `<g class="fs-main">
-      <path d="${d}" fill="${MAIN}"/>
-      <path d="${d}" fill="none" stroke="${INKC}" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M${fx(CX - 170)} ${fx(CY - 110)} Q${fx(CX - 50)} ${fx(CY - 215)} ${fx(CX + 130)} ${fx(CY - 130)}" fill="none" stroke="${LIGHT}" stroke-width="28" stroke-linecap="round" opacity=".85"/>
-      <circle cx="${fx(CX - 120)}" cy="${fx(CY - 55)}" r="${fx(9)}" fill="#FFF" opacity=".85"/>
-      <circle cx="${fx(CX + 15)}" cy="${fx(CY - 95)}" r="${fx(6)}" fill="#FFF" opacity=".85"/>
+    for (let i = 0; i < 2; i++) {
+      const y0 = CY + rr(-150, 80), dx2 = rr(190, 270);
+      inner += `<path d="M${fx(CX - 230 + i * 120)} ${fx(y0)} q${fx(rr(60, 110))} ${fx(rr(-90, -40))} ${fx(dx2)} ${fx(rr(-20, 20))}" fill="none" stroke="${CREAM}" stroke-width="${fx(rr(14, 24))}" stroke-linecap="round" opacity=".8"/>`;
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = rr(0, 6.283), dist = base(a) * rr(0.1, 0.5);
+      inner += `<path d="${blobPath(CX + Math.cos(a) * dist, CY + Math.sin(a) * dist, rr(55, 125), Math.round(rr(4, 6)), rr(0.3, 0.45))}" fill="${BERRY}" opacity=".9"/>`;
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = rr(3.3, 5.7), rad = base(a) * rr(0.35, 0.8);
+      const x0 = CX + Math.cos(a) * rad, y0 = CY + Math.sin(a) * rad;
+      inner += `<path d="M${fx(x0)} ${fx(y0)} q${fx(rr(-30, 10))} ${fx(rr(-60, -25))} ${fx(rr(40, 110))} ${fx(rr(-85, -35))}" fill="none" stroke="#FFF" stroke-width="${fx(rr(9, 20))}" stroke-linecap="round" opacity=".7"/>`;
+    }
+    inner += `<circle cx="${fx(CX - rr(90, 220))}" cy="${fx(CY - rr(40, 170))}" r="${fx(rr(6, 10))}" fill="#FFF" opacity=".85"/>`
+      + `<circle cx="${fx(CX + rr(20, 140))}" cy="${fx(CY - rr(90, 200))}" r="${fx(rr(4.5, 7))}" fill="#FFF" opacity=".85"/>`;
+    for (let i = 0; i < 10; i++) {
+      const a = rr(0, 6.283), dist = base(a) * rr(0.15, 0.78);
+      inner += `<ellipse cx="${fx(CX + Math.cos(a) * dist)}" cy="${fx(CY + Math.sin(a) * dist)}" rx="${fx(rr(2.6, 4))}" ry="${fx(rr(4, 6.5))}" fill="${SEED}" transform="rotate(${fx(rr(-40, 40))} ${fx(CX + Math.cos(a) * dist)} ${fx(CY + Math.sin(a) * dist)})"/>`;
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = rr(0, 6.283), dist = base(a) * rr(0.2, 0.7);
+      inner += `<path d="${blobPath(CX + Math.cos(a) * dist, CY + Math.sin(a) * dist, rr(10, 18), 5, 0.3)}" fill="${CHUNK[i % 3]}" stroke="${INKC}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    }
+    const bodyMain = `<g class="fs-main">
+      <path d="${d0}" fill="${PINK}"/>
+      <g clip-path="url(#fs-splat-clip)">${inner}</g>
+      <path d="${d0}" fill="none" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>
     </g>`;
-    // round droplets around the blob, each with an ink ring + white glint
-    let drops = "";
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * 6.283 + (r() - 0.5) * 0.6;
-      const dist = base(a) + 100 + r() * 210;
-      const cx = CX + Math.cos(a) * dist * 1.1, cy = CY + Math.sin(a) * dist * 0.92;
-      if (cx < 30 || cx > 1890 || cy < 40 || cy > 1030) { i--; continue; }
-      const DR = 10 + r() * 22;
-      drops += `<g class="fs-drop" data-cx="${fx(cx)}" data-cy="${fx(cy)}"><circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(DR)}" fill="${MAIN}" stroke="${INKC}" stroke-width="4.5"/><circle cx="${fx(cx - DR * 0.3)}" cy="${fx(cy - DR * 0.35)}" r="${fx(DR * 0.26)}" fill="#FFF" opacity=".8"/></g>`;
+    // ---- splash lobes: short, fat BLOBS flung away from the centre (2026-11-29 tuning:
+    // the old 22 long thin tapered rays read as spikes; now every lobe is a chunky blob
+    // and about half ends in a detached round droplet, so the splash reads liquid, not spiky).
+    let stks = "";
+    const NS = 22;
+    for (let i = 0; i < NS; i++) {
+      const a = (i / NS) * 6.283 + rr(-0.1, 0.1);
+      const e = base(a) * 0.9;
+      const L = rr(46, 118);
+      const w = rr(26, 48);
+      const col = NC[i % 3];
+      const endDrop = r() < 0.55
+        ? `<circle cx="${fx(L + w * 0.9)}" cy="0" r="${fx(w * 0.34)}" fill="${col}" stroke="${INKC}" stroke-width="2.4"/>` : "";
+      stks += `<g transform="translate(${fx(CX + Math.cos(a) * e)} ${fx(CY + Math.sin(a) * e)}) rotate(${fx(a / D2R)})"><g class="fs-streak">`
+        + `<path d="M0 ${fx(-w * 0.55)}C${fx(L * 0.4)} ${fx(-w * 0.55)} ${fx(L * 0.74)} ${fx(-w * 0.22)} ${fx(L * 0.86)} ${fx(-w * 0.2)}A${fx(w * 0.38)} ${fx(w * 0.38)} 0 1 1 ${fx(L * 0.86)} ${fx(w * 0.24)}C${fx(L * 0.74)} ${fx(w * 0.3)} ${fx(L * 0.4)} ${fx(w * 0.62)} 0 ${fx(w * 0.58)}Z" fill="${col}" stroke="${INKC}" stroke-width="2.4" stroke-linejoin="round"/>`
+        + endDrop + `</g></g>`;
     }
-    // gravity drips: 4 rivulets off the blob's lower edge — thin wavy trail behind a
-    // fat bulb head; drip 2 stalls mid-wall and slowly oozes (meta.stall).
+    // ---- 34 droplets: round or (a few, radially) oval, sizes 6–44 px, most flung far
+    // out, each with a small white glint; kept inside the canvas with a few resamples.
+    let dropEls = "";
+    const ND = 34;
+    for (let i = 0; i < ND; i++) {
+      const a = (i / ND) * 6.283 + rr(-0.16, 0.16);
+      let cx = 0, cy = 0;
+      for (let k = 0; k < 6; k++) {
+        const dist = base(a) + (i % 4 === 0 ? rr(160, 460) : rr(30, 230));
+        cx = CX + Math.cos(a) * dist * rr(0.97, 1.07);
+        cy = CY + Math.sin(a) * dist * rr(0.88, 1);
+        if (cx > 34 && cx < 1886 && cy > 40 && cy < 1040) break;
+      }
+      cx = Math.max(30, Math.min(1890, cx));
+      cy = Math.max(36, Math.min(1044, cy));
+      const RD = i % 6 === 0 ? rr(26, 44) : rr(6, 24);
+      const col = NC[i % 3];
+      const shape = r() < 0.22
+        ? `<ellipse cx="${fx(cx)}" cy="${fx(cy)}" rx="${fx(RD * 1.75)}" ry="${fx(RD * 0.72)}" fill="${col}" stroke="${INKC}" stroke-width="${fx(RD > 18 ? 4 : 3)}" transform="rotate(${fx(a / D2R)} ${fx(cx)} ${fx(cy)})"/>`
+        : `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(RD)}" fill="${col}" stroke="${INKC}" stroke-width="${fx(RD > 18 ? 4 : 3)}"/>`;
+      dropEls += `<g class="fs-drop" data-cx="${fx(cx)}" data-cy="${fx(cy)}">${shape}`
+        + `<circle cx="${fx(cx - RD * 0.3)}" cy="${fx(cy - RD * 0.34)}" r="${fx(Math.max(1.6, RD * 0.24))}" fill="#FFF" opacity=".8"/></g>`;
+    }
+    // ---- 7 gravity drips off the lower edge: a thin tapering trail (.fs-drail) behind
+    // a fat bulging head (.fs-dhead), widths 14–34 px; drip 4 stalls mid-wall and oozes.
     finDripMeta = [];
     let drips = "";
-    [32, 68, 104, 142].forEach((deg, i) => {
-      const a = deg * D2R;
-      const e = base(a) - 8;
+    for (let i = 0; i < 7; i++) {
+      const a = (22 + i * 23 + rr(-6, 6)) * D2R;
+      const e = base(a) - 4;
       const x0 = CX + Math.cos(a) * e, y0 = CY + Math.sin(a) * e;
-      const L = Math.min(230 + r() * 190, Math.max(80, 1000 - y0));
-      const m = { x0, y0, w: 11 + r() * 9, L, dx: (r() - 0.5) * 40, dl: 0.04 + i * 0.09, stall: i === 1 ? 0.5 : 0 };
+      const L = Math.min(rr(220, 420), Math.max(90, 1020 - y0));
+      const w = rr(14, 34);
+      const m = { x0, y0, w, L, dx: rr(-45, 45), dl: 0.04 + i * 0.08 + rr(0, 0.08), stall: i === 3 ? 0.45 : 0 };
       finDripMeta.push(m);
-      const TW = Math.max(3.5, m.w * 0.5);
-      const pd = `M${fx(m.x0)} ${fx(m.y0)}Q${fx(m.x0 + m.dx * 0.5)} ${fx(m.y0 + m.L * 0.5)} ${fx(m.x0 + m.dx)} ${fx(m.y0 + m.L)}`;
-      drips += `<g class="fs-drip" data-ox="${fx(m.x0)}" data-oy="${fx(m.y0)}">`
+      const TW = Math.max(5, w * 0.55);
+      const pd = `M${fx(x0)} ${fx(y0)}Q${fx(x0 + m.dx * 0.5)} ${fx(y0 + L * 0.5)} ${fx(x0 + m.dx)} ${fx(y0 + L)}`;
+      drips += `<g class="fs-drip" data-ox="${fx(x0)}" data-oy="${fx(y0)}">`
         + `<g class="fs-drail">`
-        + `<path d="${pd}" fill="none" stroke="${INKC}" stroke-width="${fx(TW + 5)}" stroke-linecap="round"/>`
-        + `<path d="${pd}" fill="none" stroke="${MAIN}" stroke-width="${fx(TW)}" stroke-linecap="round"/>`
+        + `<path d="${pd}" fill="none" stroke="${INKC}" stroke-width="${fx(TW + 4.5)}" stroke-linecap="round"/>`
+        + `<path d="${pd}" fill="none" stroke="${PINK}" stroke-width="${fx(TW)}" stroke-linecap="round"/>`
         + `<path d="${pd}" fill="none" stroke="#FFF" stroke-width="${fx(Math.max(1.6, TW * 0.3))}" stroke-linecap="round" opacity=".4" transform="translate(${fx(-TW * 0.24)} 0)"/></g>`
-        + `<g class="fs-dhead"><ellipse cx="${fx(m.x0)}" cy="${fx(m.y0 + 18)}" rx="${fx(m.w * 0.62 + 4)}" ry="${fx(m.w * 0.85 + 5)}" fill="${MAIN}" stroke="${INKC}" stroke-width="3"/>`
-        + `<circle cx="${fx(m.x0 - m.w * 0.22 - 2)}" cy="${fx(m.y0 + 6)}" r="${fx(Math.max(2.5, m.w * 0.16))}" fill="#FFF" opacity=".8"/></g>`
+        + `<g class="fs-dhead"><ellipse cx="${fx(x0)}" cy="${fx(y0 + w * 0.9)}" rx="${fx(w * 0.62 + 4)}" ry="${fx(w * 0.95 + 6)}" fill="${PINK}" stroke="${INKC}" stroke-width="3"/>`
+        + `<circle cx="${fx(x0 - w * 0.2 - 2)}" cy="${fx(y0 + w * 0.35)}" r="${fx(Math.max(2.5, w * 0.14))}" fill="#FFF" opacity=".8"/></g>`
         + `</g>`;
-    });
+    }
+    // evenodd double-ellipse = the faint wet smear / glass fog ring around the splat
+    const ring = `M${fx(CX)} ${fx(CY - 480)}a900 480 0 1 0 0.1 0z M${fx(CX)} ${fx(CY - 318)}a600 318 0 1 0 0.1 0z`;
     return `<svg class="fsplash" viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+      <defs><clipPath id="fs-splat-clip"><path d="${d0}"/></clipPath></defs>
       <g class="fs-slide">
+        <g class="fs-streaks" style="filter:url(#ink-boil)">${stks}</g>
         <g class="fs-drips" style="filter:url(#ink-boil)">${drips}</g>
-        ${body}
-        ${drops}
+        ${bodyMain}
+        ${dropEls}
       </g>
       <g class="fs-glass">
+        <path d="${ring}" fill="${CREAM}" fill-opacity=".15" fill-rule="evenodd"/>
         <path d="M-40 320 L780 -40 L920 -40 L-40 460 Z" fill="#FFF" fill-opacity=".07"/>
         <path d="M1120 1120 L1920 780 L1920 900 L1280 1120 Z" fill="#FFF" fill-opacity=".06"/>
       </g>
@@ -287,7 +379,7 @@
     // hook), so no step ending can stop it; the engine's killAll() on slide change is the
     // only thing that ends it. Parts are grouped on `.mo` (cup overlay included) so sway and
     // squash never desync the held cup, and on pivot-pointed svg groups from shared/art.js.
-    // Where a step tween owns the same element/property (the entrance bounce + spin), that
+    // Where a step tween owns the same element/property (the entrance hop), that
     // later-created tween wins while it plays, then this loop shows through again. Skipped
     // under reduced motion and in ?print — the engine re-creates ambient in those modes.
     ambient: (el) => {
@@ -306,10 +398,18 @@
         .to(mo, { scaleY: 0.97, scaleX: 1.015, duration: 0.25, yoyo: true, repeat: -1, ease: "sine.inOut", transformOrigin: "50% 90%" }, 0);
       // shadow swells while the body is up
       if (shadow) tl.to(shadow, { scaleX: 1.14, duration: 0.25, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "110 270" }, 0);
-      // free arm waves; legs shuffle in opposite phase
-      if (armL) tl.to(armL, { rotation: 16, duration: 0.25, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "78 168" }, 0);
-      if (legL) tl.to(legL, { rotation: 5, duration: 0.25, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "96 222" }, 0);
-      if (legR) tl.to(legR, { rotation: -5, duration: 0.25, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "124 222" }, 0);
+      // free arm waves in a loose arc; the hat nods and the head/shoulders tilt a few
+      // degrees on the beat (the head is the top of .mo-body, so the body itself sways —
+      // the tail rides inside it, giving the swish); knees alternate, offset half a beat
+      // from each other and from the body squash. Small svg pivots from shared/art.js,
+      // so the held cup (inside .mo) rides along and nothing over-rotates.
+      if (armL) tl.fromTo(armL, { rotation: -22 }, { rotation: 10, duration: 0.5, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "78 168" }, 0);
+      const leaf = mo.querySelector(".mo-leaf"), upper = mo.querySelector(".mo-body");
+      if (leaf) tl.to(leaf, { rotation: 5, duration: 0.5, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "110 62" }, 0);
+      if (upper) tl.to(upper, { rotation: 3, duration: 0.5, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "110 150" }, 0);
+      if (eyes) tl.to(eyes, { rotation: -2.5, duration: 0.5, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "110 100" }, 0);
+      if (legL) tl.to(legL, { rotation: 9, duration: 0.5, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "96 222" }, 0);
+      if (legR) tl.to(legR, { rotation: -9, duration: 0.5, yoyo: true, repeat: -1, ease: "sine.inOut", svgOrigin: "124 222" }, 0.25);
       // a blink every ~2.4 s, as a small looping child timeline: close fast, open a
       // touch slower. (A yoyo tween with repeatDelay would wait at BOTH ends, parking
       // the eyes shut as long as they are open.)
@@ -326,7 +426,9 @@
         // Cuethie is on screen for this whole slide — count one appearance on entry
         // (skipped in print/PDF so a PDF build doesn't inflate the stored total).
         if (window.CueCount && location.search.indexOf("print") < 0) CueCount.bump("slide");
-        gsap.set(el.querySelectorAll(".fs-main, .fs-drop"), { scale: 0, transformOrigin: "50% 50%", opacity: 0 });
+        gsap.set(el.querySelectorAll(".fs-main"), { scale: 0.15, opacity: 0, y: 0, svgOrigin: "960 540" });
+        gsap.set(el.querySelectorAll(".fs-drop"), { scale: 0, transformOrigin: "50% 50%", opacity: 0, x: 0, y: 0 });
+        gsap.set(el.querySelectorAll(".fs-streak"), { scaleX: 0, opacity: 0, transformOrigin: "0% 50%" });
         gsap.set(el.querySelectorAll(".fs-glass path"), { opacity: 0 });
         el.querySelectorAll(".fs-drip").forEach(d => gsap.set(d, { scaleY: 0.05, opacity: 0, svgOrigin: `${d.dataset.ox} ${d.dataset.oy}` }));
         const mo = el.querySelector(".mo");
@@ -341,13 +443,13 @@
         return gsap.timeline()
           .add(() => Deck.ctx.sfx("cheer"))
           .from(el.querySelector(".thanks"), { scale: 0, rotate: -10, duration: 0.6, ease: "back.out(2)" })
-          .to(mo, { y: -120, duration: 0.3, yoyo: true, repeat: 5, ease: "power2.out" }, 0)
-          .to(mo, { rotate: 360, duration: 0.6, ease: "power2.inOut" }, 0.6)
-          .to(mo.querySelector(".mo-arm-l"), { rotate: 120, duration: 0.15, yoyo: true, repeat: 9 }, 0)
-          // the cup arm (arm-r) does NOT rotate here — the .held overlay doesn't ride a
-          // group pivot, so spinning the arm would separate it from the overlay hand
-          .to(mo.querySelector(".mo-body"), { scaleY: 0.94, scaleX: 1.04, duration: 0.15, yoyo: true, repeat: 11, ease: "sine.inOut" }, 0)
-          .add(() => {}, 0.4);
+          // one small celebratory hop — crouch, rise, land with a squash, settle. (The old
+          // 360 spin and six 120 px bounces threw him upside-down and half off-screen.)
+          .to(mo, { scaleY: 0.92, scaleX: 1.05, transformOrigin: "50% 90%", duration: 0.15, ease: "power2.out" }, 0.04)
+          .to(mo, { y: -50, scaleY: 1.05, scaleX: 0.97, transformOrigin: "50% 90%", duration: 0.23, ease: "power2.out" }, 0.19)
+          .to(mo, { y: 0, scaleY: 0.93, scaleX: 1.04, transformOrigin: "50% 90%", duration: 0.22, ease: "power2.in" }, 0.42)
+          .to(mo, { scaleY: 1, scaleX: 1, transformOrigin: "50% 90%", duration: 0.2, ease: "power2.out" }, 0.66)
+          .add(() => {}, 0.9);
       },
       (el) => {
         const mo = el.querySelector(".mo"), hand = mo.querySelector(".held"), arm = mo.querySelector(".mo-arm-r");
@@ -355,6 +457,7 @@
         const wrap = el.querySelector(".fin-wrap");
         const flies = [...el.querySelectorAll(".fly")];
         const main = el.querySelector(".fs-main"), drops = el.querySelectorAll(".fs-drop");
+        const rays = el.querySelectorAll(".fs-streak");
         const blobs = el.querySelectorAll(".tr-blob"), streaks = el.querySelectorAll(".tr-streak");
         const T = 0.55;      // release time (kept: the hand-measure contract below depends on it)
         const D = 0.5;       // flight time
@@ -367,8 +470,9 @@
         gsap.set(glove, { opacity: 0 });
         gsap.set(mo.querySelector(".mo-grip"), { opacity: 0 });
         gsap.set(wrap, { x: 0, y: 0, scale: 1, transformOrigin: "50% 50%" });
-        gsap.set(main, { opacity: 0, scale: 0.12, y: 0, svgOrigin: "960 520" });
+        gsap.set(main, { opacity: 0, scale: 0.15, y: 0, svgOrigin: "960 540" });
         gsap.set(drops, { opacity: 0, scale: 0, x: 0, y: 0, transformOrigin: "50% 50%" });
+        gsap.set(rays, { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" });
         // the flying cup leaves the exact hand position, measured scale-aware:
         // canvas px = (client px - wrap origin) / slide scale, then offset by the
         // same translate the throw tween puts on the held cup (-168, -28)
@@ -379,40 +483,48 @@
         const C1 = { x: C0.x - 85, y: C0.y - 55 };  // up-left arc apex
         const C2 = { x: 960, y: 540 };              // dead centre on the glass at impact
         const at = (c) => ({ x: c.x - 88, y: c.y - 145 }); // x/y so the 176x290 box centre sits on c
-        // ---- anticipation: squash low, wind the arm back behind the head, weight shifts.
+        // ---- anticipation: a quick counter-lean, then squash low and wind the arm back
+        // behind the head in two beats so the wind-up reads; weight shifts to the back leg.
         // The overlay .held is swept through the SAME arc the arm rotates through (measured
-        // about the arm pivot at svg 142,168), so arm + glove + cup read as one limb.
-        tl.to(mo.querySelector(".mo-body"), { rotate: -12, scaleY: 0.9, scaleX: 1.07, duration: 0.32, ease: "power2.out" }, 0)
-          .to(arm, { rotate: 55, duration: 0.32, ease: "power2.out" }, 0)
-          .to(hand, { x: 40, y: 128, rotate: 55, duration: 0.32, ease: "power2.out" }, 0)
-          .to(mo.querySelector(".mo-leg-l"), { rotate: -14, duration: 0.32 }, 0)
-          .to(mo.querySelector(".mo-leg-r"), { rotate: 9, duration: 0.32 }, 0)
+        // about the arm pivot at svg 142,168), so arm + glove + cup read as one limb; the
+        // paired hand offsets stay proportional so the cup never leaves that arc.
+        tl.to(mo.querySelector(".mo-body"), { rotate: 4, scaleY: 0.97, duration: 0.1, ease: "power2.out" }, 0)
+          .to(mo.querySelector(".mo-body"), { rotate: -13, scaleY: 0.89, scaleX: 1.07, duration: 0.24, ease: "power2.out" }, 0.1)
+          .to(arm, { rotate: 26, duration: 0.12, ease: "power2.out" }, 0.1)
+          .to(hand, { x: 19, y: 62, rotate: 26, duration: 0.12, ease: "power2.out" }, 0.1)
+          .to(arm, { rotate: 55, duration: 0.14, ease: "power2.out" }, 0.22)
+          .to(hand, { x: 40, y: 128, rotate: 55, duration: 0.14, ease: "power2.out" }, 0.22)
+          .to(mo.querySelector(".mo-leg-l"), { rotate: -14, duration: 0.34 }, 0)
+          .to(mo.querySelector(".mo-leg-r"), { rotate: 9, duration: 0.34 }, 0)
           .to(el.querySelector(".thanks"), { opacity: 0, y: -40, duration: 0.25 }, 0)
           // ---- the throw: a snap through with stretch on the way out
-          .to(mo.querySelector(".mo-body"), { rotate: 10, scaleY: 1.06, scaleX: 0.96, duration: 0.16, ease: "power4.out" }, 0.38)
-          .to(arm, { rotate: -72, duration: 0.16, ease: "power4.out" }, 0.38)
-          .to(hand, { x: -168, y: -28, rotate: -72, duration: 0.16, ease: "power4.out" }, 0.38)
-          .to(mo.querySelector(".mo-leg-l"), { rotate: 10, duration: 0.16 }, 0.38)
-          .add(() => Deck.ctx.sfx("whoosh"), 0.42)
-          // release: the cup overlay is gone and the open glove of the throwing arm
-          // swings back down to the dance pose, empty-handed
+          .to(mo.querySelector(".mo-body"), { rotate: 10, scaleY: 1.06, scaleX: 0.96, duration: 0.14, ease: "power4.out" }, 0.4)
+          .to(arm, { rotate: -72, duration: 0.14, ease: "power4.out" }, 0.4)
+          .to(hand, { x: -168, y: -28, rotate: -72, duration: 0.14, ease: "power4.out" }, 0.4)
+          .to(mo.querySelector(".mo-leg-l"), { rotate: 10, duration: 0.14 }, 0.4)
+          .add(() => Deck.ctx.sfx("whoosh"), 0.44)
+          // release: the cup overlay is gone and the open glove of the throwing arm swings
+          // back down to the dance pose, empty-handed — with a short follow-through past
+          // the release point before the arm recovers
           .set(hand, { opacity: 0 }, T)
           .set(glove, { opacity: 1 }, T)
-          .to(arm, { rotate: 0, duration: 0.5, ease: "power2.inOut" }, T + 0.05);
-        // ---- the flight: the cup recedes on the toss, then dives at the camera with
-        // power3.in growth, a tumble that unwinds, blur, a camera push — and the last
-        // frames fill the screen before the hit-stop freezes it.
+          .to(arm, { rotate: -86, duration: 0.08, ease: "power3.out" }, T)
+          .to(arm, { rotate: 0, duration: 0.45, ease: "power2.inOut" }, T + 0.1);
+        // ---- the flight: the cup recedes on the toss while tipping into its tumble, then
+        // dives at the camera growing with power3.in perspective, tumbling end over end
+        // (~1.5 turns from -30° to 510°), and the last frames square up to the glass
+        // (360° ≡ 0°) before the hit-stop freezes it.
         flies.forEach((f, i) => {
           const o = +f.dataset.o, lag = (flies.length - 1 - i) * 0.035;
           const t0 = T + lag, tA = t0 + 0.16, tB = t0 + 0.44;
-          tl.set(f, { opacity: o, ...at(C0), scale: 1, rotate: 30, rotationX: 0, rotationY: 0, transformPerspective: 850, transformOrigin: "50% 50%", filter: "blur(0px)" }, T)
-            // toss to the apex: the cup sails away and recedes, top tipping back
-            .to(f, { ...at(C1), scale: 0.34, rotate: 12, rotationX: -18, rotationY: -30, duration: 0.16, ease: "power2.out" }, t0)
-            // dive at the camera: power3.in growth, pose carried through the dive
+          tl.set(f, { opacity: o, ...at(C0), scale: 1, rotate: -30, rotationX: 0, rotationY: 0, transformPerspective: 850, transformOrigin: "50% 50%", filter: "blur(0px)" }, T)
+            // toss to the apex: the cup sails away, recedes, tips into the tumble
+            .to(f, { ...at(C1), scale: 0.34, rotate: 95, rotationX: -12, rotationY: -22, duration: 0.16, ease: "power2.out" }, t0)
+            // dive at the camera: power3.in growth, the tumble carries through the dive
             .to(f, { ...at(C2), scale: 8.8, duration: tB - tA, ease: "power3.in" }, tA)
-            .to(f, { rotate: -7, rotationX: 6, rotationY: 15, duration: (tB - tA) * 0.55, ease: "power2.in" }, tA)
-            // settle square to the glass through the last frames, then squash into it
-            .to(f, { rotate: 0, rotationX: 0, rotationY: 0, duration: 0.05, ease: "power1.out" }, tB)
+            .to(f, { rotate: 510, rotationX: 6, rotationY: 15, duration: (tB - tA) * 0.8, ease: "power2.in" }, tA)
+            // square up to the glass through the last frames, then squash into it
+            .to(f, { rotate: 360, rotationX: 0, rotationY: 0, duration: 0.05, ease: "power1.out" }, tB)
             .to(f, { scaleX: 9.6, scaleY: 8.4, duration: 0.06, ease: "power2.in" }, tB)
             .to(f, { filter: i === flies.length - 1 ? "blur(5px)" : "blur(14px)", duration: D, ease: "power2.in" }, t0)
             .set(f, { opacity: 0 }, HIT + 0.01);
@@ -449,54 +561,53 @@
             .to(k, { scaleX: 1.5, opacity: 0, duration: 0.13, ease: "power2.out" }, st + 0.05);
         });
         // ---- impact: 80 ms freeze (nothing scheduled between hit and HIT), then one short
-        // white flash, a gentle damped shake, and the splat: 0.12 s overshoot to 1.16,
-        // elastic settle, slow sag
-        tl.set(el.querySelector(".fin-flash"), { opacity: 0.6 }, HIT)
-          .to(el.querySelector(".fin-flash"), { opacity: 0, duration: 0.12, ease: "power1.out" }, HIT)
+        // white flash (≤ 0.1 s) and a damped ±6 px shake for 0.25 s
+        tl.set(el.querySelector(".fin-flash"), { opacity: 0.55 }, HIT)
+          .to(el.querySelector(".fin-flash"), { opacity: 0, duration: 0.1, ease: "power1.out" }, HIT)
           .add(() => { Deck.ctx.sfx("splash"); Deck.ctx.sfx("splat"); }, HIT);
-        const shake = [[-8, 5], [7, -6], [-4, 3], [2, -2], [0, 0]];
+        const shake = [[-6, 4], [6, -4], [-3, 3], [2, -2], [0, 0]];
         shake.forEach((p, i) => tl.to(wrap, { x: p[0], y: p[1], duration: 0.05, ease: "none" }, HIT + 0.02 + i * 0.05));
+        // wet glass: the cream fog ring and the light wipes fade in behind the splat
+        tl.to(el.querySelectorAll(".fs-glass path"), { opacity: 1, duration: 0.5 }, HIT + 0.2);
+        // main burst: 0.15 -> 1 with a fast back.out overshoot, then the whole splat sags
+        // about 40 px over 3 s so it reads wet and heavy while the speaker talks
         tl.set(main, { opacity: 1 }, HIT)
-          .fromTo(main, { scale: 0.14 }, { scale: 1.16, duration: 0.12, ease: "power3.out" }, HIT)
-          .to(main, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.55)" }, HIT + 0.12)
-          .to(main, { y: 40, duration: 3.2, ease: "power1.in" }, HIT + 0.7);
-        // satellite droplets fly out ballistically: x decelerating, y pulling down
-        // with gravity for drops that end below the impact point
-        tl.set(drops, { opacity: 1 }, HIT + 0.02);
+          .fromTo(main, { scale: 0.15 }, { scale: 1, duration: 0.28, ease: "back.out(2.2)" }, HIT)
+          .to(main, { y: 40, duration: 3, ease: "power1.in" }, HIT + 0.4);
+        // splash rays fire outward along their radial axes (their inner tips stay put on
+        // the splat edge), staggered one frame apart
+        tl.set(rays, { opacity: 1 }, HIT)
+          .to(rays, { scaleX: 1, duration: 0.32, ease: "expo.out", stagger: 0.01 }, HIT + 0.01);
+        // droplets fly out ballistically: x linear, y with slight gravity for drops that
+        // end below the impact point (decelerating for those that rise), a small scale pop
+        tl.set(drops, { opacity: 1 }, HIT + 0.01);
         drops.forEach((d, i) => {
           const cx = +d.dataset.cx, cy = +d.dataset.cy;
-          const dur = 0.3 + (i % 5) * 0.035, fy = (540 - cy) * 0.8;
-          tl.fromTo(d, { x: (960 - cx) * 0.92, scale: 0.12 }, { x: 0, scale: 1, duration: dur, ease: "power2.out", transformOrigin: "50% 50%" }, HIT + 0.02)
-            .fromTo(d, { y: fy }, { y: 0, duration: dur, ease: cy > 540 ? "power1.in" : "power2.out" }, HIT + 0.02);
+          const dur = 0.4 + ((i * 7) % 9) * 0.05; // deterministic 0.4–0.8 s spread
+          tl.fromTo(d, { scale: 0.15 }, { scale: 1, duration: 0.24, ease: "back.out(1.8)" }, HIT + 0.01)
+            .fromTo(d, { x: (960 - cx) * 0.9 }, { x: 0, duration: dur, ease: "none" }, HIT + 0.01)
+            .fromTo(d, { y: (540 - cy) * 0.85 }, { y: 0, duration: dur, ease: cy > 540 ? "power1.in" : "power2.out" }, HIT + 0.01);
         });
-        // gravity drips: hidden at the tuck point under the body edge, then each
-        // rivulet starts slow (surface tension: power1.in), accelerates, and runs at
-        // near-constant speed (ease none) to the bottom; the trail stays behind the
-        // sliding bulb. Drip 2 stalls mid-wall and slowly oozes.
+        // gravity drips: surface tension holds each rivulet for a staggered beat, then it
+        // lengthens slowly with gravity (power1.in, ~2–3.2 s) so the splat keeps feeling
+        // wet while the speaker talks before click 3. Drip 4 stalls mid-wall and oozes on.
         el.querySelectorAll(".fs-drip").forEach((g, i) => {
           const m = finDripMeta[i];
           if (!m) return;
           const dr = g.querySelector(".fs-drail"), hd = g.querySelector(".fs-dhead");
-          const t0 = HIT + 0.12 + m.dl, d1 = 0.42 + (i % 4) * 0.08, frac = m.stall || 0.3;
+          const t0 = HIT + 0.12 + m.dl;
+          const grow = 2 + (m.L / 460) * 1.2;
+          const frac = m.stall || 1;
           tl.set(g, { opacity: 1, scaleY: 1 }, HIT + 0.05)
             .set(dr, { scaleY: 0.001, svgOrigin: `${m.x0} ${m.y0}` }, HIT + 0.05)
-            .set(hd, { y: 0 }, HIT + 0.05);
-          tl.to(dr, { scaleY: frac, duration: d1, ease: "power1.in" }, t0)
-            .to(hd, { y: m.L * frac, duration: d1, ease: "power1.in" }, t0);
-          if (m.stall) {
-            // stalled bead keeps creeping for a couple more seconds
-            tl.to(dr, { scaleY: frac + 0.04, duration: 2.4, ease: "none" }, t0 + d1 + 0.05)
-              .to(hd, { y: m.L * (frac + 0.04), duration: 2.4, ease: "none" }, t0 + d1 + 0.05);
-          } else {
-            const d2 = 1.3 + (m.L / 480) * 1.9;
-            tl.to(dr, { scaleY: 1, duration: d2, ease: "none" }, t0 + d1)
-              .to(hd, { y: m.L, duration: d2, ease: "none" }, t0 + d1);
-          }
+            .set(hd, { y: 0 }, HIT + 0.05)
+            .to(dr, { scaleY: frac, duration: grow * (m.stall ? 0.6 : 1), ease: "power1.in" }, t0)
+            .to(hd, { y: m.L * frac, duration: grow * (m.stall ? 0.6 : 1), ease: "power1.in" }, t0);
+          if (m.stall) tl.to(dr, { scaleY: m.stall + 0.05, duration: 1.8, ease: "none" }, t0 + grow * 0.6 + 0.05)
+            .to(hd, { y: m.L * (m.stall + 0.05), duration: 1.8, ease: "none" }, t0 + grow * 0.6 + 0.05);
         });
-        // wet glass: a faint sheen appears on the "screen"
-        tl.to(el.querySelectorAll(".fs-glass path"), { opacity: 1, duration: 0.5 }, HIT + 0.2)
-          // Cuethie steps out of frame, empty-handed, behind the splat
-          .set(mo, { opacity: 0 }, HIT + 0.12);
+        // Cuethie steps out of frame, empty-handed, behind the splat
+        tl.set(mo, { opacity: 0 }, HIT + 0.12);
         return tl;
       },
       (el) => FinaleEnd.step(el, Deck.ctx)

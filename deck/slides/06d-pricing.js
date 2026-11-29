@@ -55,8 +55,7 @@
       ${grid}${ylab}${xlab}
       <line x1="${CH.X0}" y1="${CH.Y0}" x2="${CH.X0}" y2="${CH.Y0 + CH.H}" stroke="${INK}" stroke-width="4"/>
       <line x1="${CH.X0}" y1="${CH.Y0 + CH.H}" x2="${CH.X0 + CH.W}" y2="${CH.Y0 + CH.H}" stroke="${INK}" stroke-width="4"/>
-      <text x="${CH.X0}" y="${CH.Y0 - 14}" font-size="21" fill="${INK}" fill-opacity=".65">share who would still buy, by price (HK$)</text>
-      <path class="dc-path" d="${path}" fill="none" stroke="${STRAW}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="dc-path" d="${path}" fill="none" stroke="${STRAW}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>
       ${mk(28, -16)}${mk(30, 44)}
       <circle class="dc-dot" style="opacity:0" cx="${startX}" cy="${startY}" r="14" fill="${STRAW}" stroke="${INK}" stroke-width="5"/>
       <g class="dc-flag" style="opacity:0">
@@ -68,8 +67,8 @@
 
   // ============ deck n 17 ============
   Deck.add({
-    n: 17, stage: "serve", title: "Students would pay more than they spend", budget: 40,
-    notes: "Today students spend a median HK$10 on a canteen drink. Ask what they would pay for a smoothie with one add-on and the median is HK$30. We priced in between. Click 2: at HK$25, 75% would still buy and the revenue index peaks. Push to HK$28 and it drops to 58%.",
+    n: 17, stage: "serve", title: "Room to price above the canteen", budget: 40,
+    notes: "Today students spend a median HK$10 on a canteen drink. Ask what they would pay for a smoothie with one add-on and the median is HK$30. We priced in between. Click 2: at HK$25, 75% would still buy and the revenue index peaks. Push to HK$28 and it drops to 58%.\nThe statistics (the paired t-test) are taught once, on the harvest honesty-check slide 11.5 — here we use only the medians and the curve; do not re-explain the test.\nDETAIL (moved off-screen): Survey medians, HK$. Room to price above the canteen. Chart caption: share who would still buy, by price (HK$).",
     html: () => {
       const u = priceSum("Usual spend today (Q5)");
       const w = priceSum("Max for smoothie+1 add-on (Q23)");
@@ -87,10 +86,9 @@
       <div class="p17">
         <div style="position:absolute;left:120px;top:104px">
           <div class="s-kicker" style="color:${INK};opacity:.8">Serve: price</div>
-          <h2 class="s-title" style="font-size:88px;margin:10px 0 0;color:${INK};white-space:nowrap">Students would pay more than they spend</h2>
+          <h2 class="s-title" style="font-size:88px;margin:10px 0 0;color:${INK};white-space:nowrap">Room to price above the canteen</h2>
         </div>
         <div class="pcard" style="position:absolute;left:120px;top:400px;width:800px;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:34px 44px 38px;box-shadow:0 24px 50px rgba(0,0,0,.18)">
-          <div style="font-size:26px;font-weight:600;opacity:.65">Survey medians, HK$</div>
           <div class="prow">
             <div class="plab">Usual spend on a campus drink</div>
             <div class="prow2"><div class="ptrack"><div class="pfill" data-w="${(((u.median_clean || 0) / max) * 100).toFixed(1)}" style="background:${TAN};width:0%"></div></div>
@@ -101,9 +99,8 @@
             <div class="prow2"><div class="ptrack"><div class="pfill" data-w="${(((w.median_clean || 0) / max) * 100).toFixed(1)}" style="background:${STRAW};width:0%"></div></div>
               <div class="pval" style="color:${STRAW}">HK$<span class="pnum" data-v="${Math.round(w.median_clean) || 0}">0</span></div></div>
           </div>
-          <div style="margin-top:30px;font-size:34px;font-weight:700;color:${INK}">Room to price above the canteen</div>
         </div>
-        <div class="chartcard" style="position:absolute;left:1030px;top:330px;width:700px;zoom:.84;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:24px;box-shadow:0 26px 60px rgba(0,0,0,.2);opacity:0">
+        <div class="chartcard" style="position:absolute;left:1226px;top:393px;width:700px;zoom:.84;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:24px;box-shadow:0 26px 60px rgba(0,0,0,.2);opacity:0">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px">
             <div style="font-family:var(--font-display);font-weight:800;font-size:34px;color:${INK}">What they would pay</div>
             ${isRevTop ? `<div class="dc-rev" style="font-size:23px;font-weight:700;color:${INK};background:${PAPER};border:3px solid ${INK};border-radius:999px;padding:6px 18px;opacity:0">Revenue index peaks at HK$25</div>` : ""}
@@ -116,6 +113,7 @@
     printFix: (el) => {
       gsap.set(el.querySelector(".chartcard"), { opacity: 1, x: 0 });
       gsap.set(el.querySelectorAll(".dc-mk, .dc-flag, .dc-dot"), { opacity: 1, scale: 1 });
+      gsap.set(el.querySelector(".dc-path"), { opacity: 1 });
       const rev = el.querySelector(".dc-rev"); if (rev) gsap.set(rev, { opacity: 1, y: 0 });
     },
     steps: [
@@ -132,12 +130,16 @@
             .to(prox, { v: target, duration: 0.7, ease: "power3.out", onUpdate: () => { num.textContent = Math.round(prox.v); } }, at)
             .add(() => ctx.sfx("pop"), at);
         });
+        // the demand chart card is on screen from entry (title + axes only — the empty
+        // right half read as a hole); click 2 still gets the curve-drawing beat
+        tl.fromTo(el.querySelector(".chartcard"), { x: 90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.55);
         return tl;
       },
       (el, ctx) => { // click 2: the demand curve card slides in, draws itself, dot finds HK$25
         const tl = gsap.timeline();
         const g = chartGeom(), path = el.querySelector(".dc-path"), dot = el.querySelector(".dc-dot");
         Hatch.prep([path]);
+        gsap.set(path, { opacity: 1 }); // entry shows the card with axes only; the curve appears with the draw
         tl.add(() => ctx.sfx("whoosh"), 0)
           .fromTo(el.querySelector(".chartcard"), { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0)
           .add(() => ctx.sfx("pop"), 0.1);
@@ -200,11 +202,12 @@
         { num: "HK$30 and HK$34", numSize: 88, text: `Large 20 oz and XL 24 oz. ${sizeAgree}% wanted a choice of sizes.` },
         { num: "HK$28, 33, 37", numSize: 96, text: "Everyone else pays a little more; the student ID unlocks the lowest price." },
         { num: "First extra free", numSize: 88, text: `Then HK$${Math.round(extra.median_clean) || 0} each: the median students said they would add.` },
-        { num: "+HK$2", numSize: 120, text: "Optional takeaway bag. Tick it in the app or ask at the counter.", img: "../assets/img/packaging/takeaway-bag.png" }
+        { num: "+HK$2", numSize: 120, text: "Optional takeaway bag. Tick it in the app or ask at the counter.", img: "../assets/img/packaging/bag-front-cut.png",
+          imgW: 232, imgTop: -96 }
       ];
       const tk = (c, i) => `<div class="tk" data-i="${i}" style="position:absolute;left:920px;top:290px;width:900px;opacity:0">
         <div style="background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:44px 50px;box-shadow:0 26px 60px rgba(0,0,0,.22);min-height:420px;display:flex;flex-direction:column;justify-content:center">
-          ${c.img ? `<img src="${c.img}" alt="" style="position:absolute;right:36px;top:-70px;width:250px;transform:rotate(6deg);filter:drop-shadow(0 14px 18px rgba(0,0,0,.25))">` : ""}
+          ${c.img ? `<img src="${c.img}" alt="" style="position:absolute;right:44px;top:${c.imgTop || -70}px;width:${c.imgW || 250}px;transform:rotate(6deg);filter:drop-shadow(0 14px 14px rgba(0,0,0,.22))">` : ""}
           <div style="font-family:var(--font-display);font-weight:800;font-size:${c.numSize}px;line-height:1;color:${STRAW}">${c.num}</div>
           <div style="margin-top:22px;font-size:38px;line-height:1.3;color:${INK}">${c.text}</div>
         </div></div>`;

@@ -7,143 +7,130 @@
 <meta name="description" content="CUE — fresh smoothies for CUHK, built from 55 student answers. See the menu, read the story behind the cart, and order ahead for pickup at YIA.">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
 <body class="page-home">
 
 <main id="top">
 
-  <!-- ---------- HERO: charcoal + grain, wordmark left, Cuethie waving on the right ---------- -->
-  <section class="hero dark on-dark grain" aria-label="CUE smoothies">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <div class="hero-lockup">
-          <img src="../assets/img/cue-logo.png" alt="CUE logo: a cream smoothie cup with a striped straw on a charcoal oval">
-          <h1 class="hero-word">Smoothie</h1>
+  <!-- ---------- HERO: full viewport, warm gradient, Cuethie + mango cup right ---------- -->
+  <section class="hero2 dark on-dark grain" aria-label="CUE smoothies">
+    <div class="hero2-bg" aria-hidden="true">
+      <span class="hero2-blob b1"></span>
+      <span class="hero2-blob b2"></span>
+      <span class="hero2-blob b3"></span>
+    </div>
+    <div class="hero2-inner">
+      <div class="hero2-copy">
+        <div class="hero2-lockup">
+          <img class="hero2-logo" src="../assets/img/cue-logo.png" alt="CUE logo: a cream smoothie cup with a striped straw on a charcoal oval">
+          <div class="hero2-lockup-text">
+            <h1 class="hero2-word">Smoothie</h1>
+            </div>
         </div>
-        <p class="hero-slogan" id="heroSlogan"></p>
-        <p class="hero-tagline" id="heroTagline"></p>
-        <p class="hero-open">Weekdays 10:00 to 18:00 at the YIA Building, ground floor.</p>
-        <p class="hero-built">Built from <strong class="num" id="heroBuilt">55</strong> student answers.</p>
-        <div class="hero-btns">
-          <a class="btn hero-btn" href="../order/index.html">Order ahead</a>
-          <a class="btn ghost hero-btn" href="menu.html">See the menu</a>
+        <h2 class="hero2-slogan" id="heroSlogan"></h2>
+        <p class="hero2-tagline" id="heroTagline"></p>
+        <div class="hero2-btns">
+          <a class="btn hero2-btn" href="../order/index.html">Order ahead</a>
+          <a class="btn ghost hero2-btn" href="menu.html">See the menu</a>
         </div>
+        <ul class="hero2-pills" aria-label="Hours">
+          <li class="hero2-pill">Weekdays 10:00 to 18:00, YIA Building</li>
+          </ul>
       </div>
-      <figure class="hero-art" id="heroArt" aria-hidden="true">
+      <figure class="hero2-art" id="heroArt" aria-hidden="true">
         <span class="hero-glow"></span>
         <div class="hero-mo" id="heroMo"></div>
         <img class="hero-cup" id="heroCup" alt="" loading="lazy" hidden>
-        <span class="hero-shadow"></span>
+        <span class="hero2-shadow"></span>
       </figure>
     </div>
   </section>
 
-  <!-- ---------- WHY CUE: three survey facts, one under the other on phones ---------- -->
-  <section class="facts" id="why" aria-label="Why CUE">
-    <div class="wrap">
-      <h2 class="display facts-title">Why CUE</h2>
-      <p class="lede">Before we picked a price, a flavour or a spot, we asked CUHK students. These three answers shaped most of what you see here.</p>
-      <ul class="fact-row" id="factRow">
-        <li class="fact">
-          <p class="fact-num display"><span class="num" id="nIntent">69</span><span class="fact-unit">%</span></p>
-          <p class="fact-body">would probably or definitely buy the smoothie they built</p>
-        </li>
-        <li class="fact">
-          <p class="fact-num display">HK$<span class="num" id="nWtp">30</span></p>
-          <p class="fact-body">median most students would pay for a smoothie, against HK$<span class="num" id="nSpend">10</span> for a campus drink today</p>
-        </li>
-        <li class="fact">
-          <p class="fact-num display"><span class="num" id="nYia">47</span><span class="fact-unit">%</span></p>
-          <p class="fact-body">picked the YIA Building as a place they would buy from</p>
-        </li>
-      </ul>
-      <p class="facts-src" id="factsSrc"></p>
+  <!-- ---------- RIBBON + DRINK MARQUEE: two rows of cups drifting past, opposite directions ---------- -->
+  <section class="marq" aria-label="The ten blends">
+    <div class="ribbon"><div class="ribbon-track" id="ribbonTrack" aria-hidden="true"></div></div>
+    <p class="sr-only">Fresh fruit, your cue, skip the queue.</p>
+    <div class="wrap"><p class="marq-title">Ten blends, by name — <a href="menu.html">see the full menu</a></p></div>
+    <div class="marq-rows">
+      <div class="marq-row"><ul class="marq-track" id="marqRow1"></ul></div>
+      <div class="marq-row"><ul class="marq-track rev" id="marqRow2" aria-hidden="true"></ul></div>
     </div>
   </section>
 
-  <!-- ---------- HOW WE BUILT IT: four numbered steps on a hairline rule ---------- -->
-  <section class="build" id="build" aria-label="How we built it">
+  <!-- ---------- THREE COLLECTIONS: big colour cards from the menu, cups overlapping ---------- -->
+  <section class="cols" id="collections" aria-label="Three collections">
     <div class="wrap">
-      <h2 class="display build-title">How we built it</h2>
-      <ol class="build-steps">
-        <li class="step">
-          <span class="step-no display" aria-hidden="true">1</span>
-          <p class="step-name display">Interview</p>
-          <p class="step-text">Two campus interviews wrote the 27-question survey.</p>
-        </li>
-        <li class="step">
-          <span class="step-no display" aria-hidden="true">2</span>
-          <p class="step-name display">Survey</p>
-          <p class="step-text"><span class="num" id="stepRaw">72</span> replies — <span class="num" id="stepUsable">55</span> kept after cleaning.</p>
-        </li>
-        <li class="step">
-          <span class="step-no display" aria-hidden="true">3</span>
-          <p class="step-name display">Analysis</p>
-          <p class="step-text">Three segments; every result re-tested under three cleaning levels.</p>
-        </li>
-        <li class="step">
-          <span class="step-no display" aria-hidden="true">4</span>
-          <p class="step-name display">Menu</p>
-          <p class="step-text"><span class="num" id="stepDrinks">Ten</span> named blends, priced by cup size.</p>
-        </li>
-      </ol>
+      <h2 class="sec-title" data-reveal>Three collections</h2>
+      <div class="cols-grid" id="colsGrid"></div>
+      <p class="sec-foot" data-reveal><a href="menu.html">See the full menu, the cup sizes and the extras</a></p>
     </div>
   </section>
 
-  <!-- ---------- MENU TEASER: the one drink strip, every cup drifting past ---------- -->
-  <section class="strip" aria-label="The menu, drink by drink">
-    <div class="wrap"><p class="strip-title display">Ten blends, by name — <a href="menu.html">see the full menu</a></p></div>
-    <div class="strip-track" id="stripTrack"></div>
-  </section>
-
-  <!-- ---------- VISIT: one fruit ticket with the hours, the price and how ordering works ---------- -->
-  <section class="place" id="place" aria-label="Visit and order">
-    <div class="wrap">
-      <h2 class="display place-title">Visit</h2>
-      <div class="ticket">
-        <div class="ticket-main">
-          <p class="ticket-where display">YIA Building, ground floor</p>
-          <p class="ticket-sub">Next to the stairwell. One pickup counter, weekdays only.</p>
-          <p class="ticket-hours display">Mon to Fri <span class="num">10:00</span> to <span class="num">18:00</span></p>
-          <p class="ticket-sub">Lunch is our busiest hour, so order ahead between 12:00 and 14:00.</p>
-          <ol class="order-steps">
-            <li>Build your drink on your phone.</li>
-            <li>We blend it fresh when your order comes in.</li>
-            <li>Say your name and order code at the counter.</li>
-          </ol>
-          <p class="ticket-links"><a class="btn" href="../order/index.html">Order ahead</a> <a class="ticket-link" href="find.html">Map and why YIA</a></p>
-        </div>
-        <div class="ticket-stub" aria-label="Student price">
-          <p class="stub-top">Regular 16 oz with your CUHK ID</p>
-          <p class="stub-price display">HK$<span class="num" id="stubPrice">25</span></p>
-          <p class="stub-bot">Everyone else HK$<span class="num" id="stubWalk">28</span>. First extra is free, more are HK$<span class="num" id="stubExtra">5</span> each.</p>
+  <!-- ---------- HOW IT WORKS: three steps + a phone mock that taps through them ---------- -->
+  <section class="how" id="how" aria-label="How it works">
+    <div class="wrap how-grid">
+      <div class="how-copy">
+        <h2 class="sec-title" data-reveal>How it works</h2>
+        <ol class="how-steps" id="howSteps">
+          <li class="how-step on" data-reveal>
+            <span class="how-no" aria-hidden="true">1</span>
+            <div><p class="how-name">Pick</p><p class="how-text">Build your drink on your phone.</p></div>
+          </li>
+          <li class="how-step" data-reveal>
+            <span class="how-no" aria-hidden="true">2</span>
+            <div><p class="how-name">Order ahead</p><p class="how-text">We blend it fresh when your order comes in.</p></div>
+          </li>
+          <li class="how-step" data-reveal>
+            <span class="how-no" aria-hidden="true">3</span>
+            <div><p class="how-name">Grab and go</p><p class="how-text">Say your name and order code at the counter.</p></div>
+          </li>
+        </ol>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-scr on">
+            <p class="ph-label">Pick</p>
+            <p class="ph-chips" id="phChips"></p>
+            <p class="ph-name" id="phName"></p>
+          </div>
+          <div class="ph-scr">
+            <p class="ph-label">Order ahead</p>
+            <p class="ph-size" id="phSize"></p>
+            <p class="ph-price" id="phPrice"></p>
+            <p class="ph-note">Order ahead between 12:00 and 14:00.</p>
+          </div>
+          <div class="ph-scr">
+            <p class="ph-label">Grab and go</p>
+            <p class="ph-pick" id="phPick"></p>
+            <p class="ph-note">Say your name and order code at the counter.</p>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ---------- FOR THE CLASS PANEL: where every claim can be checked ---------- -->
-  <section class="panel dark on-dark grain" id="class" aria-label="For the class panel">
-    <div class="wrap panel-inner">
-      <div class="panel-copy">
-        <h2 class="display panel-title">Check our work</h2>
-        <p class="panel-lede">CUE is a class project for MKTG3010. Every number on this site comes from our survey, and these three links show the work behind it.</p>
-        <p class="panel-note">Method and limits: a convenience sample — 72 responses, <span id="panelN">55</span> usable after cleaning — skewed toward year 3 students. It shows which options students prefer. It does not forecast sales.</p>
+  <section class="pack" id="packaging" aria-label="Fruit Ticket packaging">
+    <div class="wrap pack-grid">
+      <figure class="pack-art" data-reveal>
+        <img src="../assets/img/packaging/bag-pair-cut.png" alt="CUE takeaway bag cutout showing two bags" loading="lazy">
+      </figure>
+      <div class="pack-copy">
+        <h2 class="sec-title" data-reveal>Fruit Ticket packaging</h2>
+        <p class="lede" data-reveal>Every order can travel in a kraft paper takeaway bag — HK$<span class="num" id="bagPrice">2</span>, added at checkout.</p>
+        <p data-reveal><a class="btn ghost pack-btn" href="menu.html">See the menu</a></p>
       </div>
-      <nav class="panel-links" aria-label="Project work">
-        <a class="panel-link" href="qa.html">
-          <span class="pl-name display">Questions and answers</span>
-          <span class="pl-say">Every claim on this site, with its source.</span>
-        </a>
-        <a class="panel-link" href="../survey/index.html">
-          <span class="pl-name display">The survey</span>
-          <span class="pl-say">All 27 questions, exactly as students saw them.</span>
-        </a>
-        <a class="panel-link" href="../deck/index.html">
-          <span class="pl-name display">The slide deck</span>
-          <span class="pl-say">The walk-through, from interviews to the cart.</span>
-        </a>
-      </nav>
+    </div>
+  </section>
+
+  <!-- ---------- FINAL CALL TO ACTION: straw-red band, order ahead ---------- -->
+  <section class="cta-band" id="order-cta" aria-label="Order ahead">
+    <div class="wrap cta-inner">
+      <h2 class="cta-title" data-reveal>Skip the queue, grab your CUE.</h2>
+      <p class="cta-addr" data-reveal>YIA Building, ground floor, next to the stairwell. Weekdays 10:00 to 18:00.</p>
+      <p data-reveal><a class="btn cta-btn" href="../order/index.html">Order ahead</a></p>
     </div>
   </section>
 </main>
@@ -154,5 +141,6 @@
 <script src="../shared/art.js"></script>
 <script src="chrome.js"></script>
 <script src="site.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

@@ -76,6 +76,8 @@
 <script src="../content/menu.js"></script>
 <script src="../content/data.js"></script>
 <script src="chrome.js"></script>
+<script src="../shared/boil.js"></script>
+<script src="../shared/art.js"></script>
 <script>
 // CUE Q&A — the list is data-driven so search + category filters stay honest to one array.
 // Every number below is verified against content/data.js, content/menu.js, or the site's own
@@ -84,6 +86,11 @@
     "use strict";
     var M = window.CONTENT.menu, D = window.CONTENT.data;
     var pct = function (x) { return Math.round(x * 100); };
+
+  // The 04_when_buy dayparts (the same table the home page's day clock reads).
+  var whenBuy = {};
+  (D["04_when_buy"] || []).forEach(function (r) { whenBuy[r.key] = r; });
+  function whenPct(key) { var r = whenBuy[key]; return r && r.pct != null ? pct(r.pct) : 0; }
 
   // The answers, grouped by category. src is the human-readable citation.
   var QAS = [
@@ -157,6 +164,9 @@
     { cat: "Place", q: "Where will the cart be, and when is it open?",
       a: "The cart stands on the <strong>ground floor of the YIA Building, next to the stairwell</strong> — a clear landmark, near the MTR side of the building. Opening hours: <strong>weekdays 10:00 to 18:00</strong>, the hours printed in the order app.",
       src: "Order app store info (order.js STORE) — the cart's stated hours. Map: <a href=\"find.html\">Find us</a>." },
+    { cat: "Place", q: "Why do you open at 10:00 and not earlier?",
+      a: "Lunch is the peak at " + whenPct("lunch") + "%. Before 10:00 only " + whenPct("early") + "% buy, so we start at 10:00. The hour from 10:00 is the late-morning lead-in, so pre-orders are ready before lunch.",
+      src: "Survey dayparts — content/data.js, 04_when_buy (keys lunch and early)." },
     { cat: "Place", q: "Will there be a second cart?",
       a: "Not at first. Traffic and sales at YIA decide whether a second cart on Central Campus is worth testing.",
       src: "Pitch deck, place slide." },
@@ -219,7 +229,11 @@
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt."); }
 
   // Text only: no per-topic imagery on this page.
-  function sideHTML() { return ""; }
+  // No product imagery on this page — just Cuethie, standing to the right of the topic title.
+  function sideHTML() {
+    if (!(window.CueArt && CueArt.mascot)) return "";
+    return '<div class="qa-topic-mo" aria-hidden="true">' + CueArt.mascot({ wave: true, boil: true }) + "</div>";
+  }
 
   function render() {
     // group by category in CATS order, so the tabs read top-down on the page too

@@ -18,13 +18,10 @@
   // One rubber-hose glove that grips the CUE cup, shared by mascot() (held cup) and
   // handOnCup() (overlay cup). Local frame: grip centre at (0,0), fingers point +x; the
   // user of it places the centre on the cup's lower-middle and tips it slightly.
-  // Classic 1930s glove build, matched to the waving glove: ink-outlined cuff band at the
-  // wrist (left), one rounded back-of-hand silhouette, three separate rounded fingers —
-  // each an ink underlay + cream core stroke, so every sausage keeps its own outline and a
-  // small ink gap line shows between neighbours — curling with the cup's curve (different
-  // lengths, the cup tapers), and the thumb hooking round the FAR side, tip curling up past
-  // the cup's right edge. Drawn in the mascot's stroke units so it matches the rest of the
-  // ink (3.5 outline; the double-stroke fingers show the same outside line weight).
+  // Classic 1930s glove: ink-outlined cuff band at the wrist (left), one rounded
+  // back-of-hand silhouette, then a SINGLE clean palm band that wraps the whole cup
+  // (2026-11-29: replaced the five separate finger strokes, which read as clutter at deck
+  // scale), a thumb tab over its top edge and two soft creases suggesting tucked fingers.
   const GLOVE_COL = "#F2D9C2", GLOVE_SHADE = "#E3BC9B";
   const gripper = (d, w) => `<path d="${d}" stroke="${INK}" stroke-width="${w + 3.5}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${GLOVE_COL}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
   const gripShape =
@@ -34,13 +31,12 @@
     // back of the hand: a smooth rounded pad that tapers into the cuff
     `<path d="M-27 -13 Q-31 0 -27 13.5 Q-14 18 -3 15 Q0 0 -3 -14 Q-14 -17.5 -27 -13 Z" fill="${GLOVE_COL}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>` +
     `<path d="M-24 10 Q-14 15 -5 12.5 Q-7 15.5 -13 16.2 Q-20 15 -24 10 Z" fill="${GLOVE_SHADE}" opacity=".6"/>` +
-    // knuckle dimples
-    `<path d="M-9.5 -9 Q-7.5 -6.5 -9.5 -4 M-9.5 -0.5 Q-7.5 2 -9.5 4.5 M-9.5 8.5 Q-8 10 -9.5 11.5" stroke="${GLOVE_SHADE}" stroke-width="1.8" stroke-linecap="round" fill="none"/>` +
-    gripper("M13 12 Q27.5 10 31.5 -2 Q33 -8.5 31.5 -17", 5.8) +   // thumb, hooking round the far side
-    gripper("M-2.5 -9.5 Q9 -11.5 20.5 -7.5", 5.6) +             // index
-    gripper("M-3 -2.5 Q11 -4.5 24.5 -0.5", 5.8) +               // middle (longest)
-    gripper("M-3 4.5 Q10 2.5 21.5 5.5", 5.6) +                  // ring
-    gripper("M-2.5 11 Q7 9.5 15.5 12.5", 5.2);                  // little finger (shortest, the cup tapers)
+    // one clean palm band that wraps the cup (a single rounded shape, not separate fingers),
+    // with a thumb tab over its top edge and two soft creases reading as tucked fingers
+    `<rect x="-2" y="-15.5" width="27.5" height="31" rx="12.5" fill="${GLOVE_COL}" stroke="${INK}" stroke-width="3.5"/>` +
+    `<path d="M8.5 -13.5 Q11.5 0 8.5 13" stroke="${GLOVE_SHADE}" stroke-width="2" stroke-linecap="round" fill="none"/>` +
+    `<path d="M17.5 -12 Q20.5 0 17.5 11.5" stroke="${GLOVE_SHADE}" stroke-width="2" stroke-linecap="round" fill="none"/>` +
+    `<path d="M-4 -15.5 Q7 -22 15 -17.5 Q19 -15 17 -11.5 Q8 -16 -2 -12.5 Z" fill="${GLOVE_COL}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`;
 
   // Desaturate caller-supplied drink colours so custom fills stay inside the printed-label palette.
   function desat(hex) {
@@ -63,11 +59,13 @@
     const cup = opts.cup ? `<g class="mo-hand-cup" transform="translate(197 119)">${cupInner({ id: id + "c", scale: 0.66, colorA: opts.colorA, colorB: opts.colorB })}</g>` : "";
     const hose = (d, w) => `<path d="${d}" stroke="${LN}" stroke-width="${w + 5}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${FUR}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
     // Cartoon glove (fingers up, wrist at the bottom): ONE clean silhouette (thumb + three fat rounded fingers), cuff, two small creases.
-    // (cx, cy) = palm centre. Rotate to aim it.
+    // (cx, cy) = palm centre. Rotate to aim it. Fingers are long rounded columns with shallow
+    // U-shaped gaps (never sharp V's — the client asked for blobby, not spiky), tips well above
+    // the palm so the hand reads as a hand, not a stack of pancakes.
     const glove = (cx, cy, rot) => `<g transform="rotate(${rot} ${cx} ${cy}) translate(${cx} ${cy}) scale(1.12)">
         <rect x="-10" y="9" width="20" height="9" rx="4" fill="${GLOVE}" stroke="${LN}" stroke-width="2.7"/>
-        <path d="M-9 12 L-13 2 Q-15 -2 -20 -5 Q-26 -9 -21 -13 Q-17 -15 -12 -9 L-11 -18 Q-9 -23 -5 -19 L-4 -10 L-3 -22 Q0 -27 4 -22 L5 -10 L6 -18 Q9 -22 12 -17 L12 -4 Q14 0 13 2 L9 12 Z" fill="${GLOVE}" stroke="${LN}" stroke-width="2.7" stroke-linejoin="round"/>
-        <path d="M-4 -9 L-4 -3 M5 -9 L5 -3" stroke="${LN}" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>`;
+        <path d="M-9 12 L-13 2 Q-15 -2 -20 -5 Q-26.5 -9 -21.5 -13.5 Q-17.5 -16 -12 -9.5 L-10.8 -21 Q-8.8 -25.6 -5.6 -20.6 L-4.6 -13.4 Q-4.2 -11.8 -3.4 -11.8 Q-2.6 -11.8 -2.6 -13.4 L-2.6 -22 Q0 -27.2 3.6 -22.2 L3.6 -13.6 Q4 -11.8 4.9 -11.8 Q5.9 -11.8 6.2 -13.6 L6.2 -19 Q8.8 -23.4 12 -18.6 L12 -4 Q14 0 13 2 L9 12 Z" fill="${GLOVE}" stroke="${LN}" stroke-width="2.7" stroke-linejoin="round"/>
+        <path d="M-3.5 -12.6 L-3.5 -6 M4.9 -13.4 L4.9 -7" stroke="${LN}" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>`;
     // Gloved grip wrapped round the cup front — the shared gripShape (top of file): cuff
     // band at the wrist (lower-left, where the arm ends), rounded back of hand, three
     // sausage fingers curling with the cup's curve, thumb hooking round the far side.

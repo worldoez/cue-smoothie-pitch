@@ -14,7 +14,7 @@
       <div class="pad" style="inset:118px 130px auto"><div class="s-kicker" style="font-size:34px">Promotion</div>
         <h2 class="s-title" style="font-size:84px;margin-top:4px">Posted around campus.</h2></div>
       ${posters.map((p, i) => `
-        <div class="poster" data-i="${i}" style="position:absolute;left:${p.x}px;top:${p.y + 70}px;width:${W}px;height:${Hh}px;transform:rotate(${p.rot}deg)">
+        <div class="poster" data-i="${i}" style="position:absolute;left:${p.x}px;top:${p.y + 40}px;width:${W}px;height:${Hh}px;transform:rotate(${p.rot}deg)">
           <img src="../assets/img/posters/${p.src}" alt="${p.alt}" style="width:100%;height:100%;display:block;object-fit:cover;border:10px solid #FFF1DD;border-radius:6px;box-sizing:border-box;filter:drop-shadow(0 22px 22px rgba(37,41,43,.38))">
           <span class="tape" style="position:absolute;left:50%;top:-22px;width:150px;height:46px;margin-left:-75px;background:${p.tape};opacity:.88;transform:rotate(${-p.rot * 1.5 + 2}deg);box-shadow:inset 0 0 0 2px rgba(37,41,43,.35)"></span>
         </div>`).join("")}`,

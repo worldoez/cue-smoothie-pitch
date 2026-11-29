@@ -1,7 +1,7 @@
 // CUE home page. Reads CONTENT.brand / CONTENT.menu / CONTENT.data and CueArt.
 // Works from file:// : classic script, no fetch, no modules. No GSAP — the only
 // entrances are small CSS fades, disabled under reduced motion.
-// Nav and footer come from chrome.js; this file is home-page-only.
+// Nav and footer come from chrome.js; this file runs on the home page and the research page (finds.html), filling only ids each page has.
 // Every number is filled from content/data.js — nothing hand-typed except the
 // fallbacks, which carry the printed finals that consumers of data.js verify.
 (function () {
@@ -34,9 +34,10 @@
   var yiaPct = yiaRow ? pct(yiaRow.pct) : 47;
 
   /* ---------- page copy ---------- */
-  document.title = B.name + " — " + B.slogan;
-  $("#heroSlogan").textContent = B.slogan;
-  $("#heroTagline").textContent = B.tagline;
+  var hs = $("#heroSlogan");
+  if (hs) { hs.textContent = B.slogan; document.title = B.name + " — " + B.slogan; }
+  var ht = $("#heroTagline");
+  if (ht) ht.textContent = B.tagline;
 
   /* ---------- hero: Cuethie waves at 440px, a cup tucked in his hand ---------- */
   set("heroBuilt", usableN);
@@ -79,7 +80,8 @@
   set("nWtp", wtp);
   set("nSpend", spend);
   set("nYia", yiaPct);
-  $("#factsSrc").textContent = "From our survey: " + usableN + " usable answers out of " + rawN +
+  var factsSrc = $("#factsSrc");
+  if (factsSrc) factsSrc.textContent = "From our survey: " + usableN + " usable answers out of " + rawN +
     ". Stated intent runs high, so we plan on about 30% actually buying.";
 
   /* ---------- how we built it ---------- */

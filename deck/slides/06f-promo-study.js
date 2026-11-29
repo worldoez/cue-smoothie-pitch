@@ -73,8 +73,6 @@
             { key: dessert.key, label: "Dessert or treat", value: dessert.pct || 0, text: pct(dessert.pct) },
             { key: snack.key, label: "Afternoon snack", value: snack.pct || 0, text: pct(snack.pct) }
           ])}
-          <div class="cap" style="font-size:34px;line-height:1.3;margin-top:26px;max-width:740px;opacity:0">
-            Hanging out with friends is a top occasion at <b>${pct(friends.pct)}</b>, tied with dessert.</div>
         </div>
         <div class="source" style="opacity:0">04_occasion.csv (n = ${occN})</div>
       </div>`,
@@ -90,14 +88,13 @@
           .add(() => Deck.ctx.sfx("thunk"), 1.12);
       },
       (el) => {
-        const occ = el.querySelector(".occ"), cap = occ.querySelector(".cap"), src = el.querySelector(".source");
+        const occ = el.querySelector(".occ"), src = el.querySelector(".source");
         const tl = gsap.timeline()
           .set(occ, { opacity: 1 }, 0)
           .add(() => Deck.ctx.sfx("step"), 0)
           .from(occ.querySelectorAll(".bar"), { opacity: 0, x: -40, stagger: 0.06, duration: 0.3, ease: "power3.out" }, 0.05);
         Kit.animateBars(occ, tl, 0.15);
-        return tl.fromTo(cap, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.0)
-          .to(src, { opacity: 1, duration: 0.35 }, 1.15);
+        return tl.to(src, { opacity: 1, duration: 0.35 }, 1.0);
       }
     ]
   });
@@ -177,12 +174,9 @@
     if (Number(d.n) !== 19.8) fadeOutStop();
   });
 
-  const ABW = 920, ABX = 870;
-  const AB = [
-    ["Setup at YIA seating", "Tables and chairs, normal campus noise", "Same tables + instrumental, light R&B at a study-friendly volume"],
-    ["Schedule, week 1", "Tue, Thu 14:00-17:00", "Mon, Wed, Fri 14:00-17:00"],
-    ["Schedule, week 2", "Mon, Wed, Fri 14:00-17:00", "Tue, Thu 14:00-17:00"]
-  ];
+  const ABW = 860, ABX = 990;
+  // Body rows moved to the speaker notes (DETAIL); the A/B header + held-constant row stay on screen.
+  const AB = [];
 
   Deck.add({
     n: 19.8, stage: "serve", title: "Grab it, or stay a while", budget: 50, music: "none",
@@ -192,14 +186,17 @@
       + "Click 1: the A/B test at YIA seating - A no music vs B instrumental light R&B, each version runs 5 afternoons, "
       + "swapped in week 2 so weekday effects cancel out, "
       + "with menu, prices, the Buddy Bundle and staffing held constant. Click 2: what we measure - average dwell time, "
-      + "seat-conversion rate, repeat visits and add-ons. Source: 02_likert_summary.csv and 04_occasion.csv (n = " + (pre.n || occN) + ").",
+      + "seat-conversion rate, repeat visits and add-ons. Source: 02_likert_summary.csv and 04_occasion.csv (n = " + (pre.n || occN) + ").\n"
+      + "DETAIL (moved off-screen): Setup at YIA seating - A: tables and chairs, normal campus noise; B: same tables plus instrumental, light R&B at a study-friendly volume. "
+      + "Schedule, week 1: Tue, Thu 14:00-17:00 vs Mon, Wed, Fri 14:00-17:00, swapped in week 2 so weekday effects cancel out - menu, prices, the Buddy Bundle and staffing held constant (that row stays on screen). "
+      + "Measure chips before the trim: average dwell time, seat-conversion rate, repeat visits and add-ons. Volume-bar hint: Drag to set the mood.",
     html: () => `
       <div class="deck-19-8" style="position:absolute;inset:0;color:${INK}">
         <style>
           .deck-19-8 .card { background:${CREAM}; border:5px solid ${INK}; border-radius:18px; box-sizing:border-box; padding:26px 28px; box-shadow:0 18px 18px rgba(37,41,43,.24); }
           .deck-19-8 .card .clab { font-family:var(--font-display); font-weight:800; font-size:34px; }
           .deck-19-8 .card .cnum { font-family:var(--font-display); font-weight:800; font-size:92px; line-height:1; margin-top:10px; color:${STRAW}; }
-          .deck-19-8 .card .cline { font-size:28px; line-height:1.3; margin-top:12px; max-width:260px; }
+          .deck-19-8 .card .cline { font-size:30px; line-height:1.3; margin-top:12px; max-width:300px; }
           .deck-19-8 .abouter { position:absolute; left:${ABX}px; top:150px; width:${ABW}px; }
           .deck-19-8 .abwrap { position:relative; background:${CREAM}; border:5px solid ${INK}; border-radius:18px; overflow:hidden; box-shadow:0 18px 18px rgba(37,41,43,.24); }
           .deck-19-8 table.ab { width:100%; border-collapse:collapse; }
@@ -207,10 +204,10 @@
           .deck-19-8 .ab thead th { font-family:var(--font-display); font-weight:800; font-size:30px; background:${PAPER}; }
           .deck-19-8 .ab thead th.blab { background:#CDE7B5; }
           .deck-19-8 .ab tbody th { width:196px; font-weight:700; }
-          .deck-19-8 .measure { position:absolute; left:${ABX}px; top:630px; width:${ABW}px; }
+          .deck-19-8 .measure { position:absolute; left:130px; top:642px; width:780px; }
           .deck-19-8 .chipcap { font-family:var(--font-display); font-weight:800; font-size:32px; }
-          .deck-19-8 .chip { display:inline-block; background:${CREAM}; color:${INK}; border:4px solid ${INK}; border-radius:999px; padding:12px 26px; font-size:29px; font-weight:700; margin:14px 26px 0 0; }
-          .deck-19-8 .mbar { position:absolute; left:1380px; top:820px; width:480px; background:${CREAM}; border:5px solid ${INK}; border-radius:18px; box-sizing:border-box; padding:12px 18px 10px; box-shadow:0 16px 16px rgba(37,41,43,.28); z-index:5; }
+          .deck-19-8 .chip { display:inline-block; background:${CREAM}; color:${INK}; border:4px solid ${INK}; border-radius:999px; padding:10px 24px; font-size:28px; font-weight:700; margin:14px 20px 0 0; }
+          .deck-19-8 .mbar { position:absolute; left:${ABX}px; top:568px; width:${ABW}px; background:${CREAM}; border:5px solid ${INK}; border-radius:18px; box-sizing:border-box; padding:14px 22px 12px; box-shadow:0 16px 16px rgba(37,41,43,.28); z-index:5; }
           .deck-19-8 .mbar .mrow1 { display:flex; justify-content:space-between; align-items:baseline; }
           .deck-19-8 .mlab, .deck-19-8 .mbar .mlab { font-family:var(--font-display); font-weight:800; font-size:26px; }
           .deck-19-8 .mhint { font-size:22px; opacity:.65; }
@@ -252,12 +249,13 @@
         </div>
         <div class="measure" style="opacity:0">
           <div class="chipcap">What we measure</div>
-          <span class="chip">Average dwell time</span>
-          <span class="chip">Seat-conversion rate</span>
-          <span class="chip">Repeat visits and add-ons</span>
+          <span class="chip">Dwell time</span>
+          <span class="chip">Seat conversion</span>
+          <span class="chip">Repeat visits</span>
+          <span class="chip">Add-on sales</span>
         </div>
         <div class="mbar" data-interactive style="opacity:0;transform-origin:50% 100%">
-          <div class="mrow1"><span class="mlab">Study music</span><span class="mhint">Drag to set the mood</span></div>
+          <div class="mrow1"><span class="mlab">Study music</span></div>
           <div class="mrow2">
             <button type="button" class="mmute" aria-label="Mute or unmute the study music">
               <svg class="icoon" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">

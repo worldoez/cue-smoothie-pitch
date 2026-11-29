@@ -102,7 +102,7 @@
       <rect x="170" y="-18" width="60" height="28" rx="9" fill="#F2D9C2" stroke="#25292B" stroke-width="5"/>
     </svg>`;
   Deck.add({
-    n: 12.1, stage: "blend", title: "Base and add-ons", budget: 40,
+    disabled: true, n: 12.1, stage: "blend", title: "Base and add-ons", budget: 40,
     notes: "Role 4. SAY: into the blender, base first: yogurt and fruit juice tie at 53%, fresh milk 45%, coconut milk 29%. Then the boosts, in their menu names: Power Up (protein powder) 51%, Glow Getter (vitamins) 49%, Wake-Up Cue (asked as one combined matcha-or-coffee boost) 40%, Oat So Good (oats) 36%.\nClick 1: the bars grow like the fruit race, the fruit bits drop in, the liquid rises and the blender swirls: dial needle swings, chunks orbit, blend streak spins.",
     html: () => {
       const bar = (key, label, col, value, h, fs) => laneHTML({

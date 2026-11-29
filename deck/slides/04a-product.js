@@ -1,7 +1,13 @@
-/* 4Ps: Product, rows 1-2 (12.2 Three collections, 12.3 10 drinks designed).
-   Script source: SCRIPT_4Ps_product_place.md. 12.2 highlights the three drink TYPES with one big
-   hero cup per collection card (cut-outs at assets/img/cutouts/, the menu render assets/img/drinks/<name>.png as fallback) — it does NOT list every cup.
-   12.3 is an autoplay coverflow of ALL ten drinks, grouped by collection (cut-outs at assets/img/cutouts/).
+/* 4Ps: Product, row 1 (12.2 "Ten drinks, three collections" — the merged product-menu slide).
+   Script source: SCRIPT_4Ps_product_place.md. 12.2 merges the old "Three collections" cards and the
+   old 12.3 coverflow into one slide: three cream cards, one per collection (groupings read live
+   from content/menu.js sections/drinks, never hardcoded), each card a shelf of its OWN cut-out
+   cups (assets/img/cutouts/<kebab name>.png, menu render menu.drinks[].image as fallback) with a
+   small cream name label under every cup plus one small survey-share line under the name (shares
+   read live from content/menu.js fruits/bases/addons pct, never typed here). Golden Hour cups are
+   drawn largest (signature collection).
+   Cups rise in one collection per click; the Mix Your Own bar is the last click.
+   12.3 below (the autoplay coverflow) is disabled:true — kept for reference, do not delete.
    The fruit-race bars live on slide n:14, not here.
    Hatch/boil: shared/hatch.js — no hatch text or photos; boil only on svg.ink outlines. */
 (function () {
@@ -14,120 +20,167 @@
     svg.ink { filter: url(#ink-boil); }
   </style>`;
 
-  // Small round drink-count badge on a cream card corner (round number badge — no red pennant tab).
-  function countBadge(n) {
-    return `<div style="position:absolute;top:14px;right:16px;width:66px;height:66px;box-sizing:border-box;border-radius:50%;background:${CREAM};border:4px solid ${INK};display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-family:Georgia,'Times New Roman',serif;font-weight:700;color:${INK}">
-      <span style="font-size:28px">${n}</span><span style="font-size:13px;margin-top:2px;opacity:.8">drinks</span></div>`;
-  }
-
   // Four-point sparkle bullet for the Mix Your Own strip.
   const sparkle = `<svg class="ink" viewBox="0 0 48 48" width="44" height="44" style="flex:none;align-self:center;transform:translateY(-1px)" aria-hidden="true">
     <path d="M24 3 Q27 20 45 24 Q27 27 24 45 Q21 27 3 24 Q21 20 24 3Z" fill="#F6C27A" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`;
 
-  // Boiling outline drawn along each cream card's border (the CSS border stays crisp underneath).
-  function cardOutline() {
-    return `<svg class="ink" viewBox="0 0 535 690" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
-      <rect x="2.5" y="2.5" width="530" height="685" rx="18" fill="none" stroke="${INK}" stroke-width="4" style="vector-effect:non-scaling-stroke"/></svg>`;
-  }
-
   const cutout = (name) => "../assets/img/cutouts/" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
 
-  // One collection card: serif name, bold one-line "what it is", ONE hero cup photo (the family's
-  // best-looking drink) bottom-locked over a soft ellipse shadow, then a small row of drink-NAME
-  // text chips. The types are the story — no per-cup thumbnails (slide 12.3 shows all ten).
-  // mix-blend-mode:multiply over the cream card erases a photo's light rectangular background
-  // (a no-op for the transparent cut-outs from assets/img/cutouts/<kebab name>.png; a drink
-  // without one falls back to the menu render, menu.drinks[].image).
-  function card(c) {
-    const fallback = c.hero.image ? "../" + c.hero.image : "../assets/img/cue-logo.png";
-    const chips = c.drinks.map((d) =>
-      `<span class="chip" style="flex:none;display:inline-flex;align-items:center;box-sizing:border-box;border:3px solid ${INK};border-radius:999px;padding:7px 16px;font-size:21px;font-weight:700;line-height:1.1;color:${INK}">${d.name}</span>`).join("");
-    return `<div class="card ink" style="position:relative;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:20px 24px 16px;display:flex;flex-direction:column;height:100%;box-sizing:border-box;box-shadow:0 10px 0 rgba(37,41,43,.16)">
-      ${cardOutline()}${countBadge(c.drinks.length)}
-      <div style="flex:none;padding-right:70px;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:46px;line-height:1.05;color:${INK}">${c.name}</div>
-      <div style="flex:none;min-height:36px;margin-top:6px;font-size:27px;line-height:1.25;font-weight:800;color:${INK};opacity:.85">${c.what}</div>
-      <div class="hero" style="flex:1;min-height:0;position:relative;margin-top:4px">
-        <div style="position:absolute;left:50%;bottom:4px;width:62%;height:22px;transform:translateX(-50%);border-radius:50%;background:rgba(37,41,43,.22);filter:blur(5px)"></div>
-        <img class="cup" src="${cutout(c.hero.name)}" alt="${c.hero.name} cut-out" onerror="this.onerror=null;this.src='${fallback}'"
-          style="position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-height:min(100%,400px);max-width:100%;object-fit:contain;mix-blend-mode:multiply">
-      </div>
-      <div class="chips" style="flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px">
-        ${chips}
-      </div></div>`;
+  // Survey shares for ONE drink's ingredients, straight from content/menu.js pct (menu.js mirrors
+  // 04_fruit / 04_base / 04_addons.csv — the shares the "Base and add-ons" slide carried). An
+  // ingredient the survey never gave a share for (pct null, e.g. Watermelon) is dropped, never
+  // invented — same rule as PCT() in the retired 12.3 below. Coffee Oat has no fruit, so it shows
+  // only its base and add-on shares. Capped at 4 items; one short line per drink.
+  const shareLine = (d) => {
+    const m = ((window.CONTENT || {}).menu) || {};
+    const items = [];
+    const push = (list, key) => {
+      const x = (list || []).find((y) => y.key === key);
+      if (x && x.pct != null) items.push(x.name + " <b>" + Math.round(x.pct * 100) + "%</b>");
+    };
+    (d.fruits || []).forEach((k) => push(m.fruits, k));
+    push(m.bases, d.base);
+    (d.addons || []).forEach((k) => push(m.addons, k));
+    return items.slice(0, 4).join(" + ");
+  };
+
+  // One line per collection: its three strongest survey picks across all its drinks' ingredients
+  // (fruits, bases, add-ons with a real survey share), highest first. Read from content/menu.js pct.
+  const colPicks = (c) => {
+    const m = ((window.CONTENT || {}).menu) || {};
+    const seen = {};
+    (c.drinks || []).forEach((d) => {
+      [[m.fruits, d.fruits || []], [m.bases, d.base ? [d.base] : []], [m.addons, d.addons || []]].forEach(([list, keys]) => {
+        keys.forEach((k) => { const x = (list || []).find((y) => y.key === k); if (x && x.pct != null) seen[x.name] = x.pct; });
+      });
+    });
+    return Object.keys(seen).sort((a, b) => seen[b] - seen[a]).slice(0, 3)
+      .map((n) => n + " <b>" + Math.round(seen[n] * 100) + "%</b>").join(", ");
+  };
+
+  // Shelf of cut-out cups for one collection. Every cup is that drink's OWN transparent cut-out
+  // (assets/img/cutouts/<kebab name>.png, falls back to the menu render menu.drinks[].image) —
+  // never one photo repeated. Neighbouring cups overlap a little and differ in height and tilt;
+  // the offsets are deterministic per position, so replays render identically. Sizes come from
+  // SHELF (Golden Hour drawn largest — the signature collection).
+  const SHELF = {
+    // Golden Hour cup height trimmed (was 352): the share line under every name label and the slim
+    // caption above the Mix Your Own bar need the vertical room, so nothing leaves the canvas or
+    // overlaps the bar. Golden Hour cups stay the largest (signature collection).
+    "Golden Hour": { cupW: 190, h: 300 },
+    "Fruit Classics": { cupW: 158, h: 286 },
+    "Morning Blends": { cupW: 148, h: 266 }
+  };
+  function shelf(c, cfg) {
+    const k = c.drinks.length;
+    const inner = cfg.colW - 52; // inside the card's 26px side padding
+    const step = k > 1 ? Math.min((inner - cfg.cupW) / (k - 1), Math.round(cfg.cupW * 0.88)) : 0;
+    const left0 = (cfg.colW - (cfg.cupW + (k - 1) * step)) / 2;
+    const HS = [1, 0.9, 0.96, 0.87], TILT = [0, -6, 4, -3], LIFT = [0, 6, 2, 8];
+    return c.drinks.map((d, i) => {
+      const h = Math.round(cfg.h * HS[i % 4]);
+      const fallback = d.image ? "../" + d.image : "../assets/img/cue-logo.png";
+      const lw = Math.max(Math.round(step) - 8, 112);
+      const share = ""; // names only on the cups; the survey shares sit once per collection (colPicks)
+      return `<div class="cupu" data-i="${i}" style="position:absolute;bottom:${LIFT[i % 4]}px;left:${Math.round(left0 + i * step)}px;width:${cfg.cupW}px;height:${h}px;z-index:${i + 1}">
+        <img class="cup" src="${cutout(d.name)}" alt="${d.name} cut-out"
+          onerror="this.onerror=null;this.src='${fallback}'"
+          style="position:absolute;left:50%;bottom:0;transform:translateX(-50%) rotate(${TILT[i % 4]}deg);height:${h}px;width:auto;max-width:120%;object-fit:contain;mix-blend-mode:multiply">
+        <div style="position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:${lw}px;background:${CREAM};border:3px solid ${INK};border-radius:10px;padding:4px 6px;font-size:24px;line-height:1.1;font-weight:700;text-align:center;color:${INK}">${d.name}${share ? `<div class="share" style="margin-top:3px;font-size:22px;line-height:1.18;font-weight:600;opacity:.78">${share}</div>` : ""}</div>
+      </div>`;
+    }).join("");
   }
 
-  // ---------------- 12.2 Three collections ----------------
-  // Collections, drinks and counts come straight from content/menu.js sections/drinks. The one-line
-  // "what it is" copy is the slide's own (menu sections carry no description field). Hero cup per
-  // family is the menu's signature drink; cut-outs exist for all three. The fruit-race bars,
-  // every-cup carousel: slide n:12.3, not here.
+  // ---------------- 12.2 Ten drinks, three collections ----------------
+  // Collections and their drinks come straight from content/menu.js sections/drinks (do NOT
+  // hardcode the groupings here). The one-line "what it is" copy is the slide's own (menu sections
+  // carry no description field). Cup sizes per collection are the layout constants in SHELF above.
   const WHAT = {
     "Golden Hour": "Signature layered drinks: purée, cream and slush.",
     "Fruit Classics": "Familiar fruit blends — an easy first order, a safe repeat.",
-    "Morning Blends": "Matcha, coffee and oats for the pick-up before class."
+    "Morning Blends": "Matcha, coffee and oats for the late-morning break."
   };
-  const HERO = { "Golden Hour": "Mango Sunrise", "Fruit Classics": "Berry Blush", "Morning Blends": "Coffee Oat" };
   const COLLECTIONS = () => {
     const m = ((window.CONTENT || {}).menu) || {};
     return (m.sections || []).map((s) => ({
       name: s.title,
       what: WHAT[s.title] || "",
-      hero: (m.drinks || []).find((d) => d.name === HERO[s.title]) ||
-        (m.drinks || []).find((d) => d.section === s.title),
       drinks: (m.drinks || []).filter((d) => d.section === s.title)
     }));
   };
 
   Deck.add({
-    n: 12.2, stage: "blend", title: "Three collections", budget: 40,
-    notes: "Three collections: Golden Hour layers, Fruit Classics, Morning Blends; ten named drinks on the menu. Golden Hour is the one you photograph: Mango Sunrise, Berry Dusk, Peach Cloud. Fruit Classics are the safe first order: Berry Blush, Banana Boost, Peach Breeze, Blue Moon. Morning Blends put matcha, coffee and oats in a cup for the walk to an 8:30. And if you want your own, Mix Your Own: one or two fruits, a base, an add-on.",
+    n: 12.2, stage: "blend", title: "Ten drinks, three collections", budget: 50,
+    notes: "Ten drinks, three collections. Golden Hour is the one you photograph: layered, colourful cups you shoot for the feed. Fruit Classics is the safe first order — familiar blends everyone knows. Morning Blends is the late-morning break: matcha, coffee or oats at the 10:00 opening, before the lunch rush. None of them you? Mix Your Own — one or two fruits, a base, an add-on.",
     html: () => `<div style="position:absolute;inset:0;color:${INK}">${STYLE}
-      <div class="pad" style="top:92px;bottom:58px;left:130px;right:130px;display:flex;flex-direction:column">
-        <div class="s-kicker" style="color:${STRAW};font-family:var(--font-body);font-weight:600;font-size:28px">Product: the menu</div>
-        <h2 class="s-title" style="font-size:96px;margin:8px 0 16px;color:${INK}">Three collections</h2>
-        <div class="cards" style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px">
-          ${COLLECTIONS().map((c, i) => `<div class="cardwrap" data-i="${i}">${card(c)}</div>`).join("")}
+      <div class="pad" style="top:92px;bottom:56px;left:110px;right:110px;display:flex;flex-direction:column">
+        <div class="s-kicker" style="color:${STRAW};font-family:var(--font-body);font-weight:600;font-size:30px">Product: the menu</div>
+        <h2 class="s-title" style="font-size:96px;margin:8px 0 14px;color:${INK}">Ten drinks, three collections</h2>
+        <div class="cols" style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px">
+          ${COLLECTIONS().map((c, i) => {
+            const cfg = SHELF[c.name] || { cupW: 150, h: 260 };
+            return `<div class="col" data-i="${i}" style="position:relative;background:${CREAM};border:4px solid ${INK};border-radius:22px;padding:18px 26px 26px;display:flex;flex-direction:column;height:100%;box-sizing:border-box;box-shadow:0 10px 0 rgba(37,41,43,.16)">
+              <div class="chead" style="flex:none">
+                <div style="font-family:var(--font-display),Georgia,serif;font-weight:800;font-size:40px;line-height:1.05;color:${INK}">${c.name}</div>
+                <div style="min-height:76px;margin-top:6px;font-size:30px;line-height:1.25;font-weight:600;color:${INK};opacity:.85">${c.what}</div>
+                <div class="picks" style="margin-top:8px;font-size:28px;line-height:1.2;font-weight:600;color:${STRAW}">Survey picks: ${colPicks(c)}</div>
+              </div>
+              <div class="cups" style="flex:1;min-height:0;position:relative;margin-bottom:84px">
+                <div style="position:absolute;left:50%;bottom:0;width:86%;height:20px;transform:translateX(-50%);border-radius:50%;background:rgba(37,41,43,.2);filter:blur(6px)"></div>
+                ${shelf(c, Object.assign({ colW: 544 }, cfg))}
+              </div>
+            </div>`;
+          }).join("")}
         </div>
         <div class="mixwrap" style="flex:none;margin-top:14px">
-          <div style="display:flex;align-items:center;justify-content:center;gap:22px;background:${PAPER};border:4px solid ${INK};border-radius:14px;padding:8px 26px">
+          <div style="display:flex;align-items:center;justify-content:center;gap:18px;background:${PAPER};border:4px solid ${INK};border-radius:14px;padding:6px 22px">
             ${sparkle}
-            <span style="font-family:var(--font-display);font-weight:800;font-size:32px;color:${INK}">Mix Your Own:</span>
-            <span style="padding-left:14px;font-size:32px;color:${INK}">one or two fruits + a base + an add-on</span>
+            <span style="font-family:var(--font-display);font-weight:800;font-size:30px;color:${INK}">Mix Your Own:</span>
+            <span style="padding-left:12px;font-size:30px;color:${INK}">one or two fruits + a base + an add-on</span>
           </div>
         </div>
       </div></div>`,
     steps: [
-      // Step 1: title, then the three cards slide up staggered (all .from tweens — .print runs every
-      // step to its end, so the final frame is always the complete slide).
+      // Step 0 (entry): the title only. Everything later is reset hidden FIRST, so a revisit after
+      // a full run starts clean (replay safety). ?print runs every step to its end, so the final
+      // frame is still the complete slide.
       (el) => {
+        gsap.set(el.querySelectorAll(".col"), { opacity: 0, y: 0 });
+        gsap.set(el.querySelectorAll(".cupu"), { opacity: 1, y: 0 });
+        gsap.set(el.querySelector(".mixwrap"), { opacity: 0, y: 0 });
         const tl = gsap.timeline();
         tl.from(el.querySelector(".s-kicker"), { y: 40, opacity: 0, duration: 0.4, ease: "back.out(1.6)" }, 0)
           .from(el.querySelector(".s-title"), { y: 50, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 0.08)
-          .add(() => Deck.ctx.sfx("swoosh"), 0.12)
-          .from(el.querySelectorAll(".cardwrap"), { y: 90, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.14 }, 0.2)
-          .add(() => Deck.ctx.sfx("pop"), 0.3);
+          .add(() => Deck.ctx.sfx("swoosh"), 0.12);
         return tl;
       },
-      // Step 2: the three hero cups drop in with a small bounce; shadows fade in under them.
-      (el) => {
+      // Clicks 1-3: one collection at a time — its header pops (thunk) at 0, its own cups rise
+      // in staggered 0.1 s with a pop per cup.
+      ...[0, 1, 2].map((ci) => (el) => {
+        const col = el.querySelector('.col[data-i="' + ci + '"]');
+        const cups = col.querySelectorAll(".cupu");
         const tl = gsap.timeline();
-        tl.add(() => Deck.ctx.sfx("drop"), 0.05)
-          .from(el.querySelectorAll(".hero .cup"), { y: -120, opacity: 0, duration: 0.65, ease: "back.out(1.7)", stagger: 0.14 }, 0)
-          .from(el.querySelectorAll(".hero > div"), { opacity: 0, duration: 0.4, ease: "power2.out" }, 0.3);
+        tl.set(col, { opacity: 1 }, 0)
+          .from(col.querySelector(".chead"), { y: 24, opacity: 0, duration: 0.4, ease: "back.out(1.6)" }, 0)
+          .add(() => Deck.ctx.sfx("thunk"), 0.02)
+          .from(cups, { y: 110, opacity: 0, duration: 0.55, ease: "back.out(1.7)", stagger: 0.1 }, 0.12);
+        cups.forEach((_, j) => tl.add(() => Deck.ctx.sfx("pop"), 0.16 + j * 0.1));
         return tl;
-      },
-      // Step 3: name chips fade in, then the Mix Your Own bar rises.
+      }),
+      // Click 4: the Mix Your Own bar rises. Final step — the slide ends fully visible.
       (el) => {
         const tl = gsap.timeline();
         tl.add(() => Deck.ctx.sfx("sparkle"), 0)
-          .from(el.querySelectorAll(".chips .chip"), { y: 18, opacity: 0, duration: 0.4, ease: "power2.out", stagger: 0.05 }, 0)
-          .from(el.querySelector(".mixwrap"), { y: 44, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.35);
+          .fromTo(el.querySelector(".mixwrap"), { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, 0.05)
+          .add(() => Deck.ctx.sfx("tada"), 0.6);
         return tl;
       }
     ]
   });
 
-  // ---------------- 12.3 10 drinks designed ----------------
+  // ---------------- 12.3 10 drinks designed (disabled — retired coverflow) ----------------
+  // Switched off: the merged slide 12.2 now shows every drink once, so the coverflow repeated it.
+  // Kept for reference; Deck.add skips disabled slides (engine.js), so it never renders.
   // Autoplay coverflow carousel over ALL named drinks (content/menu.js), grouped by collection in
   // menu order: Golden Hour 3, Fruit Classics 4, Morning Blends 3. Every "why it works" chip reads
   // its share straight from the survey tables in content/data.js (04_fruit / 04_base) through PCT():
@@ -255,10 +308,10 @@
   }
 
   Deck.add({
-    n: 12.3, stage: "blend", budget: 40,
+    disabled: true, n: 12.3, stage: "blend", budget: 40,
     // The count never drifts: it is menu.drinks.length, read live (menu.js loads before the slides).
     get title() { return (MENU().drinks || []).length + " drinks designed"; },
-    notes: "Ten drinks, three collections, and every named one of them is on this slide. Step 1 autoplays the coverflow through all ten, about twelve seconds; a click fast-forwards it, the next click opens the filmstrip. SAY Golden Hour: Mango Sunrise, Berry Dusk, Peach Cloud — layered cups built on mango (73%) and strawberry (60%) over yogurt (53%) or coconut milk (29%). SAY Fruit Classics: Berry Blush, Banana Boost, Peach Breeze, Blue Moon — the familiar blends over fresh milk (45%) or juice (53%). SAY Morning Blends: Matcha Banana, Coffee Oat, Berry Oat — matcha, coffee and oats before an 8:30. Every chip on every card is a real survey share; Coffee Oat shows just its base chip because it has no fruit.",
+    notes: "Ten drinks, three collections, and every named one of them is on this slide. Step 1 autoplays the coverflow through all ten, about twelve seconds; a click fast-forwards it, the next click opens the filmstrip. SAY Golden Hour: Mango Sunrise, Berry Dusk, Peach Cloud — layered cups built on mango (73%) and strawberry (60%) over yogurt (53%) or coconut milk (29%). SAY Fruit Classics: Berry Blush, Banana Boost, Peach Breeze, Blue Moon — the familiar blends over fresh milk (45%) or juice (53%). SAY Morning Blends: Matcha Banana, Coffee Oat, Berry Oat — matcha, coffee and oats for the late-morning break. Every chip on every card is a real survey share; Coffee Oat shows just its base chip because it has no fruit.",
     html: () => {
       const drinks = ALL();
       const metas = drinks.map(drinkMeta);

@@ -341,3 +341,8 @@ body.print .bd *, .bd-static * { animation: none !important; }
 
 /* No source lines on slides (sources live in the speaker notes / SCRIPT_LIVE.md). */
 .source { display: none !important; }
+
+/* Quiet pointer to the product website, on slides whose detail moved there. Above slide art (grain 48 / frame 49), below #talkbanner (52) and #toast (60). */
+.more-pill { position: absolute; right: 56px; bottom: 36px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; padding: 6px 18px; border-radius: 999px; background: rgba(255, 241, 221, 0.9); border: 2px solid #25292B; color: #25292B; font-size: 22px; line-height: 1.2; pointer-events: none; }
+.more-pill svg { width: 18px; height: 18px; flex: none; }
+body.print .more-pill { bottom: 12px; }

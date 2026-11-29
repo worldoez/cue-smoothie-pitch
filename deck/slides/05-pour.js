@@ -105,18 +105,28 @@
         </svg>
         <!-- the counter -->
         <div style="position:absolute;left:0;right:0;bottom:0;height:190px;background:#8A6A4A;border-top:6px solid ${INK};box-shadow:0 -12px 30px rgba(37,41,43,.18)"></div>
-        <!-- the bell on the counter -->
-        <svg class="bell boil" viewBox="0 0 120 120" style="position:absolute;left:1520px;top:764px;width:120px;overflow:visible" aria-hidden="true">
-          <path d="M60 16 q34 0 36 44 l8 18 H16 l8 -18 q2 -44 36 -44Z" fill="#F6C27A" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
-          <circle cx="60" cy="88" r="8" fill="#F6C27A" stroke="${INK}" stroke-width="4"/>
-          <path d="M60 16 q0 -12 0 -12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="60" cy="6" r="7" fill="#F2D9C2" stroke="${INK}" stroke-width="4"/>
+        <!-- the bell on the counter, with ding arcs -->
+        <svg class="bell boil" viewBox="0 0 150 150" style="position:absolute;left:1500px;top:745px;width:150px;overflow:visible" aria-hidden="true">
+          <g class="dinring" opacity="0">
+            <path d="M12 34 Q4 52 10 70" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+            <path d="M2 20 Q-8 50 0 82" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+          </g>
+          <g transform="translate(15 8)">
+            <path d="M60 16 q34 0 36 44 l8 18 H16 l8 -18 q2 -44 36 -44Z" fill="#F6C27A" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="60" cy="88" r="8" fill="#F6C27A" stroke="${INK}" stroke-width="4"/>
+            <path d="M60 16 q0 -12 0 -12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="60" cy="6" r="7" fill="#F2D9C2" stroke="${INK}" stroke-width="4"/>
+          </g>
         </svg>
+        <!-- twinkles around the word -->
+        <svg class="tw1 boil" viewBox="0 0 60 60" style="position:absolute;left:690px;top:280px;width:56px;overflow:visible;opacity:0" aria-hidden="true"><path d="M30 4 Q33 24 56 30 Q33 36 30 56 Q27 36 4 30 Q27 24 30 4Z" fill="#F8EBDA" opacity=".9"/></svg>
+        <svg class="tw2 boil" viewBox="0 0 60 60" style="position:absolute;left:880px;top:210px;width:38px;overflow:visible;opacity:0" aria-hidden="true"><path d="M30 4 Q33 24 56 30 Q33 36 30 56 Q27 36 4 30 Q27 24 30 4Z" fill="#F2D9C2"/></svg>
+        <svg class="tw3 boil" viewBox="0 0 60 60" style="position:absolute;left:560px;top:400px;width:34px;overflow:visible;opacity:0" aria-hidden="true"><path d="M30 4 Q33 24 56 30 Q33 36 30 56 Q27 36 4 30 Q27 24 30 4Z" fill="#B83A32"/></svg>
         <!-- 'Order up' display word -->
-        <div class="upword" style="position:absolute;left:120px;top:300px;font-family:var(--font-display);font-weight:800;font-size:120px;line-height:1;color:${INK};opacity:0">Order up.</div>
+        <div class="upword" style="position:absolute;left:118px;top:300px;font-family:var(--font-display);font-weight:800;font-size:132px;line-height:1;color:${INK};opacity:0;transform:rotate(-2deg);transform-origin:0 100%;text-shadow:0 5px 0 rgba(248,235,218,.6)">Order up.</div>
         <!-- tray + sealed cup + #1 ticket, slides in from the left onto the counter -->
-        <div class="tray" style="position:absolute;left:330px;top:640px;width:560px;height:290px">
-          <svg viewBox="0 0 560 290" style="width:560px;overflow:visible" aria-hidden="true">
+        <div class="tray" style="position:absolute;left:390px;top:596px;width:640px;height:331px">
+          <svg viewBox="0 0 560 290" style="width:640px;overflow:visible" aria-hidden="true">
             <!-- sealed cup: tapered body with the drink showing, lid band + cap -->
             <path d="M222 92 H338 L324 218 H236 Z" fill="#F8EBDA" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
             <path d="M232 120 H328 L324 218 H236 Z" fill="#E3B23C" opacity=".85"/>
@@ -136,12 +146,17 @@
         tl.add(() => Deck.ctx.sfx("whoosh"), 0.05)
           .fromTo(el.querySelector(".tray"), { x: -780, y: 30 }, { x: 0, y: 0, duration: 0.7, ease: "power3.out" }, 0.15)
           .add(() => Deck.ctx.sfx("thunk"), 0.85)
-          // the bell dings (chime) and shakes once with it
+          // the bell dings (chime) and shakes once with it; the ding arcs flash
           .add(() => Deck.ctx.sfx("chime"), 0.95)
           .to(el.querySelector(".bell"), { rotation: 12, duration: 0.09, yoyo: true, repeat: 5, ease: "power1.inOut" }, 0.95)
+          .fromTo(el.querySelector(".dinring"), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 0.95)
+          .to(el.querySelector(".dinring"), { opacity: 0, duration: 0.35 }, 1.45)
           .fromTo(el.querySelector(".ticket"), { scale: 0, rotation: 24 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.4)" }, 1.1)
           .set(el.querySelector(".ticket"), { transformOrigin: "50% 50%" }, 0)
-          .fromTo(el.querySelector(".upword"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 1.45);
+          .fromTo(el.querySelector(".upword"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 1.45)
+          // twinkles pop around the word (entrance only — a looping tween would pin the step)
+          .fromTo(el.querySelectorAll(".tw1, .tw2, .tw3"), { opacity: 0, scale: 0, transformOrigin: "50% 50%" },
+            { opacity: 1, scale: 1, duration: 0.35, stagger: 0.09, ease: "back.out(2.2)" }, 1.5);
         return tl;
       }
     ]
@@ -285,7 +300,8 @@
           .add(() => Deck.ctx.sfx("swoosh"))
           .to(el.querySelector(".cupbox"), { x: 260, rotate: -8, duration: 0.25, ease: "power2.out" })
           .to(el.querySelector(".cupbox"), { x: 1900, rotate: 12, duration: 0.7, ease: "power3.in" }, 0.25)
-          .to(el.querySelector(".rays"), { opacity: 0.25, duration: 0.6 }, 0.3)
+          .to(el.querySelector(".rays"), { opacity: 0, duration: 0.5 }, 0.3)
+          .to(el.querySelector(".glow"), { opacity: 0, duration: 0.5 }, 0.3)
           .fromTo(el.querySelector(".handoff"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.9);
       }
     ],

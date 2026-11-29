@@ -1,4 +1,4 @@
-# CUE Smoothie: the talk (spoken script, 19:00 planned, hard limit 20:00)
+# CUE Smoothie: the talk (spoken script, 18:45 planned, hard limit 20:00)
 
 Written 2026-11-29. This is the **spoken** script only. Tech notes per slide stay in SCRIPT_LIVE.md (generated, do not edit).
 Pace: ~140 words per minute, with pauses for animation. Every number below comes from `output/tables/*.csv` (n = 55 usable answers out of 72 raw) unless it says "team judgment".
@@ -8,17 +8,17 @@ Pace: ~140 words per minute, with pauses for animation. Every number below comes
 | # | Speaker | Slides | Spoken target | Clock at end |
 |---|---|---|---|---|
 | 1 | Opener (Evan or whoever fronts) | 1, 2, 4 | 1:15 (Prof orders on the phone while Family starts) | 1:15 |
-| 2 | Family: why a drink, company and competitors (the first two Cs) | 5, 5.8, 6, 6.3, 6.6 | 2:00 | 3:15 |
+| 2 | Family: why a drink, company and competitors (the first two Cs) | 5, 5.2, 5.5, 6, 6.3, 6.6 | 2:00 | 3:15 |
 | 3 | Caleb: the third C, the customer, and how we collected data | 7, 7.5, 8.5, 9, 9.5 | 3:00 | 6:15 |
 | 4 | Mia: STP, who actually buys | 10, 10.5, 11, 11.2, 11.5, 12 | 2:40 | 8:55 |
-| 5 | Uki / Valkura: product and place | 12.05, 12.1, 12.2, 12.3, 12.35, 12.4, 13, 13.5, 13.6 | 2:35 | 11:30 |
-| 6 | Icey: price and promotion | 17, 17.5, 19.5, 19.6, 19.8 | 3:10 | 14:40 |
-| 7 | Reveal (Uki hands over the cup) | 19.85, 19.9 | 1:00 | 15:40 |
-| 8 | Idham: concept, conclusion and what we'd do better | 19.95, 20, 20.5 | 2:50 | 18:30 |
-| 9 | Finale (Cuethie, confetti) | 21 | 0:30 | **19:00** |
+| 5 | Uki / Valkura: product and place | 12.05, 12.2, 12.35, 12.4, 13, 13.5 (hours are one sentence here; the full chart is on the website) | 2:20 | 11:15 |
+| 6 | Icey: price and promotion | 17, 17.5, 19.5, 19.6, 19.8 | 3:10 | 14:25 |
+| 7 | Reveal (Uki hands over the cup) | 19.85, 19.9 | 1:00 | 15:25 |
+| 8 | Idham: concept, conclusion and what we'd do better | 19.95, 20, 20.5 | 2:50 | 18:15 |
+| 9 | Finale (Cuethie, confetti) | 21 | 0:30 | **18:45** |
 | | Questions slide (Q&A is a separate 5 minutes) | 22 | not counted | |
 
-Buffer to the 20:00 limit: **1:00**. That is a thin cushion for a live talk (the concept slide and the customer 3C added about a minute; the hours, study-test and loyalty trims won back about 30 s). Rule for the room: if you are more than 15 s over at your handover, drop the lines marked `[CUT IF LATE]`. Biggest safe cuts if the whole talk runs long: the t-test sentence on 11.5 (about 12 s), the add-ons sentence on 12.05 (about 10 s), the add-on percentages on 12.1 (about 10 s).
+Buffer to the 20:00 limit: **1:15**. That is a reasonable cushion for a live talk (the concept slide and the customer 3C added about a minute; the hours slide moving to the website, the study-test and loyalty trims won back about 45 s). Rule for the room: if you are more than 15 s over at your handover, drop the lines marked `[CUT IF LATE]`. Biggest safe cuts if the whole talk runs long: the t-test sentence on 11.5 (about 12 s), the add-ons sentence on 12.05 (about 10 s).
 
 ## 1. What we changed from the pasted drafts (contradictions fixed)
 
@@ -95,13 +95,16 @@ In the meantime, we start from the very beginning: we plant a seed, and we grow 
 
 ---
 
-## Part 2 · Family: why a drink, company and competitors (slides 5, 5.8, 6, 6.3, 6.6) · 2:00
+## Part 2 · Family: why a drink, company and competitors (slides 5, 5.2, 5.5, 6, 6.3, 6.6) · 2:00
 
-[5 Why a drink?]
-When we looked for a new product, we thought about what we all consume: food and drink. And as university students with little time, a drink gave us a small sample that includes all of you: CUHK.
-
-[5.8 Our foundation, shovel digs]
+[5 Why a drink? The seed drops into the dug soil]
+Now the seed. When we looked for a new product, we thought about what we all consume: food and drink. And as university students with little time, a drink gave us a small sample that includes all of you: CUHK.
+[5.2 Our foundation, shovel digs]
 Every plant needs a foundation. Ours is Booster Juice, a Canadian chain that sells fresh smoothies and lets you add on extras. We borrow the idea of a base plus add-ons, and make it our own. That is the first C: our company and what we offer.
+
+[5.5 Why CUHK, why now (the crowd walks in and one person turns red)]
+CUHK is a small, close population, and it includes every one of you: about 25,000 people are on campus every day, and none can buy a fresh smoothie today — the old YIA café sold them at about HK$25 and closed, so zero smoothie stalls remain. And health drinks keep growing, about 4.9% a year in Hong Kong and the GBA.
+
 
 [6 Where CUHK drinks now]
 So we asked. The shops on campus (UC Boba, Café Tolo, CC Kunkle) are used, but the clear winners are plain canteen drinks, 78%, and vending machines, 61%. Specialist drinks are used far less: boba 31%, Tolo 20%, Kunkle 14%. That doesn't mean nobody wants a specialist drink. It means no specialist is making enough of an impact on campus.
@@ -167,19 +170,19 @@ So here is our position. For CUHK students who want fresh fruit between classes,
 
 ---
 
-## Part 5 · Uki / Valkura: product and place (slides 12.05 to 13.6) · 2:35
+## Part 5 · Uki / Valkura: product and place (slides 12.05 to 13.5) · 2:20
 
 [12.05 Fruit race, 12.1 Base and add-ons]
 Now we make it, and we let students choose the ingredients. **Mango** 73%, **strawberry** 60%, banana 47%. So Mango Sunrise has both mango and strawberry. Bases: yogurt and fruit juice tie at 53%, fresh milk 45%, coconut milk 29%. [CUT IF LATE: And extras: Power Up protein 51%, Glow Getter vitamins 49%, a matcha or coffee shot 40%, oats 36%. Fitness-minded students are served by an extra, not a separate shop.]
 
-[12.2 Three collections, 12.3 Ten drinks]
-We designed ten drinks in three collections so the menu is easy to read. **Golden Hour**: layered cups, Mango Sunrise, Berry Dusk, Peach Cloud. **Fruit Classics**: familiar blends like Berry Blush and Blue Moon, a safe first order. And **Morning Blends**: matcha, coffee and oats, for a first-break pick-up. Prefer your own? Mix Your Own: one or two fruits, a base, and your extras.
+[12.2 Ten drinks, three collections (one slide now; the old 12.3 is switched off)]
+We designed ten drinks in three collections so the menu is easy to read. **Golden Hour**: layered cups, Mango Sunrise, Berry Dusk, Peach Cloud. **Fruit Classics**: familiar blends like Berry Blush and Blue Moon, a safe first order. And **Morning Blends**: matcha, coffee and oats, for the late-morning break when we open at 10. Prefer your own? Mix Your Own: one or two fruits, a base, and your extras.
 
 [12.35 The poster wall]
 The Golden Hour drinks are the faces of CUE, so we print them as posters for the YIA spot and the menu board.
 
-[12.4 A cup you can see through]
-The cup is clear because the layers *are* the product. Regular 16 oz, Large 20, XL 24. In our survey 75% wanted a choice of cup size.
+[12.4 Our Fruit Ticket packaging]
+Our packaging concept is called **Fruit Ticket**. The cup is clear because the natural colours and layers *are* the product, especially for Golden Hour. A striped straw and a vintage label make it recognisable, and something students want to share. Three sizes: Regular 16 oz, Large 20, XL 24, and 75% of you told us you want a choice of size. For takeaway we use kraft paper bags, not plastic, with fruit drawings and a ticket-shaped tag, so the bag is part of the brand too.
 
 [13 Place, map dart]
 Place. Here is the YIA Building, next to University Station.
@@ -187,8 +190,8 @@ Place. Here is the YIA Building, next to University Station.
 [13.5 One counter at YIA]
  We start with one pickup counter on the ground floor of the YIA Building, next to the stairwell. Grab and go is the business; a small seating corner beside it is a two-week test. YIA got 47% of votes and Central Campus 45%: a near tie. We pick YIA because it sits on the route from University Station, so students pass it on the way to class, and one cart is the cheapest way to learn whether a second at Central Campus is worth it.
 
-[13.6 When we open]
-And time. We asked when students buy drinks. Lunchtime is the peak, 75%, and evening, 47%, and afternoon classes, 43%, also pass 40%, so we open **weekdays, 10:00 to 18:00**, with the late-morning hour as a lead-in for pre-orders. [CUT IF LATE: Before 10 a.m. only 16% buy, so we skip it.]
+[Still 13.5: the hours, one sentence; the old 13.6 slide is switched off and the detail lives on our website]
+And time: we open **weekdays, 10:00 to 18:00**, because lunch is the peak at 75% and only 16% buy before 10. That is also why Morning Blends is the late-morning break, not a breakfast. The full hours chart is on our website.
 
 [CUT IF LATE: the add-on percentages; bases.]
 *Words ≈ 350. Hand over to Icey.*
@@ -197,7 +200,7 @@ And time. We asked when students buy drinks. Lunchtime is the peak, 75%, and eve
 
 ## Part 6 · Icey: price and promotion (slides 17 to 19.8) · 3:10
 
-[17 Students would pay more than they spend]
+[17 Room to price above the canteen]
 Price. Students currently spend a median of **HK$10** on a canteen drink. Ask what they would pay for a smoothie with one extra: a median of **HK$30**. We priced in between. At HK$25, **75%** would still buy and the revenue index peaks at 18.6. Push it to HK$28 and demand drops to 58%. HK$30, 51%. So HK$25 is the sweet spot.
 
 [17.5 The menu]
@@ -205,6 +208,10 @@ Here's the menu. Show your CUHK student card: **HK$25** for a Regular 16 oz, one
 
 [19.5 Promotion: the posters]
 Promotion has three parts. One: **Buddy Bundle**, buy 2, get 10% off, 2 to 5 p.m. with your student card. Two: **Skip the queue**: scan, order on your phone, no app download, pick up at YIA. Three: a **chill hangout spot**.
+
+[19.55 Promotion: the film, click 1: the CUE reel plays with sound, ~15 s; click 2: the three reasons]
+[Do not talk over the chorus: start speaking only when the logo appears.]
+The reel is 15 seconds, made to stop the scroll. Our own song does the selling — *"I want CUE, you want CUE"* — and it ends on the logo, so people know where to go. [The hook claims on screen are jokes, no survey numbers here. If the sound is blocked the film plays muted: click the phone once to unmute.]
 
 [19.6 Buy 2, get 10% off]
 Why the bundle? Because the top occasions for a smoothie are hanging out with friends and a dessert treat, each 51%. And three in four haven't bought a smoothie yet, so we need friends to bring friends. It sits after lunch, when the cart is quiet, and 10% off keeps the discount small; we have not measured cost per cup, so we do not claim a margin. [CUT IF LATE: 44% say they would join a loyalty scheme, so we keep it as a later idea.]
@@ -223,7 +230,7 @@ One idea we aren't sure about, so we will test it. Forty percent buy a drink whi
 ## Part 7 · Reveal (slides 19.85, 19.9) · 1:00
 
 [19.85 Order up] — bell, tray slides in, **~3 s silence, then:**
-Order up, at the CUE cart.
+Order up, at the CUE counter.
 
 [19.9 Reveal, click 1: cup fills, tag swings]
 All that planting, watering and harvesting was for one drink. Let's see what you ordered.
