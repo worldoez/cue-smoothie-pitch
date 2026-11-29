@@ -77,6 +77,10 @@
     burger.addEventListener("click", function () {
       setOpen(!header.classList.contains("nav-open"));
     });
+    // a tap outside the bar closes the drawer
+    document.addEventListener("click", function (e) {
+      if (header.classList.contains("nav-open") && !header.contains(e.target)) setOpen(false);
+    }, true);
     header.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest(".nav-links a")) setOpen(false);
     });
