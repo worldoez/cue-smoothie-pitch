@@ -1,9 +1,12 @@
 /* Deck extras: random mascot pop-ups.
  *
- * While a teammate is presenting, the mascot (Cuethie) occasionally peeks in from the left, right or top edge,
- * waves, says something short and leaves. It only appears on slides where the mascot is NOT already on screen,
- * never during transitions, interactive slides, open panels, the grid, print/PDF or reduced-motion.
- * K (or the menu) turns it on/off; the choice is remembered. It sits inside #slide, so any re-render removes it,
+ * While a teammate is presenting, the mascot (Cuethie) peeks in from the left, right or top edge, waves, says
+ * something short and leaves. On by default. Never on the first slide and never on a slide where the mascot is
+ * already on screen. On every other slide the first pop-up comes at a random moment (4-18 s after it appears),
+ * then more at random gaps (12-35 s) while it stays up. Never during transitions, open panels, the grid,
+ * print/PDF or reduced-motion. Every appearance is counted in window.CueCount (persists in
+ * sessionStorage so a reload keeps the total) for the end-card "how many times" reveal; the
+ * per-load count remains on DeckExtras.count. K (or the menu) turns it on/off; the choice is remembered. It sits inside #slide, so any re-render removes it,
  * and it has pointer-events:none so it can never eat a click that should advance the deck.
  */
 (function () {
@@ -13,26 +16,50 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  let enabled = true, timer = null, lastAt = 0, curN = null, live = null;
-  // Quiet by default in the printed-label deck: opt in with K (or the menu). Code is unchanged.
-  try { enabled = localStorage.getItem(KEY) === "1"; } catch (e) { enabled = false; }
+  let enabled = true, timer = null, lastAt = 0, curN = null, live = null, count = 0;
+  // On by default to keep the room engaged; K (or the menu) turns it off and the choice is remembered.
+  try { enabled = localStorage.getItem(KEY) !== "0"; } catch (e) { enabled = true; }
+
+  // ---- Cuethie appearance counter (window.CueCount) ----
+  // Counts EVERY time Cuethie appears: the random pop-ups below plus one bump per slide
+  // entry on slides that show him (added in the slide files). Created defensively so the
+  // object exists even if this file runs twice or a slide checks it before we load.
+  // The total lives in sessionStorage (key cueCount), so a mid-talk reload keeps the
+  // number; storage may be blocked, so every access is wrapped in try/catch.
+  const CUE_KEY = "cueCount";
+  window.CueCount = window.CueCount || {
+    n: (() => { try { return parseInt(sessionStorage.getItem(CUE_KEY), 10) || 0; } catch (e) { return 0; } })(),
+    bump(label) { // label is a hint ("popup" / "slide"); the total is a single number
+      this.n++;
+      try { sessionStorage.setItem(CUE_KEY, String(this.n)); } catch (e) {}
+      document.querySelectorAll("[data-cuecount]").forEach(el => { el.textContent = this.n; });
+      return this.n;
+    }
+  };
+  const cueBump = (label) => { try { CueCount.bump(label); } catch (e) {} };
+
+  // Slides where Cuethie must not pop out: the first slide, or any slide that already shows him.
+  function slideBlocked() {
+    const cur = Deck.current, el = Deck.slideEl;
+    if (!cur || !el) return true;
+    if (cur.n === 1) return true;
+    return !!el.querySelector(".mo-root, .mo, .k-mo");
+  }
 
   function canShow() {
     if (PRINT || !enabled || !window.Deck || !window.CueArt) return false;
     if (!Deck.started || Deck.busy || Deck.reduceMotion || document.hidden || live) return false;
     if (window.Transitions && Transitions.active) return false;
-    const cur = Deck.current, el = Deck.slideEl;
-    if (!cur || !el || cur.interactive) return false;
-    if (el.querySelector(".mo-root")) return false; // mascot already on this slide
+    if (slideBlocked()) return false;
     if (document.querySelector(".panel.open, #grid.open")) return false;
-    if (Date.now() - lastAt < 40000) return false;
+    if (Date.now() - lastAt < 12000) return false;
     return true;
   }
 
   function schedule(ms) {
     clearTimeout(timer);
     if (PRINT || !enabled) return;
-    timer = setTimeout(() => { if (canShow() && Math.random() < 0.85) peek(); else schedule(rnd(7000, 14000)); }, ms == null ? rnd(9000, 26000) : ms);
+    timer = setTimeout(() => { if (canShow()) peek(); else schedule(rnd(2500, 5000)); }, ms == null ? rnd(4000, 18000) : ms);
   }
 
   function peek() {
@@ -47,8 +74,12 @@
     const bubble = document.createElement("div");
     bubble.className = "cue-peek-bubble";
     bubble.textContent = pick(LINES);
+    bubble.style.cssText = "position:absolute;left:0;top:0;opacity:0;white-space:nowrap";
     slide.appendChild(wrap); slide.appendChild(bubble);
     Deck.rig(wrap);
+    count++;
+    cueBump("popup"); // counted for the end-card "how many times" reveal
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
 
     // Positions keep clear of the bottom corners (source line left, section cup right).
     const W = 1920, H = 1080, out = 30;
@@ -56,21 +87,21 @@
     if (side === "left") {
       const y = rnd(170, 560); rot = 90;
       from = { x: -h / 2 - out - w / 2, y }; to = { x: 0.1 * h - w / 2, y };
-      bx = 250; by = y + h / 2 - 90;
+      bx = 200; by = y + h / 2 - bh / 2;
     } else if (side === "right") {
       const y = rnd(170, 560); rot = -90;
       from = { x: W + h / 2 + out - w / 2, y }; to = { x: W - 0.1 * h - w / 2, y };
-      bx = W - 250 - 340; by = y + h / 2 - 90;
+      bx = W - 200 - bw; by = y + h / 2 - bh / 2;
     } else {
       const x = rnd(380, W - 380 - w); rot = 180;
       from = { x, y: -h - out }; to = { x, y: -h * 0.36 };
-      bx = x + w + 20; by = 40;
+      bx = x + w + 18; by = 192 - 80 - bh / 2;
     }
     bubble.style.cssText = `position:absolute;left:${bx}px;top:${by}px;z-index:26;pointer-events:none;opacity:0;white-space:nowrap`;
     gsap.set(wrap, { x: from.x, y: from.y, rotation: rot });
     live = wrap; lastAt = Date.now();
     const arm = wrap.querySelector(".mo-arm-r"), eyes = wrap.querySelector(".mo-eyes");
-    const done = () => { wrap.remove(); bubble.remove(); live = null; schedule(rnd(50000, 100000)); };
+    const done = () => { wrap.remove(); bubble.remove(); live = null; schedule(rnd(12000, 35000)); };
     const tl = gsap.timeline({ onComplete: done });
     tl.call(() => Deck.ctx.sfx("pop"), null, 0.05)
       .to(wrap, { x: to.x, y: to.y, duration: 0.5, ease: "back.out(2.4)" }, 0)
@@ -88,6 +119,13 @@
 
   window.DeckExtras = {
     peek,
+    get count() { return count; },
+    // Manual pop-up (K): works even when auto pop-ups are off; ignored while one is already on screen.
+    peekNow() {
+      if (PRINT || live || !window.Deck || !window.CueArt || !Deck.started || !Deck.slideEl) return;
+      if (slideBlocked()) { Deck.toast("Cuethie is already on this slide"); return; }
+      peek();
+    },
     get mascotOn() { return enabled; },
     toggleMascot() {
       enabled = !enabled;

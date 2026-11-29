@@ -14,7 +14,49 @@
   var addon = function (k) { return by(M.addons, k); };
   var size = function (k) { return by(M.sizes, k); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  var priceOf = function (sizeKey, nExtras, walkIn) { return M.priceOf(sizeKey, nExtras, walkIn); };
+  var priceOf = function (sizeKey, nExtras, walkIn, bag) { return M.priceOf(sizeKey, nExtras, walkIn, bag); };
+
+  // ---------- extras popularity (real survey numbers, content/data.js 04_addons) ----------
+  // The app names a few extras differently from the table, so map menu key -> table key first.
+  var ADDON_TABLE_KEY = { wake: "energy", nuts: "nut_butter", probiotic: "probiotics" };
+  var ADDONS_ROWS = (window.CONTENT.data || {})["04_addons"] || [];
+  var addonPop = function (key) {
+    var want = ADDON_TABLE_KEY[key] || key, row = null;
+    for (var i = 0; i < ADDONS_ROWS.length; i++) if (ADDONS_ROWS[i].key === want) row = ADDONS_ROWS[i];
+    return row && row.pct != null ? row.pct : null;
+  };
+  var SURVEY_N = (ADDONS_ROWS[0] && ADDONS_ROWS[0].n_answered) || null;
+  // Highest share first; extras with no table row keep their menu order at the end.
+  var sortedAddons = function () {
+    return M.addons.slice().sort(function (a, b) {
+      var pa = addonPop(a.key), pb = addonPop(b.key);
+      return (pb == null ? -1 : pb) - (pa == null ? -1 : pa);
+    });
+  };
+  // A 3-segment meter (3 filled from 40% up, 2 from 20%, 1 below) + a human label.
+  function popBadge(key, label) {
+    var p = addonPop(key);
+    if (p == null) return "";
+    var n = Math.round(p * 100);
+    var seg = function (on) { return '<i class="sg' + (on ? " on" : "") + '"></i>'; };
+    var filled = p >= 0.4 ? 3 : p >= 0.2 ? 2 : 1;
+    var meter = '<span class="pop-meter" aria-hidden="true">' + seg(filled > 0) + seg(filled > 1) + seg(filled > 2) + "</span>";
+    return '<span class="pop">' + meter +
+      '<span class="pop-label">Popular with ' + n + "% of CUHK students</span>" +
+      '<span class="vh">' + (label || "Popularity " + n + " out of 100") + "</span></span>";
+  }
+  // The compact chip version (review screen): meter + the bare percentage.
+  function popMini(key) {
+    var p = addonPop(key);
+    if (p == null) return "";
+    var filled = p >= 0.4 ? 3 : p >= 0.2 ? 2 : 1;
+    var seg = function (on) { return '<i class="sg' + (on ? " on" : "") + '"></i>'; };
+    return '<span class="pop-mini"><span class="pop-meter" aria-hidden="true">' + seg(filled > 0) + seg(filled > 1) + seg(filled > 2) +
+      "</span><span class=\"pop-pct\">" + Math.round(p * 100) + "%</span></span>";
+  }
+  function surveyNote() {
+    return SURVEY_N ? '<p class="me-note addon-note">Based on our survey of ' + SURVEY_N + " students</p>" : "";
+  }
 
   var SWEETS = [{ k: "0", l: "0%" }, { k: "30", l: "30%" }, { k: "50", l: "50%" }, { k: "100", l: "100%" }];
   var ICES = [{ k: "no", l: "No ice" }, { k: "less", l: "Less ice" }, { k: "regular", l: "Regular ice" }];
@@ -23,13 +65,58 @@
   var sweetLabel = function (k) { return (pickK(SWEETS, k) || SWEETS[2]).l + " sweet"; };
 
   // ---------- storage ----------
+  // demo=1 (the deck's slide 18 embeds this app): orders stay in memory only — no history,
+  // no saved current order, nothing on the relay — so rehearsals never pollute Order #1.
+  var DEMO = false;
+  try { DEMO = new URLSearchParams(location.search).get("demo") === "1"; } catch (e) {}
   var ORDER_KEY = "cue_app_order", NAME_KEY = "cue_app_name", RECENT_KEY = "cue_app_recent", ASKED_KEY = "cue_app_notify_asked";
+  var HISTORY_KEY = "cue_app_history", HISTORY_MAX = 20;
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var set = function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   var loadName = function () { return get(NAME_KEY) || ""; };
   var loadOrder = function () {
     try { return JSON.parse(get(ORDER_KEY) || "null"); } catch (e) { return null; }
   };
+  // Order history: newest first, newest capped at HISTORY_MAX. One entry per placed order.
+  var loadHistory = function () {
+    var list = null;
+    try { list = JSON.parse(get(HISTORY_KEY) || "null"); } catch (e) { list = null; }
+    if (!Array.isArray(list)) list = [];
+    return list.filter(function (e) { return e && e.id; });
+  };
+  var saveHistory = function (list) { set(HISTORY_KEY, JSON.stringify(list)); };
+  function findHistory(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+  // Insert or update the entry for this order. Existing entries stay in place;
+  // a new order is unshifted to the front and the oldest beyond the cap is dropped.
+  function putHistory(o) {
+    if (!o || !o.id) return;
+    var list = loadHistory();
+    var entry = {
+      id: o.id, name: o.name, drinkName: o.drinkName,
+      summary: buildSummary(o), size: o.size, price: o.price,
+      at: o.at || new Date().toISOString(), status: o.status || "received"
+    };
+    var i = findHistory(list, o.id);
+    if (i > -1) {
+      entry.at = list[i].at || entry.at;
+      list[i] = entry;
+    } else {
+      list.unshift(entry);
+      if (list.length > HISTORY_MAX) list.length = HISTORY_MAX;
+    }
+    saveHistory(list);
+  }
+  function markPicked(id) {
+    var list = loadHistory();
+    var i = findHistory(list, id);
+    if (i < 0 || list[i].status !== "ready") return;
+    list[i].status = "picked";
+    saveHistory(list);
+    renderOrders("fade");
+  }
 
   // ---------- named drinks (content/menu.js is the single source of truth) ----------
   var slugify = function (s) {
@@ -46,20 +133,22 @@
   function preset(slug) { return PRESETS.filter(function (x) { return x.slug === slug; })[0]; }
   var SIGNATURE = PRESETS.filter(function (p) { return p.signature; })[0] || PRESETS[0];
 
-  var STORE = { line: "CUE · YIA Building", where: "YIA Building, CUHK", hours: "Weekdays 10:00 to 17:00", how: "Pick up at YIA · Ground floor · smoothie cart" };
+  var STORE = { line: "CUE · YIA Building", where: "YIA Building, CUHK", hours: "Weekdays 10:00 to 18:00", how: "Pick up at YIA · Ground floor · pickup counter, seating nearby" };
 
   var state = {
     tab: "home", q: "",
     cfg: null,                 // the one drink being customised
     reviewName: "", walkIn: false, placing: false,
-    order: loadOrder()         // the placed drink + its status ("received" | "making" | "ready")
+    order: DEMO ? null : loadOrder()   // the placed drink + its status ("received" | "making" | "ready")
   };
 
   // ---------- tiny svg icons (no emoji as UI) ----------
   var ICON = {
     pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
-    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10.5V20h4.5v-5h3V20H18v-9.5"/></svg>'
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10.5V20h4.5v-5h3V20H18v-9.5"/></svg>',
+    receipt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16.5l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5Z"/><path d="M9.5 9h5M9.5 13h5"/></svg>'
   };
 
   // ---------- pricing + art ----------
@@ -79,11 +168,6 @@
   function fruitBadge(f) {
     if (!f || f.pct == null) return "";
     return '<span class="svy-badge">' + pct(f.pct) + "% picked " + esc(f.name.toLowerCase()) + "</span>";
-  }
-  function extraBadge(a) {
-    if (!a || a.pct == null) return "";
-    return '<span class="svy-badge"' + (a.pctNote ? ' title="Survey: ' + esc(a.pctNote) + '"' : "") + ">" +
-      pct(a.pct) + "% " + (a.pctNote ? "want more energy" : "picked") + "</span>";
   }
   function sizeBadge() {
     if (M.sizeEvidence == null || M.sizeEvidence.pct == null) return "";
@@ -118,7 +202,20 @@
     var b = $("#orderBadge");
     if (b) b.hidden = !state.order;
   }
+  // The fruits/base/add-ons line, worded exactly as the review and status screens.
+  function buildSummary(o) {
+    var fr = (o.fruits || []).map(function (k) { return fruit(k) ? fruit(k).name.toLowerCase() : k; });
+    var s = fr.length === 2 ? fr[0] + " and " + fr[1] : (fr[0] || "no fruit");
+    var b = o.base ? (base(o.base) ? base(o.base).name.toLowerCase() : o.base) : "no base";
+    s += " with " + b + ", " + sweetLabel(o.sweetness) + ", " + iceLabel(o.ice);
+    var ex = (o.addons || []).map(function (k) { var a = addon(k); return a ? a.fancy : k; });
+    if (ex.length) s += ", " + ex.join(", ");
+    if (o.bag) s += ", takeaway bag";
+    return s;
+  }
   function setTab(tab) {
+    // One Orders tab since the Order/Orders merge: a stale "orders" route lands there too.
+    if (tab === "orders") tab = "order";
     state.tab = tab;
     setBack(null);
     document.querySelectorAll(".tab").forEach(function (t) {
@@ -127,7 +224,7 @@
     });
     if (tab === "home") renderHome("fade");
     else if (tab === "menu") renderMenu("fade");
-    else if (tab === "order") renderOrder("fade");
+    else if (tab === "order") renderOrders("fade");
     else renderMe("fade");
     syncBadge();
   }
@@ -157,15 +254,26 @@
     var h = new Date().getHours();
     return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
   }
+  // Home rail: popularity meter built from the real fruit shares in content/menu.js.
+  function popDots(p) {
+    var best = 0, hit = null;
+    p.fruits.forEach(function (k) { var f = fruit(k); if (f && f.pct != null && f.pct > best) { best = f.pct; hit = f; } });
+    if (!best || !hit) return "";
+    var filled = best >= 0.5 ? 3 : best >= 0.35 ? 2 : 1;
+    var d = function (on) { return '<i class="pd' + (on ? " on" : "") + '"></i>'; };
+    return '<span class="pop-dots" role="img" aria-label="' + pct(best) + "% picked " + esc(hit.name.toLowerCase()) +
+      '">' + d(filled > 0) + d(filled > 1) + d(filled > 2) + "</span>";
+  }
+  // Transparent cut-out drink art on a soft tinted circle (assets/img/cutouts/<slug>.png,
+  // the drink slug in kebab case). The circle anchors the cup's foot; the cup pokes above it.
   function railCard(p) {
-    var body = '<span class="nm">' + esc(p.name) + '</span><span class="ds">' + esc(p.desc) + '</span>' +
-      '<span class="price">HK$' + priceOf("S", 0) + "</span>";
-    if (p.image) {
-      return '<button type="button" class="rail-card" data-open="' + p.slug + '">' +
-        '<span class="art"><img src="../' + p.image + '" alt=""></span>' + body + "</button>";
-    }
+    var tint = fruitColors(p.fruits).colorA + "3D";
+    var img = '<img src="../assets/img/cutouts/' + p.slug + '.png" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
     return '<button type="button" class="rail-card" data-open="' + p.slug + '">' +
-      '<span class="art ph" aria-hidden="true"><img src="../assets/img/cue-logo.png" alt=""></span>' + body + "</button>";
+      '<span class="art" style="--tint:' + tint + '">' + img + "</span>" +
+      '<span class="nm">' + esc(p.name) + "</span>" +
+      popDots(p) +
+      '<span class="price-chip">HK$' + priceOf("S", 0) + "</span></button>";
   }
   function byoTile() {
     return '<button type="button" class="byo-tile" data-open="build">' +
@@ -179,31 +287,33 @@
     var rail = PRESETS.slice();
     if (recent) rail = [recent].concat(rail.filter(function (p) { return p.slug !== recent.slug; }));
     show(
-      '<h1 class="hello display">' + greeting() + "<em>.</em></h1>" +
-      '<button type="button" class="store-chip" id="storeChip">' + ICON.pin + "<span>" + esc(STORE.line) + "</span></button>" +
+      '<p class="hi">' + greeting() + "</p>" +
       '<section class="hero">' +
-        '<h2 class="hero-ttl display">Skip the queue for your CUE.</h2>' +
-        '<div class="hero-drink">' + chipDot(sig.fruits) +
-          '<div><span class="hero-nm display">' + esc(sig.name) + "</span>" +
-          '<span class="hero-ds">' + esc(sig.desc) + "</span></div></div>" +
-        '<div class="hero-row"><span class="price">HK$' + priceOf("S", 0) + "</span>" +
-        '<button type="button" class="btn" id="heroOrder">Order now</button></div>' +
+        '<div class="hero-copy">' +
+          '<h2 class="hero-ttl display">Skip the queue for your CUE.</h2>' +
+          '<span class="hero-nm display">' + esc(sig.name) + "</span>" +
+          '<span class="hero-price display">HK$' + priceOf("S", 0) + "</span>" +
+          '<button type="button" class="btn" id="heroOrder">Order now</button>' +
+        "</div>" +
+        '<span class="hero-art" aria-hidden="true">' +
+          '<img class="hero-cup" src="../assets/img/cutouts/' + sig.slug + '.png" alt="" onerror="this.style.display=\'none\'">' +
+          '<i class="hero-ground"></i>' +
+        "</span>" +
       "</section>" +
-      '<h3 class="rail-head display">' + (recent ? "Pick up where you left off" : "Popular with students") + "</h3>" +
+      '<h3 class="rail-head display">Popular with students</h3>' +
       '<div class="rail">' + rail.map(railCard).join("") + "</div>" +
       byoTile() +
       '<h3 class="h3 display">How pickup works</h3>' +
       '<ol class="how">' +
-        '<li><b>1</b><span class="t">Order here</span><span class="d">Pick a blend and send it to the cart.</span></li>' +
+        '<li><b>1</b><span class="t">Order here</span><span class="d">Pick a blend and send it to the counter.</span></li>' +
         '<li><b>2</b><span class="t">We blend it</span><span class="d">Made fresh while you walk over.</span></li>' +
-        '<li><b>3</b><span class="t">Collect at the YIA cart</span><span class="d">Say your name at the ground-floor cart.</span></li>' +
+        '<li><b>3</b><span class="t">Collect at the CUE counter</span><span class="d">Say your name at the ground-floor counter.</span></li>' +
       "</ol>" +
       '<div class="info-strip"><span>CUHK ID price <b class="price">HK$' + priceOf("S", 0) + "</b></span>" +
       '<span class="vs">vs</span><span>walk-in <b>HK$' + priceOf("S", 0, true) + "</b></span></div>",
       dir,
       function (el) {
         el.addEventListener("click", function (e) {
-          if (e.target.closest("#storeChip")) return openStore();
           if (e.target.closest("#heroOrder")) return tryOpen(function () { openDetail(newCfg(sig), "push"); });
           var card = e.target.closest("[data-open]");
           if (!card) return;
@@ -233,7 +343,7 @@
     return '<button type="button" class="row-card extra-row" data-extra="' + a.key + '">' +
       '<span class="body"><span class="line1"><span class="nm">' + esc(a.name) + '</span><span class="lead"></span>' +
       '<span class="price">+HK$' + a.price + "</span></span>" +
-      '<span class="ds">' + esc(a.what) + "</span></span></button>";
+      '<span class="ds">' + esc(a.what) + "</span>" + popBadge(a.key) + "</span></button>";
   }
   function matches(p, q) {
     var hay = (p.name + " " + p.desc + " " + p.fruits.map(function (k) { return fruit(k).name; }).join(" ")).toLowerCase();
@@ -246,7 +356,8 @@
       var extraHits = M.addons.filter(function (a) { return (a.name + " " + a.what).toLowerCase().indexOf(q) > -1; });
       var wantByo = /(build|own|custom|your|mix)/.test(q);
       if (!hits.length && !extraHits.length && !wantByo) {
-        return '<p class="empty">Nothing matches “' + esc(state.q) + "”. Try mango, or mix your own.</p>";
+        return '<p class="empty">Nothing matches “' + esc(state.q) + "”. Try mango, or mix your own.</p>" +
+          '<div class="empty-acts"><button type="button" class="btn ghost" id="menuEmptyHome">' + ICON.home + "Home</button></div>";
       }
       return (hits.length ? '<div class="rows">' + hits.map(rowCard).join("") + "</div>" : "") +
         (extraHits.length ? extrasHead() + '<div class="rows">' + extraHits.map(extraRow).join("") + "</div>" : "") +
@@ -258,11 +369,21 @@
         '<span class="sec-meta">' + list.length + " blends</span></h3>" +
         '<div class="rows">' + list.map(rowCard).join("") + "</div>";
     }).join("") +
-      extrasHead() + '<div class="rows">' + M.addons.map(extraRow).join("") + "</div>" +
+      extrasHead() + extrasListHTML(extraRow) +
       '<h3 class="sec-head display">Mix your own</h3>' + byoTile();
   }
   function extrasHead() {
     return '<h3 class="sec-head display">Extras<span class="sec-meta">first extra free, then HK$5 each</span></h3>';
+  }
+  // The extras list, popularity-sorted: a "Most picked" header over the top 3, then the rest.
+  function extrasListHTML(cardHTML, cls) {
+    var list = sortedAddons();
+    var hasData = addonPop((list[0] || {}).key) != null;
+    var top = hasData ? list.slice(0, 3) : [];
+    var rest = hasData ? list.slice(3) : [];
+    var head = hasData ? '<h3 class="most-picked display">Most picked</h3>' : "";
+    var rows = (hasData ? top : list).map(cardHTML).join("") + (hasData ? rest.map(cardHTML).join("") : "");
+    return '<div class="rows ' + (cls || "") + '">' + head + rows + "</div>" + surveyNote();
   }
   function renderMenu(dir) {
     show(
@@ -279,6 +400,7 @@
           el.querySelector("#feed").innerHTML = menuFeed();
         });
         el.addEventListener("click", function (e) {
+          if (e.target.closest("#menuEmptyHome")) return setTab("home");
           var card = e.target.closest("[data-open], [data-extra]");
           if (!card) return;
           var extraKey = card.dataset.extra, open = card.dataset.open;
@@ -305,6 +427,7 @@
       base: p ? p.base : null,
       addons: (opts.addons || (p ? p.addons : [])).slice(),
       size: "S",
+      bag: false,
       sweetness: "50",
       ice: "regular"
     };
@@ -321,7 +444,7 @@
   }
   function openDetail(cfg, dir) {
     state.cfg = cfg;
-    if (cfg.preset) set(RECENT_KEY, cfg.preset.slug);
+    if (cfg.preset && !DEMO) set(RECENT_KEY, cfg.preset.slug);
     setBack(function () { setTab(state.tab); });
     var fruitOpts = M.fruits.map(function (f) {
       return '<button type="button" class="opt" data-act="fruit" data-key="' + f.key + '" aria-pressed="false">' +
@@ -337,13 +460,17 @@
         '<span class="nm">' + esc(s.name) + '</span><span class="oz">' + s.oz + ' oz</span>' +
         '<span class="price">HK$' + priceOf(s.key, 0) + "</span></button>";
     }).join("");
-    var extraOpts = M.addons.map(function (a) {
+    var extraCard = function (a) {
       return '<button type="button" class="extra-pick" data-act="addon" data-key="' + a.key + '" aria-pressed="false">' +
         '<span class="body"><span class="fancy">' + esc(a.fancy) + "</span>" +
-        '<span class="plain">' + esc(a.what) + "</span></span>" +
-        '<span class="price">+HK$' + a.price + "</span>" + extraBadge(a) +
-        '<span class="tick"></span></button>';
-    }).join("");
+        '<span class="plain">' + esc(a.what) + "</span>" + popBadge(a.key) + "</span>" +
+        '<span class="price">+HK$' + a.price + '</span><span class="tick"></span></button>';
+    };
+    var extraOpts = extrasListHTML(extraCard, "extra-picks");
+    var bagOpt = '<button type="button" class="extra-pick" data-act="bag" data-key="bag" aria-pressed="false">' +
+      '<span class="body"><span class="fancy">' + esc(M.bag.name) + "</span>" +
+      '<span class="plain">' + esc(M.bag.what) + "</span></span>" +
+      '<span class="price">+HK$' + M.bag.price + '</span><span class="tick"></span></button>';
     var sweetOpts = SWEETS.map(function (s) {
       return '<button type="button" class="opt" data-act="sweet" data-key="' + s.k + '" aria-pressed="false">' + s.l + "</button>";
     }).join("");
@@ -362,6 +489,7 @@
       '<div class="size-note">' + sizeBadge() + "</div></div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Extras</h3><span class="hint">first extra free, then HK$5 each</span></div>' +
       extraOpts + "</div>" +
+      '<div class="sect"><div class="hd"><h3 class="display">Takeaway</h3><span class="hint">optional</span></div>' + bagOpt + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Sweetness</h3></div><div class="opts">' + sweetOpts + "</div></div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Ice</h3></div><div class="opts">' + iceOpts + "</div></div>" +
       '<div class="sticky-cta"><button type="button" class="btn split" id="placeBtn">' +
@@ -375,6 +503,7 @@
             if (a === "base") on = cfg.base === k;
             if (a === "addon") on = cfg.addons.indexOf(k) > -1;
             if (a === "size") on = cfg.size === k;
+            if (a === "bag") on = !!cfg.bag;
             if (a === "sweet") on = cfg.sweetness === k;
             if (a === "ice") on = cfg.ice === k;
             b.classList.toggle("sel", on);
@@ -382,7 +511,7 @@
           });
           var fh = el.querySelector("#fruitHint");
           if (fh) fh.textContent = cfg.fruits.length + " of " + M.maxFruits + " picked";
-          el.querySelector("#ctaPrice").textContent = "HK$" + priceOf(cfg.size, cfg.addons.length);
+          el.querySelector("#ctaPrice").textContent = "HK$" + priceOf(cfg.size, cfg.addons.length, false, cfg.bag);
         }
         el.addEventListener("click", function (e) {
           var b = e.target.closest("[data-act]");
@@ -398,6 +527,7 @@
             if (j > -1) cfg.addons.splice(j, 1);
             else { if (cfg.addons.length >= M.maxAddons) cfg.addons.shift(); cfg.addons.push(k); }
           } else if (a === "size") cfg.size = k;
+          else if (a === "bag") cfg.bag = !cfg.bag;
           else if (a === "sweet") cfg.sweetness = k;
           else if (a === "ice") cfg.ice = k;
           else return;
@@ -425,13 +555,7 @@
     var cfg = state.cfg;
     var n = cfg.addons.length;
     var photo = photoOf(cfg);
-    var summary = (function () {
-      var fr = cfg.fruits.map(function (k) { return fruit(k).name.toLowerCase(); });
-      var s = fr.length === 2 ? fr[0] + " and " + fr[1] : fr[0] || "no fruit";
-      var b = cfg.base ? base(cfg.base).name.toLowerCase() : "no base";
-      s += " with " + b + ", " + sweetLabel(cfg.sweetness) + ", " + iceLabel(cfg.ice);
-      return s;
-    })();
+    var summary = buildSummary(cfg);
     show(
       '<h2 class="h2 display">Your order</h2>' +
       '<div class="review-card">' +
@@ -447,30 +571,32 @@
           esc(s.name) + " " + s.oz + " oz</button>";
       }).join("") + "</div></div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Extras</h3><span class="hint">first extra free, then HK$5 each</span></div>' +
-      '<div class="opts">' + M.addons.map(function (a) {
+      '<div class="opts">' + sortedAddons().map(function (a) {
         return '<button type="button" class="opt" data-act="addon" data-key="' + a.key + '" aria-pressed="false">' +
-          esc(a.name) + "</button>";
-      }).join("") + "</div></div>" +
+          esc(a.name) + popMini(a.key) + "</button>";
+      }).join("") + "</div>" + surveyNote() + "</div>" +
+      '<div class="sect"><div class="hd"><h3 class="display">Takeaway</h3><span class="hint">optional</span></div>' +
+      '<div class="opts"><button type="button" class="opt" data-act="bag" data-key="bag" aria-pressed="false">' + esc(M.bag.name) + " +HK$" + M.bag.price + "</button></div></div>" +
       '<div class="total-row"><span class="tl">Total<small id="totNote">CUHK student-ID price</small></span>' +
-      '<span class="price big" id="rvTotal">HK$' + priceOf(cfg.size, n, state.walkIn) + "</span></div>" +
+      '<span class="price big" id="rvTotal">HK$' + priceOf(cfg.size, n, state.walkIn, cfg.bag) + "</span></div>" +
       '<button type="button" class="switch-row" id="walkIn" role="switch" aria-checked="' + state.walkIn + '">' +
       '<span class="body"><span class="t1">Not a CUHK student?</span>' +
-      '<span class="t2">Walk-in price HK$' + priceOf(cfg.size, n, true) + "</span></span>" +
+      '<span class="t2">Walk-in price HK$' + priceOf(cfg.size, n, true, cfg.bag) + "</span></span>" +
       '<span class="switch"></span></button>' +
-      '<p class="me-note">Pay at the cart when you collect — cash or Octopus.</p>' +
+      '<p class="me-note">Pay at the counter when you collect — cash or Octopus.</p>' +
       '<div class="sticky-cta"><button type="button" class="btn" id="placeBtn"' + (state.reviewName.trim() ? "" : " disabled") + ">Place order</button></div>",
       dir,
       function (el) {
         function sync() {
           el.querySelectorAll("[data-act]").forEach(function (b) {
-            var on = b.dataset.act === "size" ? cfg.size === b.dataset.key : cfg.addons.indexOf(b.dataset.key) > -1;
+            var on = b.dataset.act === "size" ? cfg.size === b.dataset.key : b.dataset.act === "bag" ? !!cfg.bag : cfg.addons.indexOf(b.dataset.key) > -1;
             b.classList.toggle("sel", on);
             b.setAttribute("aria-pressed", on);
           });
-          var total = priceOf(cfg.size, cfg.addons.length, state.walkIn);
+          var total = priceOf(cfg.size, cfg.addons.length, state.walkIn, cfg.bag);
           el.querySelector("#rvTotal").textContent = "HK$" + total;
           el.querySelector("#totNote").textContent = state.walkIn ? "Walk-in price" : "CUHK student-ID price";
-          el.querySelector("#walkIn .t2").textContent = "Walk-in price HK$" + priceOf(cfg.size, cfg.addons.length, true);
+          el.querySelector("#walkIn .t2").textContent = "Walk-in price HK$" + priceOf(cfg.size, cfg.addons.length, true, cfg.bag);
           el.querySelector("#walkIn").setAttribute("aria-checked", String(state.walkIn));
           el.querySelector("#placeBtn").disabled = !state.reviewName.trim();
         }
@@ -480,6 +606,7 @@
           var b = e.target.closest("[data-act]");
           if (!b) return;
           if (b.dataset.act === "size") cfg.size = b.dataset.key;
+          else if (b.dataset.act === "bag") cfg.bag = !cfg.bag;
           else if (b.dataset.act === "addon") {
             var j = cfg.addons.indexOf(b.dataset.key);
             if (j > -1) cfg.addons.splice(j, 1);
@@ -512,11 +639,11 @@
     var btn = current.querySelector("#placeBtn");
     if (btn) btn.disabled = true;
 
-    var price = priceOf(cfg.size, cfg.addons.length, state.walkIn);
+    var price = priceOf(cfg.size, cfg.addons.length, state.walkIn, cfg.bag);
     var item = {
       drinkName: cfg.name, fruits: cfg.fruits.slice(0, M.maxFruits), base: cfg.base,
       addons: cfg.addons.slice(0, M.maxAddons), size: cfg.size,
-      sweetness: cfg.sweetness, ice: cfg.ice, qty: 1, price: price
+      sweetness: cfg.sweetness, ice: cfg.ice, bag: !!cfg.bag, qty: 1, price: price
     };
     var payload = {
       name: name,
@@ -524,10 +651,12 @@
       price: price, drinkName: item.drinkName, items: [item]
     };
     var minWait = new Promise(function (r) { setTimeout(r, 600); });
-    Promise.all([
-      window.CueOrders.submit(payload).catch(function () { return { ok: true, where: "local", order: payload }; }),
-      minWait
-    ]).then(function (r) {
+    // In demo mode nothing leaves this page and nothing is stored: skip CueOrders.submit
+    // (it writes to localStorage and, when linked, to the relay) and answer locally.
+    var send = DEMO
+      ? Promise.resolve({ ok: true, where: "demo", order: { id: "o" + Date.now().toString(36), at: new Date().toISOString() } })
+      : window.CueOrders.submit(payload).catch(function () { return { ok: true, where: "local", order: payload }; });
+    Promise.all([send, minWait]).then(function (r) {
       state.placing = false;
       var res = r[0] || {}, o = res.order || payload;
       var id = o.id || ("o" + Date.now().toString(36));
@@ -540,11 +669,20 @@
         price: price, walkIn: !!state.walkIn,
         status: "received", at: o.at || new Date().toISOString(), where: res.where || "local"
       };
-      set(ORDER_KEY, JSON.stringify(state.order));
+      if (!DEMO) { set(ORDER_KEY, JSON.stringify(state.order)); putHistory(state.order); }
       state.cfg = null;
       setTab("order");
       startWatch();
+      if (DEMO) demoMakeLater(id, 1500);
     });
+  }
+
+  // Demo only: flip the tracker to "making" a beat after the order lands (the live
+  // status normally arrives over the relay). Nothing about this touches storage.
+  function demoMakeLater(id, ms) {
+    setTimeout(function () {
+      if (DEMO && state.order && state.order.id === id) setOrderStatus("making");
+    }, ms);
   }
 
   var watchHandle = null;
@@ -556,73 +694,233 @@
   function setOrderStatus(s) {
     if (!state.order || state.order.status === s) return;
     state.order.status = s;
-    set(ORDER_KEY, JSON.stringify(state.order));
+    if (!DEMO) { set(ORDER_KEY, JSON.stringify(state.order)); putHistory(state.order); }
     if (s === "ready") readyAlert();
-    if (state.tab === "order") renderOrder("fade");
+    if (state.tab === "order") renderOrders("fade");
     syncBadge();
   }
 
+  // How full the status cup sits for each stage (decorative, aria-hidden).
+  var CUP_FILL = { received: 0.34, making: 0.67, ready: 1, picked: 1 };
+  var trackerIcons = {
+    received: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21Z"/><path d="M9 8.5h6M9 12.5h6"/></svg>',
+    making: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 7.5h13L17 21H7L5.5 7.5Z"/><path d="M4.5 4.5h15"/><path d="M13.5 4.5 15.5 2"/><path d="M8.5 13h6.5"/></svg>',
+    ready: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a5 5 0 0 1 5 5v3.5l1.8 3H5.2l1.8-3V9a5 5 0 0 1 5-5Z"/><path d="M10.4 19.5a1.8 1.8 0 0 0 3.2 0"/></svg>'
+  };
+  // The status steps as a bold vertical timeline: filled dots behind, active dot pulsing.
   function trackerHTML(status) {
-    var steps = ["Order received", "Being blended", "Ready for pickup"];
-    var idx = status === "ready" ? 2 : status === "making" ? 1 : 0;
-    return '<ol class="tracker">' + steps.map(function (t, i) {
+    var steps = [
+      { t: "Received", d: "We have your order", icon: trackerIcons.received },
+      { t: "Making", d: "Your smoothie is being blended", icon: trackerIcons.making },
+      { t: "Ready for pickup", d: "Collect at the CUE counter", icon: trackerIcons.ready }
+    ];
+    var idx = status === "picked" ? 3 : status === "ready" ? 2 : status === "making" ? 1 : 0;
+    return '<ol class="timeline">' + steps.map(function (s, i) {
       var cls = i < idx ? "done" : i === idx ? "on" : "";
-      return '<li class="step ' + cls + '"' + (i === idx ? ' aria-current="step"' : "") + ">" +
-        '<span class="dot"></span><span class="lbl">' + t + "</span></li>";
+      return '<li class="tstep ' + cls + '"' + (i === idx ? ' aria-current="step"' : "") + ">" +
+        '<span class="t-ico" aria-hidden="true">' + s.icon + "</span>" +
+        '<span class="t-body"><span class="t-lbl">' + s.t + '</span><span class="t-sub">' + s.d + "</span></span></li>";
     }).join("") + "</ol>";
   }
   function askNotifyHTML() {
+    if (DEMO) return "";      // the demo playback should not ask about real notifications
     if (!state.order || state.order.status === "ready") return "";
     if (!window.Notification || Notification.permission !== "default" || get(ASKED_KEY)) return "";
     return '<div class="notice-strip" id="notifyStrip"><span>Want a note when it is ready?</span>' +
       '<span class="acts"><button type="button" class="lnk" id="notifyYes">Enable</button>' +
       '<button type="button" class="lnk" id="notifyNo">Not now</button></span></div>';
   }
-  function renderOrder(dir) {
-    var o = state.order;
-    if (!o) {
-      show('<h2 class="h2 display">Order</h2>' +
-        '<p class="empty">No order right now.<br>One drink per person for now — it shows up here.</p>' +
-        '<button type="button" class="btn" id="toMenu" style="display:flex;margin:8px auto 0">See the menu</button>',
-        dir,
-        function (el) {
-          el.addEventListener("click", function (e) { if (e.target.closest("#toMenu")) setTab("menu"); });
-        });
-      return;
-    }
-    var extras = o.addons.map(function (k) { var a = addon(k); return a ? a.fancy : k; });
+  // Mini CUE cup (shared/art.js) for the ticket stub. The liquid level follows the order
+  // status through the --sip variable on the wrapper (empty page 0, ready 1).
+  function cupArtHTML(o) {
+    if (!window.CueArt || !CueArt.cup) return "";
+    try {
+      var c = fruitColors(o.fruits);
+      return CueArt.cup({ colorA: c.colorA, colorB: c.colorB });
+    } catch (e) { return ""; }
+  }
+  function renderOrder(dir, entry, tail) {
+    // A history entry can be shown read-only; the current order stays the live one.
+    // tail: HTML placed under the ticket (the merged Orders tab adds its "Past orders" here).
+    var o = entry && state.order && entry.id === state.order.id ? state.order : (entry || state.order);
+    var live = !!(o && state.order && o.id === state.order.id);
+    if (!o) return false;                 // the Orders tab draws the friendly empty state itself
+    var addons = o.addons || [];
+    var sz = size(o.size) || { name: o.size || "", oz: "" };
+    var code = o.code || shortCode(o.id);
+    var extras = addons.map(function (k) { var a = addon(k); return a ? a.fancy : k; });
     var linked = window.CueOrders && CueOrders.linked();
-    show(
-      '<h2 class="h2 display">Order</h2>' +
-      '<div class="status-card">' +
-        '<div class="stub"><div class="lbl">Pickup number</div><div class="num">1</div>' +
-        '<div class="code">Code ' + esc(o.code) + '</div><div class="who">for ' + esc(o.name) + "</div></div>" +
-        '<div class="receipt">' +
+    var chip = o.status === "picked" ? "Picked up" : o.status === "ready" ? "Ready for pickup" : "Order in progress";
+    // Paper ticket: cream stub with the big pickup number + status chip, a tear line, then the receipt.
+    var ticket =
+      '<div class="ticket" data-status="' + esc(o.status) + '">' +
+        '<div class="tk-stub">' +
+          '<div class="tk-main">' +
+            '<div class="tk-top"><span class="tk-store">' + esc(STORE.line) + "</span>" + chipHTML(o.status) + "</div>" +
+            '<span class="tk-label">Pickup</span>' +
+            '<span class="tk-num">1</span>' +
+            '<span class="tk-code">Code ' + esc(code) + '</span>' +
+            '<span class="tk-who">for ' + esc(o.name) + "</span>" +
+          "</div>" +
+          (cupArtHTML(o) ? '<span class="tk-cup" style="--sip:' + (CUP_FILL[o.status] == null ? 1 : CUP_FILL[o.status]) + '" role="img" aria-label="Blender progress: ' + esc(chip.toLowerCase()) + '">' + cupArtHTML(o) + "</span>" : "") +
+        "</div>" +
+        '<div class="tk-tear" aria-hidden="true"></div>' +
+        '<div class="tk-lines">' +
           '<div class="ln"><span>' + esc(o.drinkName) + "</span><span>HK$" + o.price + "</span></div>" +
-          '<div class="ln"><span>' + esc(size(o.size).name) + " " + size(o.size).oz + " oz</span><span>" +
+          '<div class="ln"><span>' + esc(sz.name) + (sz.oz ? " " + sz.oz + " oz" : "") + "</span><span>" +
             (o.walkIn ? "walk-in" : "CUHK ID price") + "</span></div>" +
           '<div class="ln"><span>' + (extras.length ? esc(extras.join(", ")) : "No extras") + "</span><span>" +
-            (o.addons.length ? o.addons.length + " of " + M.maxAddons : "") + "</span></div>" +
+            (addons.length ? addons.length + " of " + M.maxAddons : "") + "</span></div>" +
         "</div>" +
-      "</div>" +
-      '<p class="status-head">' + (o.status === "ready" ? "Ready for pickup" : "Order in progress") + "</p>" +
+      "</div>";
+    var eta = o.status === "received" || o.status === "making"
+      ? '<p class="eta"><i aria-hidden="true">' + ICON.clock + "</i><span>Ready in <b>about 4 min</b></span>" +
+        '<span class="eta-demo">demo estimate</span></p>'
+      : "";
+    var pickupCard = '<div class="pickup-card">' + ICON.pin +
+      '<span class="pbody"><span class="t1">Pick up at the YIA counter, ground floor</span>' +
+      '<span class="t2">Say your name and code · ' + esc(STORE.hours) + "</span></span></div>";
+    show(
+      '<h2 class="h2 display">' + (tail ? "Orders" : "Order") + "</h2>" +
+      ticket +
+      eta +
       trackerHTML(o.status) +
-      (linked ? "" : '<p class="me-note">Live updates are off. Open this page from the QR on the slide to follow along.</p>') +
-      askNotifyHTML(),
+      pickupCard +
+      (live ? (linked || DEMO ? "" : '<p class="me-note">Live updates are off. Open this page from the QR on the slide to follow along.</p>') + askNotifyHTML() : "") +
+      (tail || ""),
       dir,
       function (el) {
+        var rerender = function () { tail ? renderOrders("fade") : renderOrder("fade"); };
         el.addEventListener("click", function (e) {
           if (e.target.closest("#notifyYes")) {
             set(ASKED_KEY, "1");
             if (window.Notification && Notification.requestPermission) {
-              Notification.requestPermission().then(function () { renderOrder("fade"); });
+              Notification.requestPermission().then(rerender);
             }
             return;
           }
-          if (e.target.closest("#notifyNo")) { set(ASKED_KEY, "1"); renderOrder("fade"); }
+          if (e.target.closest("#notifyNo")) { set(ASKED_KEY, "1"); rerender(); }
         });
+        if (tail) bindPast(el);
       }
     );
+  }
+
+  // ---------- Orders tab (current ticket on top, past orders below) ----------
+  // The old "Order" and "Orders" tabs merged here. The ticket markup is untouched;
+  // the past-orders half reuses the same history data and render functions.
+  function pastTailHTML(excludeId) {
+    var list = loadHistory().filter(function (e) { return !excludeId || e.id !== excludeId; });
+    return '<h3 class="sec-head display">Past orders</h3>' + (list.length
+      ? '<div class="hist-list">' + list.map(histCard).join("") + "</div>" +
+        '<p class="me-note">History is kept on this device. The newest 20 orders stay here.</p>'
+      : '<p class="empty">No past orders yet. Your first order will show up here.</p>');
+  }
+  function openPast(card) {
+    var list = loadHistory();
+    var i = findHistory(list, card.dataset.hist);
+    if (i < 0) return;
+    setBack(function () { renderOrders("pop"); });
+    renderOrder("push", list[i]);
+  }
+  function bindPast(el) {
+    el.addEventListener("click", function (e) {
+      var pick = e.target.closest("[data-pick]");
+      if (pick) { markPicked(pick.dataset.pick); return; }
+      var card = e.target.closest("[data-hist]");
+      if (card) openPast(card);
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest("[data-hist]");
+      if (card) { e.preventDefault(); openPast(card); }
+    });
+  }
+  function renderOrders(dir) {
+    var o = state.order;
+    if (o) { renderOrder(dir, null, pastTailHTML(o.id)); return; }
+    var list = loadHistory();
+    var emptyState =
+      '<div class="orders-empty">' +
+        '<svg class="oe-cup" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<path d="M13 17h22l-2.6 21.2a3 3 0 0 1-3 2.8H18.6a3 3 0 0 1-3-2.8Z"/>' +
+          '<path d="M12 17h24"/>' +
+          '<path d="M25 17 30 4" stroke="#B83A32"/>' +
+          '<path d="M18 24h12M18 29h9"/>' +
+        "</svg>" +
+        '<p class="oe-title display">No order on the way</p>' +
+        '<p class="oe-sub">One drink per person for now — your blend shows up here with live status.</p>' +
+        '<div class="oe-acts">' +
+          '<button type="button" class="btn" id="toMenu">See the menu</button>' +
+          '<button type="button" class="btn ghost" id="oeHome">' + ICON.home + "Home</button>" +
+        "</div>" +
+      "</div>";
+    var past =
+      '<h3 class="sec-head display">Past orders</h3>' + (list.length
+        ? '<div class="hist-list">' + list.map(histCard).join("") + "</div>" +
+          '<p class="me-note">History is kept on this device. The newest 20 orders stay here.</p>'
+        : '<p class="empty">No past orders yet. Your first order will show up here.</p>');
+    show('<h2 class="h2 display">Orders</h2>' + emptyState + past, dir, function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.target.closest("#toMenu")) return setTab("menu");
+        if (e.target.closest("#oeHome")) return setTab("home");
+        var pick = e.target.closest("[data-pick]");
+        if (pick) { markPicked(pick.dataset.pick); return; }
+        var card = e.target.closest("[data-hist]");
+        if (card) openPast(card);
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var card = e.target.closest("[data-hist]");
+        if (card) { e.preventDefault(); openPast(card); }
+      });
+    });
+  }
+
+  // ---------- order history ----------
+  function histThumb(entry) {
+    var C = window.CONTENT, src = null;
+    if (C && typeof C.drinkProduct === "function") {
+      try { src = C.drinkProduct(entry); } catch (e) { src = null; }
+    }
+    if (!src && C && typeof C.drinkImage === "function") {
+      try { src = C.drinkImage({ drinkName: entry.drinkName }); } catch (e) { src = null; }
+    }
+    if (!src || typeof src !== "string") src = "assets/img/cue-logo.png";
+    if (src === "assets/img/cue-logo.png") {
+      return '<span class="thumb ph" aria-hidden="true"><img src="../' + src + '" alt=""></span>';
+    }
+    return '<span class="thumb"><img src="../' + src + '" alt=""></span>';
+  }
+  function chipHTML(status) {
+    var map = { received: "Received", making: "Making", ready: "Ready for pickup", picked: "Picked up" };
+    return '<span class="chip ' + esc(status) + '">' + (map[status] || String(status)) + "</span>";
+  }
+  function fmtWhen(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    var midnight = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((midnight(new Date()) - midnight(d)) / 86400000);
+    if (diff === 0) return "Today " + hm;
+    if (diff === 1) return "Yesterday " + hm;
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return d.getDate() + " " + months[d.getMonth()] + " " + hm;
+  }
+  function histCard(entry) {
+    var when = fmtWhen(entry.at);
+    return '<div class="hist-card" role="button" tabindex="0" data-hist="' + esc(entry.id) + '" aria-label="Order from ' +
+      (when || "earlier") + '">' +
+      histThumb(entry) +
+      '<span class="body"><span class="line1"><span class="nm">' + esc(entry.drinkName) + "</span>" +
+      '<span class="price">HK$' + esc(entry.price) + '</span></span>' +
+      '<span class="meta">' + esc(entry.name || "") + (when ? (entry.name ? " · " : "") + esc(when) : "") + "</span>" +
+      '<span class="ds">' + esc(entry.summary || "") + "</span>" +
+      (entry.status === "ready"
+        ? '<button type="button" class="btn ghost pick" data-pick="' + esc(entry.id) + '">Mark as picked up</button>'
+        : "") +
+      "</span>" + chipHTML(entry.status) + "</div>";
   }
 
   function chime() {
@@ -650,7 +948,7 @@
     host.innerHTML =
       '<div class="ready-card" role="alertdialog" aria-modal="true" aria-label="Your smoothie is ready">' +
       '<h2 class="display">Your smoothie is ready</h2>' +
-      '<p class="rs">Collect at the YIA cart</p>' +
+      '<p class="rs">Collect at the CUE counter</p>' +
       '<div class="rcode"><span class="lbl">Code</span><span class="num">' + esc(o.code) + "</span>" +
       '<span class="who">Order #1 for ' + esc(o.name) + "</span></div>" +
       '<button type="button" class="btn" id="readyOk">Got it</button></div>';
@@ -665,30 +963,49 @@
     if (navigator.vibrate) try { navigator.vibrate([120, 60, 180]); } catch (e) {}
     chime();
     if (window.Notification && Notification.permission === "granted") {
-      try { new Notification("Your CUE is ready", { body: "Collect at the YIA cart — code " + o.code }); } catch (e) {}
+      try { new Notification("Your CUE is ready", { body: "Collect at the CUE counter — code " + o.code }); } catch (e) {}
     }
   }
 
   // ---------- me ----------
-  function naRow(title, sub) {
-    return '<div class="me-row na" aria-disabled="true"><span class="body">' + esc(title) +
-      (sub ? '<span class="sub">' + esc(sub) + "</span>" : "") +
-      '</span><span class="pill">Not available yet</span></div>';
+  var LOGO_IMG = '<img src="../assets/img/cue-logo.png" alt="" onerror="this.style.display=\'none\'">';
+  function avatarHTML(name) {
+    var v = (name || "").trim();
+    return v ? '<span class="letter">' + esc(v.charAt(0).toUpperCase()) + "</span>" : LOGO_IMG;
   }
   function renderMe(dir) {
     var on = window.CueOrders && CueOrders.linked();
     var room = window.CueOrders ? CueOrders.joinRoom() : "";
+    var saved = loadName();
     show(
       '<h2 class="h2 display">Me</h2>' +
-      '<div class="name-field me-field"><label for="meName">Name on your tickets</label>' +
-      '<p class="req">Saved on this device.</p>' +
-      '<input id="meName" maxlength="24" autocomplete="off" placeholder="e.g. Wing" value="' + esc(loadName()) + '"></div>' +
-      '<a class="me-row" href="../index.html">' + ICON.home +
-      '<span class="body">Back to CUE site<span class="sub">The pitch site and the big deck</span></span></a>' +
-      naRow("Payments", "Pay at the cart for now") +
-      naRow("Order history") +
-      naRow("Notification settings") +
-      naRow("Loyalty and rewards") +
+      '<div class="me-profile">' +
+        '<span class="avatar" id="meAvatar" aria-hidden="true">' + avatarHTML(saved) + "</span>" +
+        '<span class="me-prof-body">' +
+          '<label class="prof-lbl" for="meName">Name on your tickets</label>' +
+          '<span class="name-edit">' +
+            '<input id="meName" maxlength="24" autocomplete="off" placeholder="e.g. Wing" value="' + esc(saved) + '">' +
+            '<button type="button" class="name-ok" id="meNameOk" aria-label="Save name">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>' +
+            "</button>" +
+          "</span>" +
+          '<span class="req">Saved on this device</span>' +
+        "</span>" +
+      "</div>" +
+      '<a class="me-site" href="../index.html">' + ICON.home +
+        '<span class="body"><span class="t1">Back to the CUE site</span>' +
+        '<span class="t2">The pitch site and the big deck</span></span></a>' +
+      '<h3 class="me-grouph">Your orders</h3>' +
+      '<button type="button" class="me-row" id="histRow">' + ICON.receipt +
+        '<span class="body">Order history<span class="sub">Past orders on this device</span></span>' +
+        '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>' +
+      '<div class="soon-block">' +
+        '<h3 class="me-grouph">Coming soon</h3>' +
+        '<div class="soon">' +
+          '<span class="pill">Payments</span><span class="pill">Notifications</span><span class="pill">Loyalty and rewards</span>' +
+          '<span class="soon-note">Pay at the counter for now — cash or Octopus.</span>' +
+        "</div>" +
+      "</div>" +
       '<details class="dev"><summary>Developer options</summary><div class="dev-body">' +
         '<div class="me-row"><span class="body">Stage connection<span class="sub">' +
           (on ? "Linked: orders go to the big screen" : "Not linked to a stage screen") + "</span></span>" +
@@ -702,11 +1019,31 @@
       dir,
       function (el) {
         var nameIn = el.querySelector("#meName");
+        var okBtn = el.querySelector("#meNameOk");
+        function syncAvatar() {
+          var a = el.querySelector("#meAvatar");
+          if (a) a.innerHTML = avatarHTML(nameIn.value);
+        }
+        function saveName() {
+          var v = nameIn.value.trim();
+          nameIn.value = v;                                  // keep the trimmed value in the field
+          state.reviewName = v;
+          set(NAME_KEY, v || null);                          // same key + logic as before
+          syncAvatar();
+          okBtn.classList.add("did");                        // a beat of confirmation, then back
+          window.setTimeout(function () { okBtn.classList.remove("did"); }, 1200);
+        }
         nameIn.addEventListener("input", function () {
           state.reviewName = nameIn.value;
           set(NAME_KEY, nameIn.value.trim() || null);
+          syncAvatar();
         });
+        nameIn.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); saveName(); }
+        });
+        if (okBtn) okBtn.addEventListener("click", saveName);
         el.addEventListener("click", function (e) {
+          if (e.target.closest("#histRow")) return setTab("order");
           if (e.target.closest("#markReady")) return setOrderStatus("ready");
           if (e.target.closest("#resetOrder")) {
             if (watchHandle) { try { watchHandle.close(); } catch (err) {} watchHandle = null; }
@@ -751,12 +1088,43 @@
 
   // ---------- boot ----------
   $("#topBack").addEventListener("click", function () { if (backFn) backFn(); });
+  // ---------- chat (Help): Cuethie, the offline demo helper ----------
+  // mount({ app: true }) puts the chat INSIDE the phone frame (.phone) and hides the
+  // floating button; the header's Help link (#topHelp) is the only entry point.
+  if (window.CueChat) {
+    window.CueChat.mount({ app: true });
+    var topHelp = $("#topHelp");
+    if (topHelp) topHelp.addEventListener("click", function () { window.CueChat.open(); });
+  }
+  // The location chip in the top bar opens the store info sheet (it moved here from the home screen).
+  var locChip = $("#storeChip");
+  if (locChip) locChip.addEventListener("click", function () { openStore(); });
   $("#tabs").addEventListener("click", function (e) {
     var t = e.target.closest(".tab");
     if (t) setTab(t.dataset.tab);
   });
-  state.reviewName = loadName();
+  state.reviewName = DEMO ? "Alex" : loadName();           // demo: a name is ready, no typing needed
+  if (state.order && findHistory(loadHistory(), state.order.id) < 0) putHistory(state.order); // backfill old saves
   syncBadge();
   setTab("home");
   if (state.order) startWatch();   // a reload keeps the order and follows it again
+
+  // ---------- demo hooks (deck slide 18 drives these) ----------
+  // The slide resets the app between runs and forces the tracker forward in print/PDF mode.
+  window.CueAppDemo = {
+    active: function () { return DEMO; },
+    reset: function () {
+      if (!DEMO) return false;
+      if (watchHandle) { try { watchHandle.close(); } catch (e) {} watchHandle = null; }
+      state.order = null; state.cfg = null; state.placing = false; state.walkIn = false;
+      state.reviewName = "Alex"; state.q = "";
+      var host = $("#readyHost");
+      host.classList.remove("open"); host.hidden = true; host.innerHTML = "";
+      closeSheet();
+      syncBadge();
+      setTab("home");
+      return true;
+    },
+    status: function (s) { if (DEMO && (s === "making" || s === "ready")) setOrderStatus(s); }
+  };
 })();

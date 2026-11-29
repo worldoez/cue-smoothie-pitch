@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CUE — Our story</title>
-<meta name="description" content="Why two CUHK students are opening a smoothie cart at YIA: the survey behind the menu, the pricing, the promotions, and the A/B test that will tell us if the idea works.">
+<meta name="description" content="How a class survey of CUHK students shaped the CUE menu, prices and pickup counter at YIA, and the one test we will run before committing.">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -13,17 +13,25 @@
 <main id="top">
   <section class="story-head" aria-label="Our story">
     <div class="wrap">
-      <h1 class="display story-title">Our story</h1>
-      <p class="lede">Two students, one survey of 55 answers, and a cart that fills a gap on campus.</p>
-      <nav class="story-nav" aria-label="Section index">
-        <a href="#why">Why smoothies</a>
+      <div class="story-head-inner">
+        <div>
+          <h1 class="display story-title">Our story</h1>
+          <p class="lede">One survey of 55 students, and the choices it led us to.</p>
+        </div>
+        <figure class="story-head-media">
+          <img class="framed" loading="lazy" src="../assets/img/hub/bundle-poster.jpg"
+               alt="Two students laughing over CUE smoothies at a table">
+        </figure>
+      </div>
+      <nav class="story-nav story-head-bottom" aria-label="Section index">
+        <a href="#why">Why a smoothie</a>
         <a href="#gap">The gap</a>
         <a href="#how">How we found out</a>
-        <a href="#price">Price</a>
+        <a href="#choices">What we chose</a>
         <a href="#promo">Promotion</a>
         <a href="#test">Our test</a>
         <a href="#better">What we would do better</a>
-        <a href="#conclusions">Conclusions</a>
+        <a href="#conclusions">Where that leaves us</a>
       </nav>
     </div>
   </section>
@@ -32,21 +40,21 @@
 
     <section class="story-sec" id="why">
       <div class="wrap story-sec-grid">
-        <h2>Why smoothies</h2>
+        <h2>Why a smoothie</h2>
         <div>
-          <p>We are university students with limited time, and we thought about what every one of us consumes every day: food and beverage.</p>
-          <p>So we ran a concise campus sample, at CUHK, and asked the campus what a drink stand should be.</p>
+          <p>We are university students with little spare time, and the one thing every one of us buys is a drink. That made CUHK itself our sample: a small, reachable campus that includes everyone reading this.</p>
+          <p>The idea of a base plus extras came from Booster Juice, the Canadian chain that sells fresh smoothies with add-ins. We kept the idea and made the menu, the prices and the name our own.</p>
         </div>
       </div>
     </section>
 
     <section class="story-sec" id="gap">
       <div class="wrap story-sec-grid">
-        <h2>The gap</h2>
+        <h2>The gap on campus</h2>
         <div>
-          <p>Competing campus beverage services such as Cafe Tolo, CC Kunkle and UC Boba are widely used — but the most popular options are non-specialist canteen drinks and vending machines. Specialist drinks are not making enough impact.</p>
-          <p>CUE fills that gap: a specialist smoothie that fits the rise in health consciousness and student budgets.</p>
-          <p class="story-aside">The challenge: canteen drinks are cheap add-ons to meals and always convenient. So CUE must be fairly priced for its quality, and highly convenient in place and time.</p>
+          <p>Students told us where they buy drinks. Plain canteen drinks (<strong id="statCanteen"></strong>) and vending machines (<strong id="statVending"></strong>) lead by a long way. Specialist drinks from UC Boba, Cafe Tolo and CC Kunkle trail far behind.</p>
+          <p>That does not mean nobody wants a specialist drink. It means none of them has made a big enough mark on campus. A fresh smoothie can.</p>
+          <p class="story-aside">The catch: canteen and vending drinks are cheap with a meal and always close. To compete, CUE has to be fairly priced for its quality and just as easy to reach, in place and in time.</p>
         </div>
       </div>
     </section>
@@ -56,52 +64,64 @@
         <h2>How we found out</h2>
         <div>
           <div class="stat-row">
-            <div class="story-stat"><p class="story-num display" id="statRaw"></p><p class="story-cap">raw responses</p></div>
-            <div class="story-stat"><p class="story-num display" id="statUsable"></p><p class="story-cap">usable after cleaning</p></div>
+            <div class="story-stat"><p class="story-num display" id="statRaw"></p><p class="story-cap">answers came in</p></div>
+            <div class="story-stat"><p class="story-num display" id="statUsable"></p><p class="story-cap">were clean enough to use</p></div>
           </div>
-          <p>First an <strong>exploratory</strong> interview: a student who buys a drink at least once a day (fruit tea) walked us through habits, priorities and pain points — health and queueing — and what they think of smoothies.</p>
-          <p>Then a <strong>conclusive descriptive</strong> survey, designed from that interview and sent to peers: <span id="statRawInline"></span> raw responses, <span id="statUsableInline"></span> usable after cleaning.</p>
-          <p>The main keywords in the free answers were <strong>price</strong>, <strong>location and convenience</strong> and <strong>taste</strong> — with health a major concern.</p>
+          <p>We started with two interviews. One was with a student who buys a drink on campus every day, usually fruit tea. The other was with an exchange student, about healthy drinks. We asked about habits, priorities, pain points like queues and sugar, and then about smoothies.</p>
+          <p>Those interviews wrote a 27-question survey. We shared it with friends and group chats, which makes it a convenience sample: quick and cheap, but not random. We read the results as a strong first signal, not proof.</p>
+          <p>Cleaning removed 5 answers from people who are rarely on campus, 1 duplicate and 11 that failed a hidden attention check. In the free answers, <strong>price</strong>, <strong>taste</strong> and <strong>location</strong> came up most. Health mattered, but less often.</p>
         </div>
       </div>
     </section>
 
-    <section class="story-sec" id="price">
+    <section class="story-sec" id="who">
       <div class="wrap story-sec-grid">
-        <h2>Price</h2>
+        <h2>What students want, and who we serve</h2>
         <div>
           <div class="stat-row">
-            <div class="story-stat"><p class="story-num display" id="statSpend"></p><p class="story-cap">median usual spend on a canteen or vending drink</p></div>
-            <div class="story-stat"><p class="story-num display" id="statWtp"></p><p class="story-cap">median max for a smoothie plus one extra</p></div>
-            <div class="story-stat"><p class="story-num display" id="statAbove"></p><p class="story-cap">would pay above their usual spend</p></div>
+            <div class="story-stat"><p class="story-num display" id="statTaste"></p><p class="story-cap">of 100 points went to taste, the top factor</p></div>
+            <div class="story-stat"><p class="story-num display" id="statPrice"></p><p class="story-cap">went to price, second</p></div>
+            <div class="story-stat"><p class="story-num display" id="statIntent"></p><p class="story-cap">say they would probably or definitely buy</p></div>
           </div>
-          <p>The gap between the two medians is the whole pricing problem, and the survey says there is room: <strong id="statAboveText"></strong> would pay more than their usual spend for a smoothie.</p>
-          <p class="story-aside">At the cart: bring your CUHK student ID for the lowest base price of <strong>HK$25</strong> for a Regular; walk-ins pay <strong>HK$28</strong>. Each size step adds to that (Large and XL, <span id="statSizes"></span>). The first extra is included, further extras are <strong>HK$5</strong> each.</p>
+          <p>We asked everyone to split 100 points across six things a drink must get right. Taste won clearly, so taste leads everything we say about CUE.</p>
+          <p>Grouping people by what they value gave three groups. The one we aim at most is the <strong>Fresh seekers</strong>: for them fresh fruit and a short wait both rank near the top, and they are the most likely to buy.</p>
+          <p class="story-aside">People say yes more often than they buy. For planning we use about 30%, not 69%, and we will check it with a real pop-up before committing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-sec" id="choices">
+      <div class="wrap story-sec-grid">
+        <h2>What we chose, and why</h2>
+        <div>
+          <table class="decide" id="decideTable"><tbody></tbody></table>
         </div>
       </div>
     </section>
 
     <section class="story-sec" id="promo">
       <div class="wrap story-sec-grid">
-        <h2>Promotion</h2>
+        <h2>Getting the word out</h2>
         <div>
-          <p><strong>The CUHK Buddy Bundle:</strong> buy 2, get 10 percent off. It is aimed at the two biggest occasions — hanging out with friends (<strong id="statFriends"></strong>) and the afternoon cool-down window (<strong id="statAfternoon"></strong>), which is why the bundle runs 14:00&ndash;17:00.</p>
-          <p><strong>A mobile web pre-ordering app:</strong> &ldquo;Skip the queue for your CUE&rdquo; — <strong id="statApp"></strong> of respondents agreed they would use it.</p>
-          <p><strong>On the ground:</strong> Instagram promos, and a modern lifestyle-cafe pickup vibe with smooth R&amp;B playing near YIA.</p>
+          <p><strong>Buddy Bundle.</strong> Buy 2, get 10% off, 14:00 to 17:00 with your CUHK ID. Hanging out with friends and having a treat are our two top occasions (<strong id="statFriends"></strong> each).</p>
+          <p><strong>Order ahead.</strong> Skip the queue, grab your CUE: a simple phone web page, no app to download. <strong id="statApp"></strong> said they would use it.</p>
+          <p><strong>Instagram and posters.</strong> Short, fruit-first, with the student price up front.</p>
         </div>
       </div>
     </section>
 
     <section class="story-sec story-dark dark on-dark" id="test">
       <div class="wrap story-sec-grid">
-        <h2>Our test</h2>
+        <h2>The one thing we will test</h2>
         <div>
-          <p>Before committing, we will A/B test the atmosphere at the YIA seating area for <strong>two weeks, 14:00&ndash;17:00</strong>:</p>
+          <p>The counter is the business. Next to it, we want to know if a small seating corner with a quiet playlist makes students stay and come back. We would rather test that than guess.</p>
           <ul class="story-list">
-            <li><strong>Control:</strong> cozy tables with campus ambient noise.</li>
-            <li><strong>Treatment:</strong> the same, plus a light instrumental / R&amp;B playlist at a low, study-friendly volume.</li>
+            <li><strong>Where and when:</strong> the YIA seats, 14:00 to 17:00, for two weeks.</li>
+            <li><strong>Version A:</strong> tables and campus noise. <strong>Version B:</strong> the same, plus a light instrumental playlist at a low volume.</li>
+            <li><strong>Fair swap:</strong> A runs Tue and Thu in week 1, B runs Mon, Wed and Fri. In week 2 they swap, so each gets five afternoons.</li>
+            <li><strong>Held constant:</strong> menu, prices, bundle and staffing.</li>
+            <li><strong>We measure:</strong> how long people stay, how many afternoon buyers sit down, and repeat visits and extras.</li>
           </ul>
-          <p>The menu, prices, bundle and staffing stay constant. We measure <strong>average dwell time</strong>, <strong>seat-conversion rate</strong> and <strong>repeat visits and add-on rate</strong>.</p>
         </div>
       </div>
     </section>
@@ -110,8 +130,9 @@
       <div class="wrap story-sec-grid">
         <h2>What we would do better</h2>
         <div>
-          <p><strong>Align the survey with the interview.</strong> We would add the texture and heaviness of the drink, and how hard it is to find a healthy drink on campus — both came up in the interview but not in the questionnaire.</p>
-          <p><strong>Sample better.</strong> Almost half of the respondents were year 3 students. With near-stratified sampling we would reach year 1 and 2 as well, and read the campus as a whole.</p>
+          <p><strong>Ask what the interviews raised.</strong> Texture and how heavy a drink feels, and how hard it is to find a healthy drink on campus, came up in the interviews but not in the survey.</p>
+          <p><strong>Hear from more years.</strong> Almost half of our answers came from Year 3 students. Next time we would recruit Year 1 and 2 students on purpose, with a quota sample.</p>
+          <p><strong>Check the costs.</strong> We set prices from what students would pay. We have no supplier quote yet, so confirming the margin at HK$25 comes first.</p>
         </div>
       </div>
     </section>
@@ -121,17 +142,18 @@
         <h2>Where that leaves us</h2>
         <div>
           <ul class="story-list">
-            <li>Lead the ads with <strong>taste</strong>, then freshness, less sugar, and online ordering.</li>
-            <li>Set up at <strong>YIA</strong>: it got the most votes (<strong id="statYia"></strong>) and is nearer the MTR station.</li>
-            <li><strong>Two thirds</strong> of respondents have never bought a smoothie — and most would buy on campus if the price is fair and the quality is good.</li>
+            <li>Lead with <strong>taste</strong>, then fresh fruit and less sugar, then ordering ahead.</li>
+            <li>Start with one counter at <strong>YIA</strong>. It narrowly led the vote (<strong id="statYia"></strong>, Central Campus <strong id="statCc"></strong>) and sits on the walk from University Station.</li>
+            <li>Three in four students have not bought a smoothie in the last three months. For most of them this would be new, and they told us fair price and good quality would bring them in.</li>
           </ul>
+          <p class="story-cta"><a class="btn" href="../order/index.html">Order ahead</a> <a class="ticket-link" href="menu.html">See the menu</a></p>
         </div>
       </div>
     </section>
-
   </article>
 </main>
 
+<script src="../content/brand.js"></script>
 <script src="../content/data.js"></script>
 <script src="../content/menu.js"></script>
 <script src="chrome.js"></script>

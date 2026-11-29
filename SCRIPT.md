@@ -92,29 +92,52 @@ Speaker notes reference the analysis outputs; where a figure was not available i
 - Sources: 02_shops_used.csv, 03_price_summary.csv (n = 55)
 - Animation: On entry the kicker and title slide in and the six shop bars draw (Canteens 78%, Vending machines 61%, UC bubble tea 31%, Tuck shops 22%, Café Tolo 20%, Kunkle (CC) 14%). Click 1: the three points slide in.
 
-## 7. Two interviews first
+## 7. Who we asked first
 - Stage: Water · Role: R2 · Time: 1:00
-- Kicker: Water: we started small
-- Title: Two interviews came first.
+- Kicker: Water: who we asked and how
+- Badge: STEP 1 · EXPLORATORY — Talk first, ask open questions, no numbers yet.
+- Title: Who we asked first.
 - Points:
-  1. <b>2 exploratory interviews</b> before any survey.
-  2. They showed <b>what matters</b> and which ideas were worth testing.
-  3. Their words became the <b>survey's answer options</b>.
-- Speaker notes: Role 2. Before the survey we ran 2 exploratory interviews (a Year 2 undergraduate; an informal chat with a friend) to find what matters and which ideas were worth testing. They are not part of the 55 answers kept. Team: confirm which transcript is Caleb's.
-- Sources: Interview notes (n = 2, exploratory, not part of the survey sample)
-- Animation: On entry the title slides in, the watering can flies in and pours (drops fall), the stem draws up and three leaves pop with the two interview tags — "Interview 1 / Year 2 CUHK undergraduate, semi-structured" and "Interview 2 / Informal chat with a friend" — and the can exits. Click 1: the three points slide in.
+  1. <b>2</b> interviews before the survey.
+  2. <b>1</b> buys a drink every day.
+  3. We used what they said to write the survey.
+- Cards: Interview 1 — a Year 2 CUHK student, in depth; quote: "What factors matter most when choosing a drink?"; why: find what students care about. Interview 2 — a Year 3 exchange student; quote: "Would you rather buy a freshly prepared drink or one from a vending machine?"; why: test the health and smoothie angle.
+- Speaker notes (spoken): Role 2. "We started exploratory: two interviews, open questions. Then descriptive: one survey, the same 27 questions for everyone, so we could count. First, the exploratory part. Interview 1 was in depth, semi-structured, with a Year 2 CUHK student who buys a drink on campus every day — fruit tea, nothing sugary. We asked what factors matter most when choosing. Interview 2 was with a Year 3 exchange student: health, fresh versus vending machines. Their words became the survey's answer options."
+- Sources: data/interviews (two interview notes) — exploratory, not part of the survey sample
+- Animation: On entry the badge pill, meaning line and title drop in, the six speech bubbles rise beside the two cups, then the two interview cards stamp down. Click 1: the three points slide in. Click 2: the watering can pours, rain fades in and the plant grows its first seed leaves (level 2).
 
-## 8. Survey design
+## 7.5. What they kept saying
+- Stage: Water · Role: R2 · Time: 1:00
+- Kicker: Water: who we asked and how
+- Badge: TECHNIQUE · THEMATIC ANALYSIS
+- Title: What they kept saying.
+- Line under the title: We read the interview notes and open answers, coded repeated ideas into themes (AI-assisted, checked by teammates), and counted the words.
+- Points (plain words, no numbers — this is the exploratory summary):
+  1. Taste and price came up most.
+  2. Convenience and location came next.
+  3. Health matters, but less often.
+  4. Many said it is not a habit yet.
+- Word cloud: the top 16 words from 06_word_freq.csv, shown as text only (no boxes, no percentages). Word size = how often it appears (30–120px, sqrt-scaled); the biggest words wear the accent colours.
+- Speaker notes (spoken): Role 2. "Before any counting, we read every interview note and every open answer, and coded the repeated ideas into themes: a first pass in R, then AI-assisted coding that teammates checked against the quotes. These are the words students used most. Taste and price came up most; convenience and location came next; health matters, but less often; and many said a special drink is not a habit yet. Word size shows how often a word appears — this is the exploratory read, so no percentages on this slide."
+- Sources: 06_word_freq.csv (open answers, 72 kept), interview notes. Word size = how often it appears.
+- Animation: On entry the badge pill, line and title drop in, then the word cloud pops word by word (scale 0 to 1, largest first) with 3–4 seed puffs drifting from the plant crown into the cloud edge. Click 1: the four points. Click 2: the watering can pours and the plant grows its first true leaves (level 3).
+
+## 8. From interview to survey
 - Stage: Water · Role: R2 · Time: 1:15
-- Kicker: Water: the survey
-- Title: 37 questions, grown in order.
-- Points:
-  1. Price asked twice: <b>any drink</b> and <b>a smoothie</b>.
-  2. A hidden <b>attention check</b> caught rushed answers.
-  3. (the vine lists 9 blocks: "1. Eligibility: on campus?", "2. Drink habits and spend", "3. Six factors: what matters", "4. Agree or disagree (+ attention check)", "5. Menu: fruit, base, add-ons", "6. Price and would you buy", "7. In your own words", "8. Where on campus", "9. About you")
-- Speaker notes: Role 2. The survey runs in this order: eligibility, habits and spend, importance of six factors, agreement statements with a hidden attention check, product choices, price and intent, two free-text questions, location, demographics. The QR opens a read-only copy of the form.
-- Sources: 10_question_coverage.csv; report section "Survey design"
-- Animation: On entry the vine draws upward and the nine question blocks pop in on alternating sides, with the "Scan to see the survey" QR at the end. Click 1: the two points slide in.
+- Kicker: Water: who we asked and how
+- Badge: STEP 2 · DESCRIPTIVE — Same questions to everyone, so we can count.
+- Title: From interview to survey.
+- Bridge strip: 2 interviews → what to ask → <b>27-question survey</b> → numbers.
+- Question cards (one real example per block):
+  1. Screening (Q1): "How often are you on the CUHK campus in a typical week?" — why: keep only buyers.
+  2. Habits and price (Q3): "What is the most you would pay for a drink on campus?" — why: today's price ceiling.
+  3. What matters (Q9, 100 points): "Allocate exactly 100 points across six factors." — why: forced trade-off.
+  4. Menu design (Q14, Q16, Q19): "Which fruits would you most want in a smoothie?" — why: build the menu.
+  5. Intent and price (Q20, Q23): "How likely would you be to purchase the smoothie you created?" — why: demand and pricing.
+  6. Clean the data (Q12): "one hidden attention-check row" — why: drop careless answers.
+- Speaker notes (spoken): Role 2. "Then descriptive: one survey, the same 27 questions for everyone, so we could count. The bridge: two interviews told us what to ask; the form turned it into numbers. Six blocks: screening, habits and price, a forced 100-point trade-off, menu design, intent and price — plus a hidden attention check to keep the data honest. About 70 responses came back, 72 raw."
+- Sources: 10_question_coverage.csv — 27 questions (the coverage table counts 37 sub-items, labelled "items" on the slide); report section "Survey design"
+- Animation: On entry the badge pill, meaning line and title slide in and the bridge strip builds left to right, then the six question cards drop in staggered with a short pop. Click 1: the survey sign pops in — a cream board on a wooden post beside the plant, QR centred, label "Read the survey". Click 2: the watering can pours and the plant grows its second pair of leaves (level 4).
 
 ## 9. 72 answers, 55 kept
 - Stage: Water · Role: R2 · Time: 1:15
@@ -215,7 +238,7 @@ Speaker notes reference the analysis outputs; where a figure was not available i
   3. Usual spend <b>HK$10</b>; median top price <b>HK$30</b>.
 - Speaker notes: Role 5. Click 1: the chalk menu board drops in and the prices flip in like a split-flap display. Click 2: the demand curve draws itself, markers land at HK$28 and HK$30, the gold dot slides to HK$25 = 75%. Click 3: the three points.
 - Sources: 03_demand_curve.csv, 03_candidate_prices.csv, 03_price_summary.csv (n = 55)
-- Animation: On entry the title slides in and the menu board drops with a bounce — "Menu", "CUE smoothies", "CUE Layers 500 ml HK$25", "Fruit Classics 500 ml HK$25", "Morning Blends price to be confirmed", "350 ml HK$22", "500 ml HK$25", "700 ml HK$30", "Boosts one scoop each +HK$5" — the prices flipping in like a split-flap display. Click 1: the "What they would pay" demand curve card slides in and the curve draws, markers land at "HK$28 = 58%" and "HK$30 = 51%", and the gold dot slides along to the "HK$25 = 75%" flag. Click 2: the three points slide in.
+- Animation: On entry the title slides in and the menu board drops with a bounce — "Menu", "CUE smoothies", "Golden Hour 500 ml HK$25", "Fruit Classics 500 ml HK$25", "Morning Blends price to be confirmed", "350 ml HK$22", "500 ml HK$25", "700 ml HK$30", "Boosts one scoop each +HK$5" — the prices flipping in like a split-flap display. Click 1: the "What they would pay" demand curve card slides in and the curve draws, markers land at "HK$28 = 58%" and "HK$30 = 51%", and the gold dot slides along to the "HK$25 = 75%" flag. Click 2: the three points slide in.
 
 ## 18. Skip the queue
 - Stage: Serve · Role: R5 · Time: 0:35

@@ -22,7 +22,7 @@ html, body { min-height: 100%; overflow-x: hidden; }
 .logo-sticker { height: clamp(170px, 25vw, 310px); width: auto; display: block; flex: 0 0 auto; }
 .wordmark { text-align: left; }
 .wordmark h1 { font: 400 clamp(38px, 6vw, 80px)/.95 var(--font-slab); color: var(--peach); letter-spacing: .005em; margin: 0; }
-.wordmark .slogan { font: italic 500 clamp(18px, 2.6vw, 28px) var(--font-display); color: var(--text-on-dark-soft); margin: 10px 0 0; }
+.wordmark .slogan { font: italic 500 clamp(18px, 2.6vw, 28px) var(--font-display); color: rgba(248,235,218,.9); margin: 10px 0 0; }
 .mo { width: clamp(84px, 9vw, 120px); flex: 0 0 auto; align-self: flex-end; }
 .mo:empty { display: none; }
 .mo svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -30,37 +30,66 @@ html, body { min-height: 100%; overflow-x: hidden; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* The three entries: paper "label" cards with the logo's inner ring, side by side, stacked on mobile */
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; width: 100%; max-width: 1020px; margin-top: 48px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: 100%; max-width: 1080px; margin-top: 48px; }
 .card {
-  position: relative; isolation: isolate;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-  padding: 28px 24px 24px; border-radius: 22px;
-  background: var(--charcoal-2); color: var(--text-on-dark);
-  border: 1px solid var(--rule); text-decoration: none; min-width: 0;
-  transition: transform .28s cubic-bezier(.2,.7,.2,1), background-color .28s, border-color .28s;
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 0 0 22px; border-radius: 18px; overflow: hidden;
+  background: #2B2F31; color: var(--text-on-dark);
+  border: 1.5px solid rgba(242,217,194,.55); text-decoration: none; min-width: 0;
+  transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .2s, box-shadow .25s;
 }
-.card::before { /* the logo sticker's thin inner ring, in peach */
-  content: ""; position: absolute; inset: 7px; border-radius: 16px; border: 1px solid var(--rule); pointer-events: none; z-index: -1;
-  transition: border-color .28s;
-}
-.card::after { /* four-point sparkle from the logo, top right */
-  content: ""; position: absolute; top: 22px; right: 22px; width: 16px; height: 16px; opacity: .6; pointer-events: none;
-  background: var(--peach); -webkit-mask: var(--spark) center/contain no-repeat; mask: var(--spark) center/contain no-repeat;
-  transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .28s, opacity .28s;
-}
-:root { --spark: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z'/></svg>"); }
-.card:hover, .card:focus-visible { transform: translateY(-6px); background: var(--charcoal-3); border-color: rgba(242,217,194,.4); }
-.card:hover::before, .card:focus-visible::before { border-color: var(--straw); }
-.card:hover::after, .card:focus-visible::after { transform: rotate(90deg) scale(1.35); background: var(--straw); opacity: 1; }
+.card:hover, .card:focus-visible { transform: translateY(-6px); border-color: var(--peach); box-shadow: 0 18px 0 -8px rgba(0,0,0,.35); }
 .card:active { transform: translateY(-2px); }
 .card:focus-visible { outline: 2px solid var(--peach); outline-offset: 4px; }
-/* logo-style line badge: peach shapes on charcoal, thin peach ring */
-.ic { width: 64px; height: 64px; border-radius: 50%; background: var(--charcoal); border: 1px solid var(--rule); display: grid; place-items: center; color: var(--peach); flex: 0 0 auto; transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .28s; }
-.ic svg { width: 38px; height: 38px; display: block; }
-.card:hover .ic, .card:focus-visible .ic { transform: rotate(-6deg) scale(1.08); border-color: var(--peach); }
-.card h2 { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; color: var(--peach); }
-.card > p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-on-dark-soft); }
-.card .btn { margin-top: auto; transition: background-color .18s, transform .28s; }
+/* icon stage on top of each card: hand-inked line art (peach ink, straw-red accent) that animates quietly, faster on hover */
+.card-art { position: relative; width: 100%; height: clamp(190px, 20vw, 230px); border-bottom: 1.5px solid rgba(242,217,194,.55); background: radial-gradient(ellipse 60% 70% at 50% 58%, #343A3D 0%, #2B2F31 72%); display: grid; place-items: center; }
+.card-art svg { height: 86%; width: auto; max-width: 92%; overflow: visible; }
+.ic { fill: none; stroke: var(--peach); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ic .red { stroke: #D4584E; } .ic .fill-red { fill: #B83A32; stroke: none; } .ic .fill-peach { fill: var(--peach); stroke: none; }
+.ic .fill-dk { fill: #2B2F31; }
+.ic .soft { stroke-width: 2.5; opacity: .7; }
+.tw { transform-box: fill-box; transform-origin: center; animation: tw 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes tw { 0%,100% { transform: scale(.35) rotate(0); opacity: .35; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+/* 1 · stall */
+.awn { transform-box: fill-box; transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: skewX(0); } 50% { transform: skewX(-2.5deg); } }
+.straw1 { transform-box: fill-box; transform-origin: 50% 100%; animation: strawbob 2.8s ease-in-out infinite; }
+@keyframes strawbob { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+.wheel { transform-box: fill-box; transform-origin: center; animation: spin 6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cartbob { animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.road { animation: road 1.2s linear infinite; }
+@keyframes road { to { stroke-dashoffset: 26; } }
+.fillup { animation: fillup 4s ease-in-out infinite; }
+@keyframes fillup { 0% { transform: translateY(46px); opacity: 1; } 55%,88% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+.dripg .drip { animation: dripfall 4s ease-in infinite; transform-box: fill-box; }
+@keyframes dripfall { 0% { transform: translateY(-4px) scale(.3); opacity: 0; } 10% { opacity: 1; transform: translateY(-4px) scale(1); } 28% { transform: translateY(26px); opacity: 1; } 32%,100% { transform: translateY(26px); opacity: 0; } }
+/* 2 · phone */
+.ripple { transform-box: fill-box; transform-origin: center; animation: ripple 3.2s ease-out infinite; opacity: 0; }
+.ripple.r2 { animation-delay: .25s; }
+@keyframes ripple { 0%,55% { transform: scale(.3); opacity: 0; } 62% { opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+.finger { animation: tap 3.2s ease-in-out infinite; }
+@keyframes tap { 0%,40% { transform: translate(14px, 18px); opacity: 0; } 52% { transform: translate(0,0); opacity: 1; } 58% { transform: translate(-2px,-2px); opacity: 1; } 80% { transform: translate(0,0); opacity: 1; } 100% { transform: translate(14px, 18px); opacity: 0; } }
+.ticket { animation: ticket 3.2s cubic-bezier(.2,.8,.2,1) infinite; }
+@keyframes ticket { 0%,62% { transform: translate(-34px, 0) rotate(0); opacity: 0; } 76%,92% { transform: translate(0,0) rotate(5deg); opacity: 1; } 100% { transform: translate(0,0) rotate(5deg); opacity: 0; } }
+/* 3 · sprout */
+.grow { stroke-dasharray: 1; animation: grow 4.8s ease-in-out infinite; }
+@keyframes grow { 0% { stroke-dashoffset: 1; } 38%,88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.leaf { transform-box: fill-box; animation: leaf 4.8s ease-out infinite; }
+.leaf.l1 { transform-origin: 0% 100%; } .leaf.l2 { transform-origin: 100% 100%; animation-delay: .25s; }
+@keyframes leaf { 0%,34% { transform: scale(0); } 52%,88% { transform: scale(1); } 100% { transform: scale(1); opacity: 0; } }
+.drop { animation: drop 4.8s ease-in infinite; }
+@keyframes drop { 0% { transform: translateY(-14px); opacity: 0; } 8% { opacity: 1; } 22% { transform: translateY(52px); opacity: 1; } 26%,100% { transform: translateY(52px); opacity: 0; } }
+.playbadge { transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.card:hover .tw, .card:focus-visible .tw { animation-duration: 1.2s; }
+.card:hover .awn, .card:hover .straw1 { animation-duration: 1.4s; } .card:hover .fillup, .card:hover .drip { animation-duration: 2.4s; } .card:hover .wheel { animation-duration: 1.8s; }
+@media (prefers-reduced-motion: reduce) { .card-art svg * { animation: none !important; } .ripple, .finger { opacity: 0; } .ticket { opacity: 1; transform: rotate(5deg); } .grow { stroke-dashoffset: 0; } .leaf { transform: none; } .drop { opacity: 0; } }
+.card h2, .card > p, .card > .btn, .card > .qr { margin-left: 22px; margin-right: 22px; }
+.card h2 { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; color: var(--paper); margin-top: 12px; }
+.card > p { margin-top: 0; margin-bottom: 0; font-size: 16px; line-height: 1.5; color: rgba(248,235,218,.9); }
+.card .btn { margin-top: auto; align-self: flex-start; transition: background-color .18s, transform .25s; }
 .card:hover .btn { background: #9E2F28; transform: translateX(4px); }
 
 /* One quick entrance once the wordmark font is ready: Smoothie types in, slogan follows, then the monkey, then the cards. */
@@ -87,7 +116,7 @@ html, body { min-height: 100%; overflow-x: hidden; }
 .qr { display: none; align-items: center; gap: 10px; }
 .qr.on { display: flex; }
 .qr #qr svg, .qr #qr img { width: 84px; height: 84px; display: block; background: var(--paper-2); border-radius: 6px; padding: 5px; }
-.qr small { font-size: 12px; color: var(--text-on-dark-soft); font-weight: 500; line-height: 1.3; }
+.qr small { font-size: 13px; color: rgba(248,235,218,.85); font-weight: 500; line-height: 1.3; }
 
 @media (max-width: 800px) {
   .cards { grid-template-columns: 1fr; max-width: 460px; }
@@ -101,7 +130,7 @@ html, body { min-height: 100%; overflow-x: hidden; }
 </head>
 <body>
 <script>document.documentElement.classList.add("js")</script>
-<div class="hub dark on-dark grain">
+<div class="hub dark on-dark">
   <header class="hero">
     <div class="lockup">
       <img class="logo-sticker" src="assets/img/cue-logo.png" alt="CUE logo: a cream smoothie cup with a striped straw on a charcoal oval">
@@ -115,21 +144,71 @@ html, body { min-height: 100%; overflow-x: hidden; }
 
   <nav class="cards" aria-label="CUE pages">
     <a class="card" href="site/index.html">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M5 19 9.5 7h29L43 19Z"/><path d="M5 19a4.8 4.8 0 0 0 9.6 0 4.8 4.8 0 0 0 9.4 0 4.8 4.8 0 0 0 9.4 0 4.8 4.8 0 0 0 9.6 0Z" opacity=".75"/><path d="M9 25v16h30V25h-3v13H12V25Z"/><rect x="19" y="28" width="10" height="10" rx="1" opacity=".5"/></svg></span>
-      <h2 class="display">View website</h2>
+      <span class="card-art" role="img" aria-label="A CUE smoothie cart with a striped awning and a cup on the counter">
+      <svg class="ic boil" viewBox="0 0 300 200" aria-hidden="true">
+        <defs><clipPath id="cupclip"><path d="M127 92H173L166 136H134Z"/></clipPath></defs>
+        <path class="road" d="M20 190H280" stroke-dasharray="14 12" stroke-width="3" opacity=".45"/>
+        <g class="cartbob">
+          <g class="awn"><path d="M52 62H248L236 28H64Z" class="fill-dk"/><path d="M88 28L82 62M124 28L122 62M176 28L178 62M212 28L218 62" class="red"/>
+          <path d="M52 62q12 16 24 0q12 16 24 0q12 16 25 0q12 16 25 0q12 16 25 0q12 16 25 0q12 16 24 0"/></g>
+          <path d="M66 80V170M234 80V170"/><path d="M60 170H240"/><path d="M62 138H238"/>
+          <path d="M82 138V170M218 138V170M82 154H218" class="soft"/>
+          <path d="M70 96h18M212 96h18" class="soft"/>
+          <g class="dripg"><path class="drip" d="M150 66q-4 7-4 10a4 4 0 0 0 8 0q0-3-4-10Z" class="fill-red"/></g>
+          <path d="M127 92H173L166 136H134Z" class="fill-dk"/>
+          <g clip-path="url(#cupclip)"><g class="fillup"><rect x="120" y="92" width="60" height="46" class="fill-red" opacity=".9"/><path d="M120 92q7-5 15 0t15 0t15 0t15 0" stroke="#F2D9C2" stroke-width="3" fill="none"/></g></g>
+          <path d="M127 92H173L166 136H134Z"/>
+          <path d="M123 92H177Q177 84 150 84Q123 84 123 92Z" class="fill-dk"/>
+          <g class="straw1"><path d="M158 84L170 52" stroke-width="6"/><path d="M158 84L170 52" class="red" stroke-width="2.5" stroke-dasharray="5 6"/></g>
+          <g class="wheel0" transform="translate(98 176)"><g class="wheel"><circle r="10"/><path d="M0-10V10M-10 0H10" class="soft"/></g></g>
+          <g class="wheel0" transform="translate(202 176)"><g class="wheel"><circle r="10"/><path d="M0-10V10M-10 0H10" class="soft"/></g></g>
+        </g>
+        <g transform="translate(236 62) scale(.9)"><path class="tw fill-peach" style="--d:0s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+        <g transform="translate(60 112) scale(.7)"><path class="tw fill-red" style="--d:.8s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+        <g transform="translate(196 76) scale(.55)"><path class="tw fill-peach" style="--d:1.5s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+      </svg>
+      </span>
+      <h2 class="display">Visit the website</h2>
       <p>The menu, the survey behind it, and where to find the cart.</p>
       <span class="btn">Open the website</span>
     </a>
     <a class="card" href="order/index.html">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="currentColor"><rect x="13" y="3" width="22" height="42" rx="5"/><rect x="16.5" y="9" width="15" height="27" rx="1.5" fill="#25292B"/><path d="M18.5 25c2-2.4 4-2.4 5.500 0s3.500 2.400 5.500 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.500 30c2-2.400 4-2.400 5.500 0s3.500 2.400 5.500 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M24 12.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1Z"/><circle cx="24" cy="40.500" r="1.600" fill="#25292B"/></svg></span>
+      <span class="card-art" role="img" aria-label="A phone with a CUE menu being tapped, and a pickup ticket coming out">
+      <svg class="ic boil" viewBox="0 0 300 200" aria-hidden="true">
+        <rect x="100" y="12" width="100" height="176" rx="16" class="fill-dk"/><path d="M137 22H163" class="soft"/>
+        <rect x="110" y="36" width="36" height="42" rx="6" class="soft"/><rect x="154" y="36" width="36" height="42" rx="6" class="soft"/>
+        <rect x="110" y="86" width="36" height="42" rx="6" class="soft"/><rect x="154" y="86" width="36" height="42" rx="6" class="soft"/>
+        <path d="M122 52L128 68H134L140 52Z M166 52L172 68H178L184 52Z M122 102L128 118H134L140 102Z M166 102L172 118H178L184 102Z" class="fill-peach" style="opacity:.55"/>
+        <rect x="112" y="146" width="76" height="26" rx="13" class="fill-red"/><path d="M134 159H166" stroke="#F8EBDA" stroke-width="3.5"/>
+        <circle class="ripple red" cx="150" cy="159" r="30"/><circle class="ripple r2 red" cx="150" cy="159" r="30"/>
+        <g class="finger"><path d="M158 168q-4-12 0-16q4-3 6 2l2 6q4-8 9-4q4 3 1 9q7-4 9 1q2 5-3 10l-6 14H168q-8-6-10-22Z" class="fill-dk"/></g>
+        <g class="ticket" style="transform-origin:236px 90px"><path d="M214 62H258V118L252 114L246 118L240 114L234 118L228 114L222 118L214 114Z" class="fill-dk"/><path d="M222 78H250M222 90H242" class="soft"/><path d="M222 104H236" class="red"/></g>
+        <g transform="translate(66 46) scale(.8)"><path class="tw fill-peach" style="--d:.2s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+        <g transform="translate(56 140) scale(.6)"><path class="tw fill-red" style="--d:1.1s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+      </svg>
+      </span>
       <h2 class="display">Order on your phone</h2>
       <p>Build a smoothie in six taps and get a pickup ticket.</p>
       <span class="qr" id="qrBox"><span id="qr"></span><small>Scan to order<br>from your phone</small></span>
       <span class="btn">Open the order app</span>
     </a>
     <a class="card" href="deck/index.html">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48" fill="currentColor"><rect x="5" y="6" width="38" height="25" rx="2.500"/><path d="M10 22c4-5 7-5 10.500-1.500S28 24 33 20s5-3 5-3" fill="none" stroke="#25292B" stroke-width="2.600" stroke-linecap="round"/><path d="M13 14h12" stroke="#25292B" stroke-width="2.600" stroke-linecap="round"/><path d="M24 31v6M24 37l-8 8M24 37l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
-      <h2 class="display">View pitch</h2>
+      <span class="card-art" role="img" aria-label="A screen where a seedling grows, with a play button">
+      <svg class="ic boil" viewBox="0 0 300 200" aria-hidden="true">
+        <rect x="40" y="22" width="220" height="136" rx="14" class="fill-dk"/>
+        <path d="M150 158V176M118 178H182"/>
+        <path d="M70 134Q110 118 150 126Q190 118 230 134" class="soft"/>
+        <path d="M128 130q22-10 44 0" class="red"/>
+        <path class="grow" pathLength="1" d="M150 126C150 106 150 92 150 70" />
+        <g class="leaf l1"><path d="M150 96C132 98 120 86 118 74C134 72 148 80 150 96Z" class="red"/></g>
+        <g class="leaf l2"><path d="M150 80C168 80 180 68 182 56C166 54 152 62 150 80Z" class="red"/></g>
+        <g class="drop"><path d="M222 44q-6 10-6 14a6 6 0 0 0 12 0q0-4-6-14Z" class="fill-peach" style="transform:translate(-72px,0)"/></g>
+        <g class="playbadge"><circle cx="246" cy="150" r="22" class="fill-red"/><path d="M240 138L258 150L240 162Z" class="fill-peach"/></g>
+        <g transform="translate(70 50) scale(.7)"><path class="tw fill-peach" style="--d:.4s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+        <g transform="translate(228 52) scale(.55)"><path class="tw fill-peach" style="--d:1.3s" d="M0-11C1.2-4 4-1.2 11 0C4 1.2 1.2 4 0 11C-1.2 4-4 1.2-11 0C-4-1.2-1.2-4 0-11Z"/></g>
+      </svg>
+      </span>
+      <h2 class="display">Watch the pitch</h2>
       <p>The animated deck, from seed to cup.</p>
       <span class="btn">Open the pitch</span>
     </a>
@@ -139,6 +218,7 @@ html, body { min-height: 100%; overflow-x: hidden; }
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="content/brand.js"></script>
 <script src="content/menu.js"></script>
+<script src="shared/boil.js"></script>
 <script src="shared/art.js"></script>
 <script>
 (function () {

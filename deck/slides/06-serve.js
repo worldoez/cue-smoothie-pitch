@@ -132,7 +132,7 @@
 
   // ---------------- 17. HK$25 keeps the live share in ----------------
   Deck.add({
-    n: 17, stage: "serve", title: `HK$25 keeps ${candShare(25)} in`, budget: 60,
+    disabled: true, n: 17, stage: "serve", title: `HK$25 keeps ${candShare(25)} in`, budget: 60,
     notes: `Role 5.\nClick 1: the chalk menu board drops in and the prices flip in like a split-flap display.\nClick 2: the demand curve draws itself, markers land at HK$28 and HK$30, the gold dot slides to HK$25 = ${candShare(25)}.\nClick 3: the three points.`,
     html: () => `
       <div class="pad" style="right:auto;width:620px;display:flex;flex-direction:column;justify-content:center">
@@ -322,7 +322,7 @@
   }
 
   Deck.add({
-    n: 18, stage: "serve", title: "Skip the queue", budget: 35, usesOrder: true,
+    disabled: true, n: 18, stage: "serve", title: "Skip the queue", budget: 35, usesOrder: true,
     notes: "Role 5.\nClick 1: the phone slides up and taps the professor's fruit.\nClick 2: base, extras and size get tapped in turn.\nClick 3: the Order placed ticket.\nClick 4: the points.\nIf a new live order arrives (toolbar Reload Order or R), the flow rebuilds and replays.",
     html: (ctx) => {
       const o = ctx.order || M().exampleOrder;
@@ -386,7 +386,7 @@
   }
 
   Deck.add({
-    n: 19, stage: "serve", title: "Made for hanging out", budget: 70, music: "brand", musicVol: 0.18,
+    disabled: true, n: 19, stage: "serve", title: "Made for hanging out", budget: 70, music: "brand", musicVol: 0.18,
     notes: "Role 5.\nClick 1: the poster flies in and pins to the wall (it swings, then settles).\nClick 2: the promo frame lights up and the occasion chips pop. The brand song plays quietly.\nPLACEHOLDER: drop assets/video/promo.mp4 in and swap the animated .ad for a <video> tag (see comment in 06-serve.js).",
     html: (ctx) => `
       <div class="w-wall"></div><div class="w-bricks"></div><div class="w-shelf"></div>

@@ -1,0 +1,10 @@
+{
+  "name": "cue-ad",
+  "title": "CUE - Wait for the cue",
+  "format": { "width": 1080, "height": 1920, "fps": 24, "bpm": 88.86, "duration": 13.958, "frames": 335 },
+  "storyFormat": "beat-cut (hook, 3s anticipation, boom, split-screen, reply gap, flashes, hard loop)",
+  "style": "riso",
+  "scenes": ["src/art.js", "src/scenes_a.js", "src/scenes_b.js", "src/scenes_c.js"],
+  "music": { "file": "audio/full.wav", "start": 6.9, "gain": 0, "fade": 0.0 },
+  "review": { "safe": { "top": 240, "bottom": 420, "right": 140 }, "refs": {} }
+}

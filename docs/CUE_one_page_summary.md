@@ -10,7 +10,7 @@
 **STP.** *Segments:* three groups, all led by taste. Two are "taste + price" and one is "taste + freshness". The freshness group has the highest intent (79% top-2-box). *Target:* CUHK undergraduates who are health-conscious and on a budget, buying with friends or as an afternoon treat. *Positioning:* a modern, aspirational lifestyle drink (fresh, tasty, fairly priced) that sits between a vending-machine can and an off-campus smoothie chain.
 
 **Product and place.**
-- **Menu.** Three collections: *CUE Layers* (Mango Sunrise, Berry Dusk, Peach Cloud), *Fruit Classics* (Berry Blush, Banana Boost, Peach Breeze, Blue Moon) and *Morning Blends* (Matcha Banana, Coffee Oat, Berry Oat). A *Mix Your Own* option lets students pick one or two fruits, a base and add-ons. Mango (72%) and strawberry (60%) were the top fruits, so both feature in Mango Sunrise.
+- **Menu.** Three collections: *Golden Hour* (Mango Sunrise, Berry Dusk, Peach Cloud), *Fruit Classics* (Berry Blush, Banana Boost, Peach Breeze, Blue Moon) and *Morning Blends* (Matcha Banana, Coffee Oat, Berry Oat). A *Mix Your Own* option lets students pick one or two fruits, a base and add-ons. Mango (72%) and strawberry (60%) were the top fruits, so both feature in Mango Sunrise.
 - **Packaging.** Clear cups in three sizes (16, 20 and 24 oz), because 74% wanted a choice of sizes. Striped straws, vintage labels and kraft paper takeaway bags carry the Fruit Ticket identity.
 - **Place.** YIA (47%) and the Central Campus teaching buildings (47%) tied as the preferred locations. We chose YIA because it is closer to the MTR station and gets more passing traffic. A second Central Campus cart would be tested later, based on sales.
 

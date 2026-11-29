@@ -47,9 +47,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-vis
 .btn.ghost:hover { background: rgba(127,127,127,.12); }
 
 /* Speckled print grain, same texture as the logo */
-.grain::after, #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .16; mix-blend-mode: multiply;
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .16; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .15  0 0 0 0 .16  0 0 0 0 .17  0 0 0 9 -5.2'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>"); }
-.on-dark.grain::after, .dark.grain::after { mix-blend-mode: screen; opacity: .12;
+#stage.on-dark::after, .dark#stage::after { mix-blend-mode: screen; opacity: .12;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .95  0 0 0 0 .85  0 0 0 0 .76  0 0 0 9 -5.4'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>"); }
 
 /* Cel-line boil (see shared/boil.js): apply to small line art only (logo, mascot, icons), never to text or full screens. */

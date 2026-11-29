@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUE — Q&amp;A</title>
+<meta name="description" content="Ask us anything about CUE: the menu, the HK$25 price, the YIA cart, the 55-answer survey and how we will test the idea.">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="page-qa">
+
+<main id="top">
+  <!-- ---------- HERO: charcoal, big "?" + Cuethie waving, live search + topic chips ---------- -->
+  <section class="qa-hero dark on-dark" aria-label="Questions and answers">
+    <div class="wrap qa-hero-inner">
+      <div class="qa-hero-copy">
+        <div class="qa-hero-lockup">
+          <h1 class="display qa-title">Questions and answers</h1>
+        </div>
+        <p class="lede">The questions we expect most, answered with what the survey showed.
+          Every answer cites its source — the survey (n = 55), the data tables, or the menu.</p>
+        <div class="qa-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg>
+          <label class="vh" for="qaSearch">Search the questions</label>
+          <input id="qaSearch" type="search" autocomplete="off" placeholder="Search questions (press / to jump here)">
+        </div>
+        <div class="qa-cats" role="group" aria-label="Filter by topic">
+          <button type="button" class="col-tab qa-cat on" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" class="col-tab qa-cat" data-cat="Product" aria-pressed="false">Product</button>
+          <button type="button" class="col-tab qa-cat" data-cat="Price" aria-pressed="false">Price</button>
+          <button type="button" class="col-tab qa-cat" data-cat="Research" aria-pressed="false">Research</button>
+          <button type="button" class="col-tab qa-cat" data-cat="Place" aria-pressed="false">Place</button>
+          <button type="button" class="col-tab qa-cat" data-cat="Promotion" aria-pressed="false">Promotion</button>
+          <button type="button" class="col-tab qa-cat" data-cat="Team" aria-pressed="false">Team</button>
+        </div>
+        <p class="qa-count" id="qaCount" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="qa-main" aria-label="Answers">
+    <div id="qaList"></div>
+    <div class="wrap">
+      <p class="qa-empty" id="qaEmpty" hidden>No question matches that search. Try a shorter word — or ask us below.</p>
+    </div>
+  </section>
+
+  <!-- ---------- CLOSING CTA: order app + the pitch deck + the ask-us box ---------- -->
+  <section class="qa-cta dark on-dark" aria-label="Order ahead and ask us anything">
+    <div class="wrap qa-cta-inner">
+      <div class="qa-cta-copy">
+        <h2 class="display">Skip the queue for your CUE.</h2>
+        <p class="band-lede">Order from your phone, pay at pickup, and skip the queue at the cart.</p>
+        <form id="qaAskForm">
+          <p class="qa-ask-title display">Still curious?</p>
+          <p class="qa-ask-lede">Drop a question here. We read them all and answer the good ones &mdash; live, in class, or in the Q&amp;A list above.</p>
+          <label class="vh" for="qaAskText">Your question</label>
+          <textarea id="qaAskText" class="qa-ask-textarea" rows="3"
+            placeholder="e.g. What happens to the cart when it rains?" required></textarea>
+          <div class="qa-ask-acts">
+            <button type="submit" class="btn">Send the question</button>
+            <p class="qa-ask-note" id="qaAskNote" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+      <div class="qa-cta-btns">
+        <a class="btn" href="../order/index.html">Order ahead</a>
+        <a class="btn ghost" href="../deck/index.html">Watch the pitch</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../content/brand.js"></script>
+<script src="../content/menu.js"></script>
+<script src="../content/data.js"></script>
+<script src="chrome.js"></script>
+<script>
+// CUE Q&A — the list is data-driven so search + category filters stay honest to one array.
+// Every number below is verified against content/data.js, content/menu.js, or the site's own
+// printed facts (see the source line on each answer). No invented numbers.
+(function () {
+    "use strict";
+    var M = window.CONTENT.menu, D = window.CONTENT.data;
+    var pct = function (x) { return Math.round(x * 100); };
+
+  // The answers, grouped by category. src is the human-readable citation.
+  var QAS = [
+    // ---------------- PRODUCT ----------------
+    { cat: "Product", q: "Why smoothies, when campus already has drinks?",
+      a: "The popular campus options are non-specialist canteen drinks and vending machines. A specialist smoothie fits the rise in health consciousness and student budgets, and nobody on campus owns that gap.",
+      src: "Read the full reasoning in <a href=\"story.html#gap\">Our story</a>." },
+    { cat: "Product", q: "What is on the menu?",
+      a: "Ten named blends in three collections (Golden Hour, Fruit Classics, Morning Blends) plus a mix-your-own counter — 1 to 2 fruits, one base, up to two extras. Every drink comes in three cup sizes.",
+      src: "See the <a href=\"menu.html\">full menu</a> — it is generated from content/menu.js." },
+    { cat: "Product", q: "What are the Golden Hour drinks?",
+      a: "The signature layered trio: <strong>Mango Sunrise</strong> (strawberry purée, plain yogurt, mango slush), <strong>Berry Dusk</strong> (blueberry purée, yogurt, strawberry slush) and <strong>Peach Cloud</strong> (peach purée, coconut milk, mango slush). You can see the layers through the clear cup — that is the point of the collection.",
+      src: "Drink recipes: content/menu.js (drinks, section “Golden Hour”)." },
+    { cat: "Product", q: "How does ordering work?",
+      a: "Order from your phone with the order app, pay at pickup, and skip the queue at the cart. <strong>" + pct(D.results.agree.filter(function (r) { return r.item === "Would use pre-order app"; })[0].pct_agree) + "%</strong> of respondents said they would use an app to pre-order.",
+      src: "Survey n = 55 — content/data.js, results.agree (item “Would use pre-order app”, 0.655)." },
+    { cat: "Product", q: "Is it healthy?",
+      a: "It is real fruit, a base (yogurt, fruit juice, fresh milk or coconut milk) and extras like oats and chia — every ingredient is printed on the label. In the survey <strong>" + pct(D.results.agree.filter(function (r) { return r.item === "Smoothies healthier than campus drinks"; })[0].pct_agree) + "%</strong> said smoothies are healthier than typical campus drinks. We are honest about sugar too: <strong>" + pct(D.results.agree.filter(function (r) { return r.item === "Worried about sugar"; })[0].pct_agree) + "%</strong> worried about it, so sweetness is labelled on every cup.",
+      src: "Survey n = 55 — content/data.js, results.agree (0.545 / 0.527)." },
+    { cat: "Product", q: "Why skip-the-queue pre-orders instead of walk-up only?",
+      a: "Queues were an explicit pain point in the interviews, and <strong>40%</strong> of respondents buy a drink while studying or working — time they do not have to lose. The app turns the order into a pickup number, so the cart keeps moving and busy students skip the queue entirely.",
+      src: "Occasions: content/data.js, results.occasion (“While studying or working”, 0.4). Queue pain: interview notes (data/interviews)." },
+
+    // ---------------- PRICE ----------------
+    { cat: "Price", q: "Why HK$25 for a Regular?",
+      a: "In the survey, <strong>75% (74.5%)</strong> said they would pay HK$25. Willingness drops as the price rises: 58% at HK$28, 51% at HK$30, 40% at HK$32 and 38% at HK$35. HK$25 keeps three quarters of the market.",
+      src: "Price ladder — content/data.js, results.price.demand_curve (n = 55)." },
+    { cat: "Price", q: "How did you pick HK$25 from the price ladder?",
+      a: "The demand curve has a cliff right after HK$25: at HK$26 the willing share falls from 74.5% to 58.2%. HK$25 also wins the revenue index test (18.6, ahead of HK$28 at 16.3 and HK$30 at 15.3) — the price is just below where too many students drop out.",
+      src: "content/data.js, results.price.demand_curve + candidates (03_candidate_prices.csv)." },
+    { cat: "Price", q: "What do the sizes and extras cost?",
+      a: "With a CUHK student ID: Regular " + M.sizes[0].oz + " oz HK$" + M.sizes[0].price + ", Large " + M.sizes[1].oz + " oz HK$" + M.sizes[1].price + ", XL " + M.sizes[2].oz + " oz HK$" + M.sizes[2].price + ". Walk-ins pay HK$" + M.sizes[0].walkIn + ", HK$" + M.sizes[1].walkIn + " and HK$" + M.sizes[2].walkIn + ". The first extra is included; each further extra is HK$5.",
+      src: "Printed menu v16 — content/menu.js, sizes." },
+    { cat: "Price", q: "Is there a deal for friends?",
+      a: "The CUHK Buddy Bundle: buy 2, get 10 percent off, from 14:00 to 17:00. It targets the two biggest occasions in our data: hanging out with friends and dessert-or-treat (both <strong>51%</strong>), plus the afternoon cool-down (49%).",
+      src: "Survey n = 55 — content/data.js, results.occasion (0.509, 0.509, 0.491)." },
+    { cat: "Price", q: "How many students will actually buy?",
+      a: "<strong>69%</strong> said they probably or definitely would buy (95% range 56–80%). People overstate purchase intent, so our calibrated — and honest — estimate is about <strong>30%</strong>. Today's median spend on a campus drink is HK$10, against a median willingness to pay of HK$30 for a smoothie.",
+      src: "content/data.js, results.intent (top2 0.691, CI 0.56–0.797, calibrated 0.301) + results.price." },
+
+    // ---------------- RESEARCH ----------------
+    { cat: "Research", q: "Is 55 answers enough?",
+      a: "It is a concise campus sample: 72 raw responses, 55 usable after cleaning. It is enough to rank options and find the price cliff, not to forecast exact sales. That is why we test on the ground before committing.",
+      src: "content/data.js, results.n (raw 72, usable 55)." },
+    { cat: "Research", q: "Is the sample biased?",
+      a: "Yes. Almost half of respondents were year 3 students. With quota sampling we would also reach years 1 and 2 and read the campus as a whole.",
+      src: "Sample profile — 02_sample_profile.csv; also on the <a href=\"../survey/index.html\">survey page</a>." },
+    { cat: "Research", q: "Why target the “taste + fresh” group?",
+      a: "The survey split into three small segments. The “taste + fresh” group is the keenest: <strong>19 people, 79% of whom would probably or definitely buy</strong> — the highest of the three (the others sit at 69% and 61%) — and the most members who had bought a smoothie before (37%). Smallest segment has 13 people, so we describe it, not over-sell it.",
+      src: "k-means segments — 05_segments.csv (deck slide 10)." },
+    { cat: "Research", q: "How did you clean the data?",
+      a: "We washed it like fruit: <strong>72 raw → 55 usable</strong>. We dropped 5 respondents who are rarely on campus, 1 duplicate row, and 11 that failed a hidden attention check. Then we re-ran every result under three cleaning levels (A, B and C) — <strong>5 of 31</strong> conclusions change depending on the level, and we say so.",
+      src: "Funnel: content/data.js, results.n.funnel. Cleaning levels: pitch deck slide 11.5 (“Is it real? The tests”)." },
+    { cat: "Research", q: "What is thematic analysis?",
+      a: "Before any counting, we read every interview note and every open answer, and coded the repeated ideas into themes: a first pass in R, then AI-assisted coding that teammates checked against the original quotes. The most repeated words became our word cloud, and taste and price came up most.",
+      src: "Interview notes (data/interviews) + open answers, 06_word_freq.csv (72 responses read)." },
+    { cat: "Research", q: "Who did you ask, exactly?",
+      a: "A campus convenience sample: 72 raw responses. Of the usable ones, <strong>93%</strong> are undergraduates and <strong>66%</strong> are on campus every day — exactly the people standing near the cart. We also ran two in-depth interviews first (a daily drink buyer and an exchange student) and used what they said to write the 27-question survey.",
+      src: "02_sample_profile.csv + data/interviews (two interview notes); script also on the survey page." },
+    { cat: "Research", q: "Where can I see the raw survey?",
+      a: "Everything we measured is on the <a href=\"../survey/index.html\">survey page</a>, and the generated tables live in content/data.js — regenerated straight from the R outputs in output/tables.",
+      src: "Site + data notes." },
+    { cat: "Research", q: "How will you know it works?",
+      a: "An A/B test at the YIA seating area for two weeks, 14:00 to 17:00. Control: cozy tables with campus ambient noise. Treatment: the same plus a light instrumental / R&amp;B playlist. Menu, prices, bundle and staffing stay constant. We measure average dwell time, seat-conversion rate, and repeat visits and add-on rate.",
+      src: "Pitch deck, “Grab it, or stay a while” test plan." },
+
+    // ---------------- PLACE ----------------
+    { cat: "Place", q: "Why the YIA Building?",
+      a: "YIA led the vote at <strong>47%</strong>, with Central Campus a near tie at 45%; LSK Building trailed at 25%. We chose YIA because it is on the walk from University Station.",
+      src: "content/data.js, results.where (YIA 0.473, CC 0.455, LSK 0.255)." },
+    { cat: "Place", q: "Where will the cart be, and when is it open?",
+      a: "The cart stands on the <strong>ground floor of the YIA Building, next to the stairwell</strong> — a clear landmark, near the MTR side of the building. Opening hours: <strong>weekdays 10:00 to 18:00</strong>, the hours printed in the order app.",
+      src: "Order app store info (order.js STORE) — the cart's stated hours. Map: <a href=\"find.html\">Find us</a>." },
+    { cat: "Place", q: "Will there be a second cart?",
+      a: "Not at first. Traffic and sales at YIA decide whether a second cart on Central Campus is worth testing.",
+      src: "Pitch deck, place slide." },
+
+    // ---------------- PROMOTION ----------------
+    { cat: "Promotion", q: "How are you promoting the launch?",
+      a: "Three campus posters around YIA — <em>Buddy Bundle</em>, <em>Chill &amp; Hangout</em> and <em>Skip the Queue</em> — plus the pre-order app itself and the afternoon bundle window. The tone is the same everywhere: the logo sticker, the slogan “Blended fresh on your cue.”, one straw-red accent.",
+      src: "Poster art: assets/img/posters/ (buddy-bundle, chill-hangout, skip-the-queue); promotion slides in the pitch deck." },
+    { cat: "Promotion", q: "Why an afternoon bundle and not a morning discount?",
+      a: "Because the data says afternoon: hanging out with friends (51%) and the afternoon cool-down (49%) are the top occasions, while morning is our smallest window — that is why Morning Blends are sold at regular price and promoted in-app instead.",
+      src: "content/data.js, results.occasion; menu sections in content/menu.js." },
+    { cat: "Promotion", q: "Would people join a loyalty program?",
+      a: "It tested at <strong>44%</strong> — real but not urgent. That is why loyalty is a “maybe later” plan, not a launch feature: the first two months go to proving the queue-free pickup works.",
+      src: "content/data.js, results.agree (item “Would join loyalty program”, 0.436)." },
+
+    // ---------------- TEAM ----------------
+    { cat: "Team", q: "Who is on the team and who did what?",
+      a: "The work is split into five roles, and the pitch deck labels every slide with the role that owns it — from the two exploratory interviews and the 27-question survey, to the menu and brand, to the price ladder, packaging and the promotion campaign. The <a href=\"../deck/index.html\">pitch deck</a> is the walk-through.",
+      src: "SCRIPT.md role labels (R1–R5) — the same split the deck prints on each slide." },
+    { cat: "Team", q: "What would you do better?",
+      a: "Align the survey with the interview (drink texture and how hard it is to find a healthy drink on campus), and sample more evenly across years.",
+      src: "Our own honest retro — also on the deck's closing slides." },
+    { cat: "Team", q: "I have another question.",
+      a: "Ask it in the box below — we read every one and answer the good ones in class — or find the usual questions on the <a href=\"support.html\">support page</a>.",
+      src: "And yes, the support page is a demo too." }
+  ];
+
+  // old anchors (qa.html#why-25 etc.) keep working: map them to the matching question
+  var ALIAS_MAP = {
+    "why-smoothies": "Why smoothies",
+    "why-25": "Why HK$25",
+    "why-yia": "Why the YIA",
+    "why-55": "Is 55 answers",
+    "how-test": "How will you know"
+  };
+  function slugOf(q) {
+    return "q-" + q.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function qaByPrefix(prefix) {
+    for (var i = 0; i < QAS.length; i++) if (QAS[i].q.indexOf(prefix) === 0) return QAS[i];
+    return null;
+  }
+
+  /* ---------- render ---------- */
+  var list = document.getElementById("qaList");
+  var CATS = ["all", "Product", "Price", "Research", "Place", "Promotion", "Team"];
+  var state = { cat: "all", q: "" };
+
+  function itemHTML(t, i) {
+    var slug = slugOf(t.q);
+    return '<div class="qa-item-block" data-cat="' + t.cat + '" data-text="' + escAttr(t.q + " " + stripTags(t.a) + " " + t.cat).toLowerCase() + '">' +
+      '<details class="qa-item" id="' + slug + '" data-idx="' + i + '">' +
+      '<summary><span class="qa-item-q">' + esc(t.q) + '</span><span class="qa-plus" aria-hidden="true"></span></summary>' +
+      '<div class="qa-a"><p>' + t.a + "</p>" +
+      '<p class="qa-src"><span>Source</span> ' + t.src + "</p></div>" +
+      "</details></div>";
+  }
+  function stripTags(s) { var d = document.createElement("div"); d.innerHTML = s; return d.textContent || ""; }
+  function escAttr(s) { return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt."); }
+
+  // Text only: no per-topic imagery on this page.
+  function sideHTML() { return ""; }
+
+  function render() {
+    // group by category in CATS order, so the tabs read top-down on the page too
+    var groups = [];
+    QAS.forEach(function (t, i) { (groups[t.cat] = groups[t.cat] || []).push(i); });
+    var html = "", band = 0;
+    CATS.slice(1).forEach(function (c) {
+      if (state.cat !== "all" && state.cat !== c) return;
+      var idxs = groups[c] || [];
+      html += '<section class="qa-grp-band' + (band % 2 ? " qa-grp-alt" : "") + '">' +
+        '<div class="wrap qa-topic">' +
+        '<aside class="qa-topic-side"><h2 class="qa-grp-title display">' + esc(c) + "</h2>" + sideHTML() + "</aside>" +
+        '<div class="qa-list">' +
+        idxs.map(function (i) { return itemHTML(QAS[i], i); }).join("") + "</div>" +
+        "</div></section>";
+      band++;
+    });
+    list.innerHTML = html;
+    applyFilter();
+  }
+
+  function applyFilter() {
+    var shown = 0, total = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("#qaList .qa-item-block"), function (blk) {
+      total++;
+      var ok = true;
+      if (state.cat !== "all" && blk.getAttribute("data-cat") !== state.cat) ok = false;
+      if (ok && state.q) ok = blk.getAttribute("data-text").indexOf(state.q) > -1;
+      blk.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.getElementById("qaEmpty").hidden = shown > 0;
+    var label = state.q || state.cat !== "all" ? "Showing " + shown + " of " + total + " answers" : total + " answers, all cited";
+    document.getElementById("qaCount").textContent = label;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/input|textarea/i.test((e.target.tagName || ""))) { e.preventDefault(); document.getElementById("qaSearch").focus(); }
+  });
+  /* ---------- search + tabs ---------- */
+  var search = document.getElementById("qaSearch");
+  search.addEventListener("input", function () {
+    state.q = search.value.toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    applyFilter();
+  });
+  document.querySelector(".qa-cats").addEventListener("click", function (e) {
+    var b = e.target.closest(".qa-cat");
+    if (!b) return;
+    state.cat = b.getAttribute("data-cat");
+    Array.prototype.forEach.call(document.querySelectorAll(".qa-cat"), function (x) {
+      var on = x === b;
+      x.classList.toggle("on", on);
+      x.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    // re-render so the grouping follows the active tab
+    render();
+  });
+
+  /* ---------- deep link: qa.html#q-<slug> (and the old #why-25 style anchors) ---------- */
+  function openHash() {
+    var h = (location.hash || "").slice(1);
+    if (!h) return;
+    if (ALIAS_MAP[h]) {
+      var t = qaByPrefix(ALIAS_MAP[h]);
+      if (t) h = slugOf(t.q);
+    }
+    var el = document.getElementById(h);
+    if (!el || el.tagName !== "DETAILS") return;
+    // make sure the category tab and the search filter don't hide it
+    var blk = el.closest(".qa-item-block");
+    if (blk.getAttribute("data-cat") && state.cat !== "all" && blk.getAttribute("data-cat") !== state.cat) {
+      var btn = document.querySelector('.qa-cat[data-cat="all"]');
+      if (btn) btn.click();
+      el = document.getElementById(h);
+      if (!el) return;
+    }
+    search.value = ""; state.q = ""; applyFilter();
+    el.open = true;
+    el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  window.addEventListener("hashchange", openHash);
+
+  /* ---------- ask-us box (demo: saves locally, no relay on this page yet) ---------- */
+  var ASK_KEY = "cue-qa-asks";
+  document.getElementById("qaAskForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = document.getElementById("qaAskText").value.replace(/\s+/g, " ").trim();
+    if (!t) { document.getElementById("qaAskNote").textContent = "Type a question first — then we can chase it down."; return; }
+    var box = [];
+    try { box = JSON.parse(localStorage.getItem(ASK_KEY) || "[]") || []; } catch (err) {}
+    box.push({ text: t, at: new Date().toISOString() });
+    try { localStorage.setItem(ASK_KEY, JSON.stringify(box.slice(-50))); } catch (err) {}
+    document.getElementById("qaAskText").value = "";
+    document.getElementById("qaAskNote").textContent = "Thanks, we will answer this in class. (It is saved on this device only.)";
+  });
+
+
+  render();
+  openHash();
+})();
+</script>
+</body>
+</html>

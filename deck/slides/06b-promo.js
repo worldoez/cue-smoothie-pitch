@@ -11,7 +11,7 @@
     n: 19.5, stage: "serve", title: "Promotion: the posters", budget: 50, music: "brand", musicVol: 0.12,
     notes: "Click 1: Buddy Bundle (buy 2, get 10% off, 14:00-17:00, CUHK ID).\nClick 2: Skip the queue (scan to order, no app download, pick up at YIA).\nClick 3: Chill hangout spot (cozy seating, mellow playlist).\nThe brand jingle will play under this slide once assets/audio/brand-song.mp3 exists. Note: the QR printed on the poster is AI art and will not scan; use the live QR on the order slide.",
     html: () => `
-      <div class="pad" style="inset:36px 130px auto"><div class="s-kicker" style="font-size:34px">Promotion</div>
+      <div class="pad" style="inset:118px 130px auto"><div class="s-kicker" style="font-size:34px">Promotion</div>
         <h2 class="s-title" style="font-size:84px;margin-top:4px">Posted around campus.</h2></div>
       ${posters.map((p, i) => `
         <div class="poster" data-i="${i}" style="position:absolute;left:${p.x}px;top:${p.y + 70}px;width:${W}px;height:${Hh}px;transform:rotate(${p.rot}deg)">

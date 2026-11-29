@@ -5,8 +5,13 @@
   let ctx = null, muted = false, loopEl = null, loopKey = null, fadeTimer = null;
   const fileOk = {}; // name -> true/false once probed
   const LOOP_VOL = 0.28;
-  let level = 1, curVol = LOOP_VOL; // background-music level (0..1) set by the volume popup
+  let level = 0.5, curVol = LOOP_VOL; // background-music level (0..1) set by the volume popup
   try { const v = parseFloat(localStorage.getItem('cueMusicLevel')); if (v >= 0 && v <= 1) level = v; } catch (e) {}
+  // Per-channel settings (saved in this browser): background music, sound effects, finale brand song.
+  const CH = { music: { on: true, level: level }, fx: { on: true, level: 0.8 }, song: { on: true, level: 0.8 } };
+  try { const j = JSON.parse(localStorage.getItem('cueSound') || 'null'); if (j) for (const k in CH) if (j[k]) { CH[k].on = j[k].on !== false; if (j[k].level >= 0 && j[k].level <= 1) CH[k].level = j[k].level; } } catch (e) {}
+  level = CH.music.level;
+  const quietMusic = () => muted || !CH.music.on;      // background loop silent?
 
   function ac() {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
@@ -37,7 +42,7 @@
     const wet = c.createGain(); wet.gain.value = 0.18;
     conv.connect(wet); wet.connect(comp);
     const dry = c.createGain(); dry.gain.value = 1; dry.connect(comp);
-    busIn = c.createGain(); busIn.gain.value = 1;
+    busIn = c.createGain(); busIn.gain.value = CH.fx.level / 0.8;
     busIn.connect(dry); busIn.connect(conv);
     return busIn;
   }
@@ -305,11 +310,11 @@
   };
 
   function sfx(name) {
-    if (muted) return;
+    if (muted || !CH.fx.on || CH.fx.level <= 0) return;
     const url = `../assets/audio/sfx-${name}.mp3`;
-    if (fileOk[name] === true) { const a = new Audio(url); a.volume = 0.8; a.play().catch(() => {}); return; }
+    if (fileOk[name] === true) { const a = new Audio(url); a.volume = Math.min(1, CH.fx.level); a.play().catch(() => {}); return; }
     if (fileOk[name] === false) { SYNTH[name] && SYNTH[name](); return; }
-    const a = new Audio(url); a.volume = 0.8;
+    const a = new Audio(url); a.volume = Math.min(1, CH.fx.level);
     a.addEventListener("canplaythrough", () => { fileOk[name] = true; }, { once: true });
     a.addEventListener("error", () => { fileOk[name] = false; SYNTH[name] && SYNTH[name](); }, { once: true });
     a.play().catch(() => {});
@@ -326,21 +331,36 @@
   }
 
   /** Switch the background loop. key = stage name or "brand"; vol optional. */
-  function loop(key, base = LOOP_VOL) {
+  let duckTimer = null;
+  function loop(key, base = LOOP_VOL, duck) {
+    clearTimeout(duckTimer);
+    // duck = { after: seconds, vol: quieter base volume }: the track starts at `base`, then sinks under the speaker.
+    if (duck && duck.after > 0) duckTimer = setTimeout(() => {
+      curVol = duck.vol;
+      if (loopEl && !quietMusic()) fadeTo(loopEl, duck.vol * level, 1500);
+      if (window.Ambient) Ambient.vol(duck.vol * level * 0.7);
+    }, duck.after * 1000);
     curVol = base; const vol = base * level;
     const b = window.CONTENT.brand.audio;
     const src = key === "brand" ? b.brandSong : (b.loops[key] || (b.tracks || {})[key] || null);
-    if (key === loopKey && loopEl) { fadeTo(loopEl, muted ? 0 : vol, 600); return; }
+    if (key === loopKey && loopEl) { fadeTo(loopEl, quietMusic() ? 0 : vol, 600); return; }
     loopKey = key;
     const old = loopEl;
     if (old) fadeTo(old, 0, 700, () => old.pause());
-    const synth = () => { if (window.Ambient && Ambient.has(key)) { Ambient.mute(muted); Ambient.start(key, vol * 0.7); } };
+    const synth = () => { if (window.Ambient && Ambient.has(key)) { Ambient.mute(quietMusic()); Ambient.start(key, vol * 0.7); } };
     if (!src) { loopEl = null; synth(); return; }
     if (window.Ambient) Ambient.stop();
     const el = new Audio("../" + src); el.loop = true; el.volume = 0;
     el.addEventListener("error", () => { if (loopEl === el) { loopEl = null; synth(); } }, { once: true });
     loopEl = el;
-    el.play().then(() => fadeTo(el, muted ? 0 : vol, 1200)).catch(() => {});
+    el.play().then(() => fadeTo(el, quietMusic() ? 0 : vol, 1200)).catch(() => {});
+  }
+
+  function save() { try { localStorage.setItem('cueSound', JSON.stringify(CH)); localStorage.setItem('cueMusicLevel', String(CH.music.level)); } catch (e) {} }
+  function applyLoop() {
+    if (loopEl) loopEl.volume = quietMusic() ? 0 : Math.min(1, curVol * level);
+    if (window.Ambient) { Ambient.mute(quietMusic()); Ambient.vol(curVol * level * 0.7); }
+    document.dispatchEvent(new CustomEvent("deck:sound"));
   }
 
   window.DeckAudio = {
@@ -348,8 +368,19 @@
     unlock: ac,
     get muted() { return muted; },
     get musicLevel() { return level; },
-    setMusicLevel(l) { level = Math.max(0, Math.min(1, l)); try { localStorage.setItem('cueMusicLevel', String(level)); } catch (e) {} if (loopEl && !muted) loopEl.volume = curVol * level; if (window.Ambient) Ambient.vol(curVol * level * 0.7); },
-    toggleMute() { muted = !muted; if (loopEl) loopEl.volume = muted ? 0 : curVol * level; if (window.Ambient) Ambient.mute(muted); return muted; },
+    setMusicLevel(l) { level = Math.max(0, Math.min(1, l)); CH.music.level = level; save(); applyLoop(); },
+    toggleMute() { muted = !muted; applyLoop(); return muted; },
+    /** Channels: "music" (background loops), "fx" (sound effects), "song" (finale brand song). */
+    channel: (k) => ({ on: CH[k].on, level: CH[k].level }),
+    setChannel(k, o) {
+      if (!CH[k]) return;
+      if (o.on != null) CH[k].on = !!o.on;
+      if (o.level != null) CH[k].level = Math.max(0, Math.min(1, o.level));
+      if (k === "music") level = CH.music.level;
+      if (k === "fx" && busIn) busIn.gain.value = CH.fx.level / 0.8;
+      save(); applyLoop();
+      document.dispatchEvent(new CustomEvent("deck:sound"));
+    },
     stop() { if (loopEl) { loopEl.pause(); loopEl = null; loopKey = null; } if (window.Ambient) Ambient.stop(); }
   };
 })();

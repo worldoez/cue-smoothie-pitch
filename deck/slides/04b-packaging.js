@@ -1,0 +1,123 @@
+/* Stage 4 (4Ps): PRODUCT — packaging, slides 12.4 (clear cups, three sizes) and 12.5 (takeaway bag).
+   12.5 is disabled: it was not the most important, so the HK$2 bag lives on as a small "Need a bag?"
+   popup on the order-app slide (deck/slides/06e-app.js, deck n 18). The code below is kept.
+   Rows 3 and 4 of SCRIPT_4Ps_product_place.md. Stage "blend" (coral), cream cards, ink outlines boil via
+   filter:url(#ink-boil) (class "ink" + inline filter, same as the sibling slides). Hatch only inside flat
+   cup shapes; never on text, the stacked bar or the bag photo. Survey numbers come from content/data.js. */
+(function () {
+  const INK = "#25292B", CREAM = "#FFF1DD", RED = "#B83A32";
+  const BERRY = "#B5506A", MANGO = "#E3B23C"; // the Mango Sunrise layers
+
+  // ---- survey row: "Want cup-size choice" (all labels computed, never hardcoded) ----
+  const row = (((typeof CONTENT !== "undefined") && CONTENT.data && CONTENT.data["02_likert_summary"]) || [])
+    .find(r => r.item === "Want cup-size choice") || {};
+  const agreePct = Math.round((row.pct_agree || 0) * 100);
+  const disagreePct = Math.round((row.pct_disagree || 0) * 100);
+  const neutralPct = Math.max(0, Math.round((1 - (row.pct_agree || 0) - (row.pct_disagree || 0)) * 100));
+  const nSize = row.n || 0;
+
+  // ================= 12.4 — A cup you can see through =================
+  // The three cups are cut out of the CUE cup-size render (assets/img/cups/*.png). Native pixel sizes keep
+  // the real 16 : 20 : 24 oz height ratio; SCALE just fits them beside the stat column.
+  const SCALE = 0.47;
+  const SIZES = [
+    { file: "regular-16oz", w: 528, h: 799, label: "Regular 16 oz" },
+    { file: "large-20oz",   w: 594, h: 913, label: "Large 20 oz" },
+    { file: "xl-24oz",      w: 557, h: 1049, label: "XL 24 oz" },
+  ];
+  let cupX = 150;
+  const CUPS = SIZES.map(s => {
+    const placed = { file: s.file, label: s.label, w: Math.round(s.w * SCALE), h: Math.round(s.h * SCALE), x: cupX };
+    cupX += placed.w + 50;
+    return placed;
+  });
+  const GROUND_X = 110, GROUND_W = cupX - 50 - 110 + 60;
+
+  function cupImg(c) {
+    return `<img src="../assets/img/cups/${c.file}.png" alt="${c.label} CUE cup" width="${c.w}" height="${c.h}" style="display:block;filter:drop-shadow(0 8px 0 rgba(37,41,43,.14))">`;
+  }
+
+  Deck.add({
+    n: 12.4, stage: "blend", title: "A cup you can see through", budget: 35,
+    notes: "4Ps role. Clear cups so you can see the layers. (Cup art: the CUE cup-size render, cut out per size.) Three sizes (16, 20, 24 oz), striped straw and vintage CUE label on every size. From the likert data: " + agreePct + "% agree they want a choice of cup sizes, " + neutralPct + "% neutral, " + disagreePct + "% disagree.\nBag: see the app slide.",
+    html: () => `<div style="position:absolute;inset:0;color:${INK}">
+      <div class="s-kicker" style="position:absolute;left:130px;top:106px;color:${RED}">Product: packaging</div>
+      <h2 class="s-title" style="position:absolute;left:130px;top:146px;font-size:96px;margin:0;color:${INK}">A cup you can see through</h2>
+      <div class="cups" style="position:absolute;inset:0">
+        ${CUPS.map((c) => `<div class="cupwrap" style="position:absolute;left:${c.x}px;top:${846 - c.h}px">${cupImg(c)}</div>`).join("")}
+        <svg class="ground ink" width="${GROUND_W}" height="10" viewBox="0 0 ${GROUND_W} 10" style="position:absolute;left:${GROUND_X}px;top:841px;overflow:visible;filter:url(#ink-boil)" aria-hidden="true"><path d="M4 5 H${GROUND_W - 4}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg>
+        ${CUPS.map((c, i) => `<div class="cuplab" style="position:absolute;left:${Math.round(c.x + c.w / 2 - 110)}px;top:866px;width:220px;text-align:center;font-size:30px;font-weight:600;white-space:nowrap">${c.label}</div>`).join("")}
+      </div>
+      <div class="rightcol" style="position:absolute;left:1040px;top:300px;width:740px">
+        <div class="statbox" style="opacity:0">
+          <div class="stat stat-v" style="font-size:170px;color:${RED};line-height:.9;font-variant-numeric:tabular-nums">0%</div>
+          <div style="font-size:40px;font-weight:600;margin-top:12px">wanted a choice of cup sizes</div>
+        </div>
+        <div class="stack" style="display:flex;height:58px;width:100%;margin-top:36px;overflow:hidden">
+          <div class="fillseg" data-w="${agreePct}%" style="width:0%;height:100%;background:#9BB36A"></div>
+          <div class="fillseg" data-w="${neutralPct}%" style="width:0%;height:100%;background:#EBCDB1"></div>
+          <div class="fillseg" data-w="${disagreePct}%" style="width:0%;height:100%;background:#B83A32"></div>
+        </div>
+        <div class="legend" style="display:flex;gap:30px;margin-top:20px;font-size:34px;font-weight:600;opacity:0">
+          <span><span style="display:inline-block;width:22px;height:22px;background:#9BB36A;margin-right:10px"></span>Agree ${agreePct}%</span>
+          <span><span style="display:inline-block;width:22px;height:22px;background:#EBCDB1;margin-right:10px"></span>Neutral ${neutralPct}%</span>
+          <span><span style="display:inline-block;width:22px;height:22px;background:#B83A32;margin-right:10px"></span>Disagree ${disagreePct}%</span>
+        </div>
+        <div style="font-size:28px;opacity:.8;margin-top:28px">Striped straw and vintage CUE label on every size.</div>
+      </div>
+      <div class="source" style="color:${INK}">Likert item: I would like a choice of cup sizes (n = ${nSize})</div>
+      </div>`,
+    steps: [
+      (el) => {
+        const tl = gsap.timeline();
+        tl.from(el.querySelectorAll(".s-kicker,.s-title"), { y: 46, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 0);
+        tl.from(el.querySelectorAll(".cupwrap"), { scale: 0, transformOrigin: "50% 100%", duration: 0.55, ease: "back.out(1.6)", stagger: 0.15 }, 0.15)
+          .add(() => Deck.ctx.sfx("pop"), 0.2);
+        tl.from(el.querySelector(".ground"), { scaleX: 0, transformOrigin: "30px 50%", duration: 0.35, ease: "power2.out" }, 0.45)
+          .from(el.querySelectorAll(".cuplab"), { opacity: 0, y: 14, duration: 0.3, stagger: 0.1, ease: "power2.out" }, 0.45);
+        return tl;
+      },
+      (el) => {
+        const tl = gsap.timeline();
+        const o = { v: 0 }, statEl = el.querySelector(".stat-v");
+        tl.fromTo(el.querySelector(".statbox"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0)
+          .to(o, { v: row.pct_agree || 0, duration: 0.55, ease: "power1.out", onUpdate: () => { if (statEl) statEl.textContent = Math.round(o.v * 100) + "%"; } }, 0.05);
+        el.querySelectorAll(".fillseg").forEach((s, i) =>
+          tl.to(s, { width: s.dataset.w, duration: 0.35, ease: "power2.out" }, 0.1 + i * 0.22));
+        tl.to(el.querySelector(".legend"), { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.15)
+          .from(el.querySelectorAll(".legend span"), { x: -14, duration: 0.25, stagger: 0.08, ease: "power2.out" }, 0.15);
+        return tl;
+      }
+    ]
+  });
+
+  // ================= 12.5 — Takeaway bag (a HK$2 add-on; just show it) =================
+  // DISABLED: kept for reference only. The bag is now a small popup on the order-app slide (06e, n 18).
+  Deck.add({
+    disabled: true, n: 12.5, stage: "blend", title: "Takeaway bag", budget: 15,
+    notes: "Need a bag for takeaway? Add the kraft paper bag for HK$2. Fruit prints on the front, the CUE cup stamp on the back, so it carries the brand around campus.",
+    html: () => `<div style="position:absolute;inset:0;color:${INK}">
+      <div class="s-kicker" style="position:absolute;left:130px;top:106px;color:${RED}">Product: packaging</div>
+      <h2 class="s-title" style="position:absolute;left:130px;top:146px;font-size:96px;margin:0;color:${INK}">Takeaway bag</h2>
+      <div class="bagcard ink" style="position:absolute;left:130px;top:278px;width:1128px;height:748px;background:${CREAM};border:5px solid ${INK};border-radius:18px">
+        <img src="../assets/img/packaging/takeaway-bag.png" alt="CUE takeaway bag, front and back" style="position:absolute;left:16px;top:16px;width:1085px">
+      </div>
+      <div class="bagtag" style="position:absolute;left:1330px;top:420px;width:440px;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:30px 34px;opacity:0;transform:rotate(2deg);box-shadow:0 22px 44px rgba(37,41,43,.22)">
+        <div style="font-size:34px;font-weight:600">Need a bag?</div>
+        <div style="font-family:var(--font-display);font-weight:800;font-size:92px;line-height:1;color:${RED};margin:10px 0 6px">+HK$2</div>
+        <div style="font-size:34px;line-height:1.25">Add it at checkout, in the app or at the counter.</div>
+      </div>
+      </div>`,
+    steps: [
+      (el) => {
+        const tl = gsap.timeline();
+        tl.from(el.querySelectorAll(".s-kicker,.s-title"), { y: 46, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 0)
+          .from(el.querySelector(".bagcard"), { y: 150, opacity: 0, duration: 0.6, ease: "power3.out" }, 0.1)
+          .add(() => Deck.ctx.sfx("thunk"), 0.55)
+          .fromTo(el.querySelector(".bagtag"), { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.9)
+          .add(() => Deck.ctx.sfx("pop"), 0.95);
+        return tl;
+      }
+    ]
+  });
+})();

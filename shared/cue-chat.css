@@ -1,0 +1,173 @@
+/* CUE — "Chat with Cuethie" widget (see shared/cue-chat.js).
+   Prints the chat on the "printed label" design: charcoal ink, peach paper, one
+   straw-red accent, hairline rules, Fraunces + Hanken Grotesk. Loaded together
+   with the script (site/chrome.js injects both; the order app links both).
+   No network, no tracking — the widget is purely visual. */
+
+.cue-chat { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 70; font-family: var(--font-body); }
+
+.cue-chat .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cue-chat .cc-cup { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.cue-chat a { color: var(--straw); font-weight: 600; text-underline-offset: 2px; }
+
+/* ---------- floating button ---------- */
+.cc-fab {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 58px; height: 58px; padding: 0; border-radius: 50%;
+  background: var(--charcoal); color: var(--peach); border: 1px solid rgba(242, 217, 194, .28);
+  box-shadow: 0 8px 22px -12px rgba(37, 41, 43, .8); cursor: pointer;
+  transition: transform .18s ease-out, background-color .18s ease-out;
+}
+.cc-fab:hover { background: var(--charcoal-2); transform: translateY(-2px); }
+.cc-fab:active { transform: translateY(0) scale(.96); }
+.cc-fab:focus-visible { outline: 2px solid var(--straw); outline-offset: 3px; }
+.cc-fab .cc-cup { width: 30px; height: 30px; }
+.cc-fab::after { /* a small "we're here" spark, the only ornament */
+  content: ""; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--straw); border: 2px solid var(--peach);
+}
+
+/* ---------- panel ---------- */
+.cc-panel {
+  position: absolute; right: 0; bottom: 74px;
+  width: min(360px, calc(100vw - 24px)); height: 520px; max-height: min(620px, calc(100vh - 24px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper); color: var(--text-on-light);
+  border: 1px solid var(--rule-ink); border-radius: 16px;
+  box-shadow: 0 18px 44px -18px rgba(37, 41, 43, .55);
+}
+.cc-panel[hidden] { display: none; }
+@media (max-width: 639px) {
+  .cc-panel {
+    right: -16px; bottom: -16px; width: 100vw; height: auto;
+    border-radius: 16px 16px 0 0; border-bottom: 0;
+  }
+}
+
+/* header: charcoal strip, "Get in touch" + online dot */
+.cc-head {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: var(--charcoal); color: var(--peach); flex: none;
+}
+.cc-avatar { display: flex; flex: none; }
+.cc-avatar .cc-cup { width: 26px; height: 26px; }
+.cc-head-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin-right: auto; }
+.cc-title { font: 700 17px/1.2 var(--font-display); }
+.cc-status { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--text-on-dark-soft); }
+.cc-dot { width: 8px; height: 8px; border-radius: 50%; background: #6A9467; border: 1px solid rgba(37, 41, 43, .25); flex: none; }
+.cc-close {
+  flex: none; width: 44px; height: 44px; margin-right: -6px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--peach); border-radius: 10px; font-size: 15px; cursor: pointer;
+}
+.cc-close:hover { background: rgba(242, 217, 194, .12); }
+.cc-close:focus-visible { outline: 2px solid var(--peach); outline-offset: -4px; }
+
+/* messages */
+.cc-msgs { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 12px 6px; scrollbar-width: thin; }
+.cc-msg { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 10px; }
+.cc-msg.cc-user { justify-content: flex-end; }
+.cc-msg.cc-bot { justify-content: flex-start; }
+.cc-bub-avatar { flex: none; display: flex; color: var(--charcoal); opacity: .8; }
+.cc-bub-avatar .cc-cup { width: 22px; height: 22px; }
+.cc-bubble {
+  max-width: 78%; padding: 9px 12px; border-radius: 14px;
+  font-size: 14.5px; line-height: 1.45; overflow-wrap: break-word; min-width: 0;
+}
+.cc-bot .cc-bubble { background: var(--peach); border: 1px solid var(--rule-ink); border-bottom-left-radius: 4px; }
+.cc-user .cc-bubble { background: var(--charcoal); color: var(--peach); border: 1px solid var(--charcoal); border-bottom-right-radius: 4px; }
+.cc-form-bubble .cc-bubble { max-width: 88%; }
+.cc-bubble b { font-weight: 700; }
+.cc-bubble a { font-weight: 600; }
+
+/* typing dots: three bouncing dots */
+.cc-bubble.cc-typing { display: inline-flex; align-items: center; gap: 4px; padding: 12px 12px; }
+.cc-bubble.cc-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-on-light-soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .cc-bubble.cc-typing i { animation: cc-bounce 1s ease-in-out infinite; }
+  .cc-bubble.cc-typing i:nth-child(2) { animation-delay: .15s; }
+  .cc-bubble.cc-typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes cc-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+}
+
+/* quick-reply chips */
+.cc-chips { flex: none; display: flex; gap: 6px; padding: 4px 10px 8px; overflow-x: auto; scrollbar-width: none; }
+.cc-chips::-webkit-scrollbar { display: none; }
+.cc-chips[hidden] { display: none; }
+.cc-chip {
+  flex: none; min-height: 34px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--rule-ink); background: var(--paper); color: var(--text-on-light);
+  font: 600 12.5px/1.6 var(--font-body); cursor: pointer;
+  transition: background-color .18s ease-out, border-color .18s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.cc-chip:hover { background: var(--paper-2); border-color: var(--charcoal); }
+.cc-chip:active { transform: scale(.97); }
+.cc-chip:focus-visible { outline: 2px solid var(--straw); outline-offset: 2px; }
+
+/* input row */
+.cc-form { flex: none; display: flex; gap: 8px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule-ink); background: var(--paper); }
+.cc-input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--rule-ink); border-radius: 999px;
+  background: var(--peach); font: 500 14.5px var(--font-body); color: var(--text-on-light);
+}
+.cc-input::placeholder { color: var(--text-on-light-soft); }
+.cc-input:focus { outline: 2px solid var(--straw); outline-offset: 0; border-color: transparent; }
+.cc-send {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--straw); color: var(--paper); display: grid; place-items: center;
+  transition: background-color .18s ease-out;
+}
+.cc-send:hover { background: #9E2F28; }
+.cc-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- simulated contact form (human handoff) ---------- */
+.cc-human { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 2px; }
+.cc-human label { display: flex; flex-direction: column; gap: 3px; font-weight: 600; font-size: 12.5px; }
+.cc-human input, .cc-human textarea {
+  font: 500 14px/1.4 var(--font-body); color: var(--text-on-light);
+  border: 1px solid var(--rule-ink); border-radius: 10px; background: var(--paper);
+  padding: 9px 12px; min-height: 40px; width: 100%;
+}
+.cc-human textarea { resize: vertical; min-height: 64px; }
+.cc-human input:focus, .cc-human textarea:focus { outline: 2px solid var(--straw); outline-offset: 0; }
+.cc-human .cc-opt { font-weight: 400; color: var(--text-on-light-soft); }
+.cc-demo-note { margin: 0; font-size: 11.5px; color: var(--text-on-light-soft); }
+.cc-human-send {
+  min-height: 40px; border: 0; border-radius: 999px; padding: 0 16px; cursor: pointer;
+  background: var(--straw); color: var(--paper); font: 700 13.5px var(--font-body);
+}
+.cc-human-send:hover:not(:disabled) { background: #9E2F28; }
+.cc-human-send:disabled { opacity: .5; cursor: default; }
+.cc-human-link { color: var(--straw); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- order-app context: support lives inside the app (order/index.html) ----------
+   The widget root is appended to .phone (see cue-chat.js), which is position:relative,
+   so these absolute anchors track the phone frame — the panel never sits at the browser
+   viewport edge. The floating button is off; the header's Help button (#topHelp) is the
+   only entry point. Site pages (no .cue-chat-app) keep the fixed corner button. */
+.cue-chat-app { position: absolute; right: 0; bottom: 0; left: 0;
+  height: calc(100% - 72px - env(safe-area-inset-bottom));
+  z-index: 55; pointer-events: none; }
+.cue-chat-app .cc-fab { display: none; }
+/* the panel floats above the tab bar; its width tracks the phone, not the viewport */
+.cue-chat-app .cc-panel { right: 14px; left: auto; bottom: 0; width: min(360px, calc(100% - 28px));
+  height: auto; max-height: calc(100% - 10px); pointer-events: auto; }
+.top-help {
+  flex: none; margin-left: auto; min-height: 44px; padding: 0 10px;
+  background: none; border: 1px solid var(--rule); border-radius: 999px;
+  color: var(--peach); font: 600 14px var(--font-body); cursor: pointer;
+  transition: background-color .18s ease-out;
+}
+.top-help:hover { background: rgba(242, 217, 194, .12); }
+.top-help:focus-visible { outline: 2px solid var(--peach); outline-offset: -4px; }
+
+/* ---------- motion: one 200 ms pop for the panel, gone under reduced motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .cc-panel { animation: cc-in .2s ease-out; }
+  .cue-chat.cc-open .cc-fab { transform: scale(.94); }
+  @keyframes cc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-panel, .cc-fab, .cc-chip, .cc-send, .cc-human-send, .cc-input { transition: none; animation: none; }
+}

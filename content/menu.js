@@ -6,9 +6,9 @@ window.CONTENT.menu = {
   fruits: [
     { key: "mango",      name: "Mango",      emoji: "🥭", color: "#FFB020", pct: 0.727 },
     { key: "strawberry", name: "Strawberry", emoji: "🍓", color: "#E8364F", pct: 0.600 },
-    { key: "banana",     name: "Banana",     emoji: "🍌", color: "#E8C26A", pct: 0.472 },
-    { key: "blueberry",  name: "Blueberry",  emoji: "🫐", color: "#4F5BD5", pct: 0.377 },
-    { key: "peach",      name: "Peach",      emoji: "🍑", color: "#FF9E7A", pct: 0.358 },
+    { key: "banana",     name: "Banana",     emoji: "🍌", color: "#E8C26A", pct: 0.473 },
+    { key: "blueberry",  name: "Blueberry",  emoji: "🫐", color: "#4F5BD5", pct: 0.364 },
+    { key: "peach",      name: "Peach",      emoji: "🍑", color: "#FF9E7A", pct: 0.364 },
     // On the printed menu but not in the survey list: pct is null (show no survey badge).
     { key: "watermelon", name: "Watermelon",    emoji: "🍉", color: "#E8576B", pct: null },
     { key: "apple",      name: "Apple",         emoji: "🍎", color: "#C9D27A", pct: null },
@@ -19,8 +19,8 @@ window.CONTENT.menu = {
   bases: [
     { key: "yogurt",     name: "Yogurt",       pct: 0.528 },
     { key: "juice",      name: "Fruit juice",  pct: 0.528 },
-    { key: "fresh_milk", name: "Fresh milk",   pct: 0.434 },
-    { key: "coconut",    name: "Coconut milk", pct: 0.302 }
+    { key: "fresh_milk", name: "Fresh milk",   pct: 0.455 },
+    { key: "coconut",    name: "Coconut milk", pct: 0.291 }
   ],
   // Extras (never "boosters"). The first extra is free, each further one is HK$5 (printed menu v16).
   // name/fancy = the menu name; what = what is in it. price = cost of an extra beyond the free one.
@@ -28,23 +28,25 @@ window.CONTENT.menu = {
   addons: [
     { key: "vitamin",   name: "Glow Getter",  fancy: "Glow Getter",  what: "Vitamin blend",           price: 5, pct: 0.491 },
     { key: "protein",   name: "Power Up",     fancy: "Power Up",     what: "Protein powder",          price: 5, pct: 0.509 },
-    { key: "wake",      name: "Wake-Up Cue",  fancy: "Wake-Up Cue",  what: "Matcha or coffee shot",   price: 5, pct: 0.415,
+    { key: "wake",      name: "Wake-Up Cue",  fancy: "Wake-Up Cue",  what: "Matcha or coffee shot",   price: 5, pct: 0.400,
       pctNote: "energy boost (matcha or coffee)" },
     { key: "chia",      name: "Tiny Mighty",  fancy: "Tiny Mighty",  what: "Chia seeds",              price: 5, pct: null },
-    { key: "oats",      name: "Oat So Good",  fancy: "Oat So Good",  what: "Oats",                    price: 5, pct: 0.377 },
+    { key: "oats",      name: "Oat So Good",  fancy: "Oat So Good",  what: "Oats",                    price: 5, pct: 0.364 },
     { key: "nuts",      name: "Go Nuts",      fancy: "Go Nuts",      what: "Peanut or almond butter", price: 5, pct: null },
     { key: "probiotic", name: "Happy Tummy",  fancy: "Happy Tummy",  what: "Probiotics",              price: 5, pct: null }
   ],
+  // Optional takeaway bag (kraft paper): a flat HK$2 add-on per order, not an extra.
+  bag: { key: "bag", name: "Takeaway bag", what: "Kraft paper bag", price: 2, photo: "assets/img/packaging/takeaway-bag.png" },
   freeExtras: 1,
   maxAddons: 2,
-  // Printed menu v16 (PRESENTATION/ARTIFACTS/CUE_Studio_Menu_v16.pdf). Keys S/M/L are kept for the
+  // Printed menu v16 (PRESENTATION/ARTIFACTS/menu-v16.pdf). Keys S/M/L are kept for the
   // order app and deck: S = Regular, M = Large, L = XL. price = CUHK student-ID price, walkIn = everyone else.
   sizes: [
     { key: "S", name: "Regular", oz: 16, price: 25, walkIn: 28 },
     { key: "M", name: "Large",   oz: 20, price: 30, walkIn: 33 },
     { key: "L", name: "XL",      oz: 24, price: 34, walkIn: 37 }
   ],
-  sizeEvidence: { pct: 0.736, text: "74% want a choice of cup size" },
+  sizeEvidence: { pct: 0.745, text: "75% want a choice of cup size" },
   // 03_candidate_prices.csv — share who would pay at each price
   priceLadder: [
     { price: 25, share: 0.745 }, { price: 28, share: 0.582 }, { price: 30, share: 0.509 },
@@ -57,42 +59,51 @@ window.CONTENT.menu = {
     { key: "morning",  title: "Morning Blends" }
   ],
   // Named drinks. image = a finished product render; drinks WITHOUT image are not designed yet and show no picture.
+  // photo = the finished printed product photo (assets/img/products/, has the drink name and size printed
+  // on it); drinks WITHOUT photo (Berry Dusk, Banana Boost, Matcha Banana) fall back to the render.
   drinks: [
-    { name: "Mango Sunrise", section: "Golden Hour", signature: true,
+    { name: "Mango Sunrise", section: "Golden Hour", signature: true, image: "assets/img/drinks/mango-sunrise.png",
+      photo: "assets/img/products/mango-sunrise.jpg",
       desc: "Strawberry purée, plain yogurt, mango slush.",
       fruits: ["strawberry", "mango"], base: "yogurt", addons: [] },
     { name: "Berry Dusk", section: "Golden Hour", image: "assets/img/drinks/berry-layers.png",
       desc: "Blueberry purée, yogurt, strawberry slush.",
       fruits: ["blueberry", "strawberry"], base: "yogurt", addons: [] },
-    { name: "Peach Cloud", section: "Golden Hour",
+    { name: "Peach Cloud", section: "Golden Hour", image: "assets/img/drinks/peach-cloud.png",
+      photo: "assets/img/products/peach-cloud.jpg",
       desc: "Peach purée, coconut milk, mango slush.",
       fruits: ["peach", "mango"], base: "coconut", addons: [] },
-    { name: "Berry Blush", section: "Fruit Classics",
+    { name: "Berry Blush", section: "Fruit Classics", image: "assets/img/drinks/berry-blush.png",
+      photo: "assets/img/products/berry-blush.jpg",
       desc: "Strawberry, blueberry, fresh milk.",
       fruits: ["strawberry", "blueberry"], base: "fresh_milk", addons: [] },
     { name: "Banana Boost", section: "Fruit Classics", image: "assets/img/drinks/mango.png",
       desc: "Banana, mango, fresh milk.",
       fruits: ["banana", "mango"], base: "fresh_milk", addons: [] },
-    { name: "Peach Breeze", section: "Fruit Classics",
+    { name: "Peach Breeze", section: "Fruit Classics", image: "assets/img/drinks/peach-breeze.png",
+      photo: "assets/img/products/peach-breeze.jpg",
       desc: "Peach, mango, fruit juice.",
       fruits: ["peach", "mango"], base: "juice", addons: [] },
-    { name: "Blue Moon", section: "Fruit Classics",
+    { name: "Blue Moon", section: "Fruit Classics", image: "assets/img/drinks/blue-moon.png",
+      photo: "assets/img/products/blue-moon.jpg",
       desc: "Blueberry, banana, yogurt.",
       fruits: ["blueberry", "banana"], base: "yogurt", addons: [] },
     { name: "Matcha Banana", section: "Morning Blends", image: "assets/img/drinks/matcha.png",
       desc: "Matcha, banana, fresh milk.",
       fruits: ["banana"], base: "fresh_milk", addons: ["wake"] },
-    { name: "Coffee Oat", section: "Morning Blends",
+    { name: "Coffee Oat", section: "Morning Blends", image: "assets/img/drinks/coffee-oat.png",
+      photo: "assets/img/products/coffee-oat.jpg",
       desc: "Coffee, oats, fresh milk.",
       fruits: [], base: "fresh_milk", addons: ["wake", "oats"] },
-    { name: "Berry Oat", section: "Morning Blends",
+    { name: "Berry Oat", section: "Morning Blends", image: "assets/img/drinks/berry-oat.png",
+      photo: "assets/img/products/berry-oat.jpg",
       desc: "Strawberry, oats, yogurt.",
       fruits: ["strawberry"], base: "yogurt", addons: ["oats"] }
   ],
   // Price of a drink: size price (CUHK ID) + HK$5 for every extra after the first free one.
-  priceOf: function (sizeKey, nExtras, walkIn) {
+  priceOf: function (sizeKey, nExtras, walkIn, bag) {
     var m = window.CONTENT.menu, s = m.sizes.filter(function (z) { return z.key === sizeKey; })[0] || m.sizes[0];
-    return (walkIn ? s.walkIn : s.price) + 5 * Math.max(0, (nExtras || 0) - m.freeExtras);
+    return (walkIn ? s.walkIn : s.price) + 5 * Math.max(0, (nExtras || 0) - m.freeExtras) + (bag ? m.bag.price : 0);
   },
   pickupLine: "Pick up at the YIA Building, ground floor",
   // Fallback when no live order is found
@@ -133,4 +144,20 @@ window.CONTENT.drinkPhoto = function (a, base) {
 };
 window.CONTENT.drinkImage = function (a, base) {
   return window.CONTENT.drinkPhoto(a, base) || "assets/img/cue-logo.png";
+};
+// The finished product photo for a drink, with the same fallback drinkImage uses. Accepts the same
+// shapes as drinkPhoto (a drink object, an order object with drinkName, or (fruits, base), with base
+// optional). Returns { src, isPhoto }: isPhoto is true only when a real product photo (menu.drinks
+// .photo) is used; otherwise src is the transparent render (or CUE logo) and isPhoto is false, so
+// callers know whether to show the framed photo or a bare render.
+window.CONTENT.drinkProduct = function (a, base) {
+  var d = a;
+  if (Array.isArray(a)) {
+    var nm = window.CONTENT.drinkName(a, base);
+    d = window.CONTENT.menu.drinks.filter(function (x) { return x.name === nm; })[0];
+  } else if (a && !a.image && a.drinkName) {
+    d = window.CONTENT.menu.drinks.filter(function (x) { return x.name === a.drinkName; })[0];
+  }
+  if (d && d.photo) return { src: d.photo, isPhoto: true };
+  return { src: (d && d.image) || "assets/img/cue-logo.png", isPhoto: false };
 };

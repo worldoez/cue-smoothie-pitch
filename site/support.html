@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CUE — Help and support</title>
+<meta name="description" content="Help and support for CUE, the class smoothie project: ordering ahead, pickup at YIA, allergens, opening hours and how to reach us.">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="page-support">
+
+<main id="top">
+
+  <!-- ---------- HEAD: big title, the class-project note up front ---------- -->
+  <section class="support-head" aria-label="Help and support">
+    <div class="wrap">
+      <h1 class="display support-title">Help and support</h1>
+      <p class="lede">The questions the cart gets most, answered plainly. Can't find yours? Ask at the counter, or use the form at the bottom of this page.</p>
+      <p class="support-demo" id="demoNote">This is a class project: the form does not send anything, and the cart pictured in the deck is a plan, not a shop — yet.</p>
+    </div>
+  </section>
+
+  <!-- ---------- FAQ: accordion, one open at a time ---------- -->
+  <section class="faq" aria-label="Frequently asked questions">
+    <div class="wrap faq-inner">
+      <div class="faq-head">
+        <h2 class="display faq-title">Common questions</h2>
+        <p class="lede">Pickup, ordering, sizes and hours — the short version. Longer answers with sources live on the <a href="qa.html">Q&amp;A page</a>.</p>
+      </div>
+      <div class="faq-list" id="faqList">
+        <details open><summary>How do I order ahead?</summary><div><p>Open the <a class="support-link" href="../order/index.html">order app</a>, build the drink you want — up to two fruits, one base, extras — and send it in. You pay when you pick up, so nothing is charged in advance. Your drink is blended when the order lands, so it is fresh when you arrive.</p></div></details>
+        <details><summary>Where do I pick it up?</summary><div><p>At the CUE cart in the YIA Building, ground floor, next to the stairwell — a clear landmark beside the MTR side of the building. Phone orders are collected at the same counter as walk-ups.</p></div></details>
+        <details><summary>What are your opening hours?</summary><div id="hoursAnswer"><p>Weekdays 10:00 to 18:00, the same hours printed in the order app. The lunch rush and the 14:00&ndash;17:00 cool-down window are the busy ones — order ahead then.</p></div></details>
+        <details><summary>What about allergens?</summary><div><p><strong>Demo placeholder:</strong> this answer is stubbed for the class presentation. In a real shop the cart would print every ingredient on the label — the bases include yogurt, fresh milk, coconut milk and oats, which matter for dairy and nut allergies — and the order app would flag the drinks they appear in. Ask the counter before ordering, and treat nothing here as final allergen guidance.</p></div></details>
+        <details><summary>How much is a drink?</summary><div><p>With a CUHK student ID: HK$25 for Regular (16&nbsp;oz), HK$30 for Large (20&nbsp;oz), HK$34 for XL (24&nbsp;oz) — HK$28, HK$33 and HK$37 without. The first extra comes with the drink; each extra after that is HK$5.</p></div></details>
+        <details><summary>My order is late or wrong. What now?</summary><div><p>Show the pickup number at the counter and we remake it on the spot — it is fruit and ice, not a tragedy. In the classroom demo this answer is aspirational, but the remake-at-once rule comes straight from the pre-order flow we designed in the app.</p></div></details>
+        <details><summary>How do I contact the team?</summary><div><p>Ask at the cart, drop a note on the <a href="qa.html">Q&amp;A page</a>, or use the form below. Messages from the form stay in this browser for the team to read during the presentation — nothing leaves your device.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- CONTACT: a paper ask-card, clearly labelled as a demo ---------- -->
+  <section class="qa-ask" aria-label="Contact form">
+    <div class="wrap">
+      <div class="qa-ask-card">
+        <h2 class="display qa-ask-title">Still stuck?</h2>
+        <p class="qa-ask-lede">Write it here. We read every message and answer the good ones in class.</p>
+        <p class="support-form-note">This is a class project: the form does not send anything. It is saved in this browser only.</p>
+        <form id="supportForm">
+          <label class="vh" for="supportText">Your question</label>
+          <textarea id="supportText" class="support-textarea" rows="3"
+            placeholder="e.g. Can I swap the extra in my usual order?" required></textarea>
+          <div class="qa-ask-acts">
+            <button type="submit" class="btn">Send the message</button>
+            <p class="qa-ask-note" id="supportNote" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../content/brand.js"></script>
+<script src="../content/data.js"></script>
+<script src="chrome.js"></script>
+<script>
+// CUE support page: one accordion (single-open) + the demo message form.
+// Same no-fetch rules as the rest of the site — classic script, localStorage only.
+(function () {
+  "use strict";
+
+  /* hours: the line exists because of the order app's store info; keep it tied to the
+     data the same way the home page is — it only stands when the table carries it */
+  try {
+    var D = window.CONTENT.data;
+    var hoursAnswer = document.getElementById("hoursAnswer");
+    if (hoursAnswer) {
+      var hasWhen = D && D["04_when_buy"] != null;
+      if (!hasWhen) {
+        var strong = hoursAnswer.querySelector("p");
+        if (strong) {
+          strong.innerHTML = "The cart's hours come from the <a class=\"support-link\" href=\"../order/index.html\">order app</a> — check there for the printed weekday times. Order ahead inside those hours and pick up at the YIA counter.";
+        }
+      }
+    }
+  } catch (e) { /* static answer stands */ }
+
+  /* one accordion open at a time */
+  var fl = document.getElementById("faqList");
+  if (fl) fl.addEventListener("toggle", function (e) {
+    if (e.target.open) {
+      Array.prototype.forEach.call(fl.querySelectorAll("details"), function (x) {
+        if (x !== e.target) x.open = false;
+      });
+    }
+  }, true);
+
+  /* the demo form: saved locally, sends nothing, says so twice */
+  var KEY = "cue-support-messages";
+  var form = document.getElementById("supportForm");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = document.getElementById("supportText").value.replace(/\s+/g, " ").trim();
+    var note = document.getElementById("supportNote");
+    if (!text) { note.textContent = "Type a message first — then we can chase it down."; return; }
+    var box = [];
+    try { box = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (err) {}
+    box.push({ text: text, at: new Date().toISOString() });
+    try { localStorage.setItem(KEY, JSON.stringify(box.slice(-50))); } catch (err) {}
+    document.getElementById("supportText").value = "";
+    note.textContent = "Saved in this browser — thanks! (Class project: nothing was sent.)";
+  });
+})();
+</script>
+</body>
+</html>

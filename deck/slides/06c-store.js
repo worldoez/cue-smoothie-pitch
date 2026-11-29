@@ -34,18 +34,20 @@
   const CALLS = [
     { z: ".z1", x: 1120, y: 200, h: "Blended in front of you", t: "The blend counter faces the door, so the queue sees fresh fruit go in." },
     { z: ".z2", x: 1120, y: 410, h: "Order ahead, grab and go", t: "App orders wait on the pickup shelf. 65% would use a pre-order app." },
-    { z: ".z3", x: 1120, y: 620, h: "A place to stay", t: `Cozy seating and a mellow playlist. ${occ("friends")}% buy with friends, ${occ("studying")}% while studying.` }
+    { z: ".z3", x: 1120, y: 620, h: "A place to stay", t: `Cozy seating and a mellow playlist: you are listening to it right now. ${occ("friends")}% buy with friends, ${occ("studying")}% while studying.` }
   ];
 
   Deck.add({
-    n: 19.8, stage: "serve", title: "Store layout", budget: 45, music: "study", musicVol: 0.3,
-    notes: "Role 5 presents the store while the study music (Library & Latte) plays under the slide.\nClick 1: the blend counter faces the door. Click 2: order-ahead pickup shelf. Click 3: seating and the sofa corner; 51% of students would buy with friends and 40% while studying or working.\nLayout is a concept sketch, not to scale.",
+    disabled: true, n: 19.8, stage: "serve", title: "Store layout", budget: 45, music: "study", musicVol: 0.3, musicDuck: { after: 5, vol: 0.08 },
+    notes: "Role 5 presents the store while the study music (Library & Latte) plays under the slide. Say it out loud: \"That is the study music you are listening to right now.\" It starts at normal volume and fades quieter after 5 seconds so the speaker stays audible.\nClick 1: the blend counter faces the door. Click 2: order-ahead pickup shelf. Click 3: seating and the sofa corner; 51% of students would buy with friends and 40% while studying or working.\nLayout is a concept sketch, not to scale.",
     html: () => `
       <div class="pad" style="inset:130px 100px 90px;display:grid;grid-template-columns:1000px 1fr;gap:60px;align-items:center">
         <div class="planbox">${plan()}</div>
         <div style="position:relative;height:100%">
           <div class="s-kicker" style="font-size:32px">Serve: the store</div>
           <h2 class="s-title tt" style="font-size:84px;margin:4px 0 0;max-width:9ch">Built to linger.</h2>
+          <div class="nowplaying" style="position:absolute;left:0;top:200px;display:flex;align-items:center;gap:14px;font-size:28px;font-weight:600;color:#25292B"><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><g fill="#B83A32">${[0, 1, 2, 3].map(i => `<rect x="${i * 9}" y="4" width="6" height="18" rx="3" style="transform-origin:${i * 9 + 3}px 22px;animation:np-bar ${0.7 + i * 0.13}s ease-in-out ${i * 0.1}s infinite alternate"/>`).join("")}</g></svg>Now playing: Library &amp; Latte, our study music. Hear it?</div>
+          <style>@keyframes np-bar{from{transform:scaleY(.3)}to{transform:scaleY(1)}}</style>
           ${CALLS.map((c, i) => `<div class="call" data-i="${i}" style="position:absolute;left:0;right:0;top:${[260, 440, 620][i]}px;background:#FFF1DD;border:5px solid #25292B;border-radius:20px;padding:18px 26px;color:#25292B;transform:rotate(${[-1, 1, -0.7][i]}deg)">
             <div style="font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.05">${c.h}</div>
             <div style="font-size:27px;line-height:1.25;margin-top:6px">${c.t}</div></div>`).join("")}

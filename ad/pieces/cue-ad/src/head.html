@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CUE - Wait for the cue</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1a17; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: min(100vh, calc(100vw * 16 / 9)); width: auto; aspect-ratio: 9 / 16; display: block; cursor: pointer; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+"use strict";
+// =====================================================================
+//  CUE AD — 9:16, 13.96s @ 88.86 BPM, 24fps, riso print. Hard cuts on the beat grid (BRIDGES = []).
+//  Song window starts at 6.90s of the full track = beat 0 here (1 beat = 0.6752s). Vocals (whisper word times, song s -> piece s = song - 6.90):
+//    "I want CUE" 2.92-5.0 | "you want CUE" 5.3-6.34 | "Fresh smoothies made for you" 6.34-9.02
+//    "Healthy" 9.04, "fruity" 10.0, "tasty" 10.62, "too" 11.04-11.64 | "Fresh smoothies made for" 12.08-13.9 | cut on "for" (loop).
+//  Beats: 0 hook | 0.5 desk | 3.6 black | 4.0 BOOM split A | 7.85 reply | 9.4 split B | 13.4 flash HEALTHY | 14.8 FRUITY
+//         | 15.7 TASTY too | 17.2 sip | 20.2 logo | 20.7 end, loops to 0
+// =====================================================================
+const FPS = 24, W = 1080, H = 1920;
+const BPM = 88.86, BEAT = 60 / BPM, E8 = BEAT / 2, E16 = BEAT / 4;     // 0.6752 / 0.3376 / 0.1688s
+const DURATION = 13.958;
+const NFRAMES = Math.round(DURATION * FPS);
+const LOOP_T = NFRAMES / FPS;
+const SAFE = { top: 240, bottom: 420, right: 140 };
+const PRINTF = '"Arial Black", "Helvetica Neue", "Franklin Gothic Heavy", Impact, "DejaVu Sans", "Liberation Sans", sans-serif';
+const HAND = '"Ink Free", "Segoe Print", "Bradley Hand", "Comic Sans MS", "Chalkboard SE", cursive';
+const CX = 470;
+const bt = (b) => b * BEAT;                 // beats -> seconds
+
+// shot list: [start (beats), scene key]. Every boundary is a hard cut.
+const SHOT_LIST = [
+  [0.0,  'zoom'],    // 0.5 beat pattern interrupt
+  [0.5,  'desk'],    // boring desk, progress bar, "wait for it"
+  [3.6,  'black'],   // freeze + black
+  [4.0,  'split'],   // BOOM: "I want CUE" — Cue on top, ASMR cup below (layers 1,2)
+  [7.85, 'reply'],   // "you want CUE": Cue points at camera, "your turn" bubble
+  [9.4,  'split2'],  // "Fresh smoothies made for you": back to split, layers 3,4
+  [13.4, 'flash1'],  // HEALTHY
+  [14.8, 'flash2'],  // FRUITY
+  [15.7, 'flash3'],  // TASTY too
+  [17.2, 'sip'],     // sip (during "Fresh smoothies made for")
+  [20.2, 'logo'],    // CUE logo slam on "for"; then cut off
+];
+const SCENE = {
+  zoom: () => sceneZoom(), desk: () => sceneDesk(), black: () => sceneBlack(), split: () => sceneSplit(0), split2: () => sceneSplit(1),
+  reply: () => sceneReply(), flash1: () => sceneFlash(0), flash2: () => sceneFlash(1), flash3: () => sceneFlash(2),
+  sip: () => sceneSip(), logo: () => sceneLogo(),
+};
+const ERA_LIST = SHOT_LIST.map(([b0, k], i) => [bt(b0), i + 1 < SHOT_LIST.length ? bt(SHOT_LIST[i + 1][0]) : DURATION, SCENE[k]]);
+const SHOTS = SHOT_LIST.map(([b0, k], i) => [k, i, ERA_LIST[i][0], ERA_LIST[i][1], k]);
+const TIMELINE = {
+  width: W, height: H, fps: FPS, bpm: BPM, duration: DURATION, frames: NFRAMES, loop: LOOP_T, safe: SAFE,
+  format: 'beat-cut',
+  shots: SHOTS.map(([key, era, t0, t1, title], i) => ({ id: i + 1, key, era, t0, t1, title })),
+  cuts: SHOT_LIST.slice(1).map(([b0]) => bt(b0)),
+  fastFrom: bt(13.4), fastTo: bt(17.2),
+  morphs: [],
+  // absolute times (s) scenes may cue on (vocal word times, shifted to the piece clock) and cup layer drops
+  cues: {
+    boom: bt(4), wordI: 2.92, wordWant: 3.76, wordCUE: 4.60,
+    youWord: 5.30, youWant: 5.50, youCUE: 5.82,
+    layer1: bt(5), layer2: bt(6.5), layer3: bt(10), layer4: bt(12),
+    reply: bt(7.85), fresh: bt(9.4), flash1: 9.04, flash2: 10.0, flash3: 10.62, too: 11.04, sip: bt(17.2), fresh2: 12.08, logo: bt(20.2),
+  },
+  acts: [
+    { name: '1 Hook',    role: 'build',   t0: 0, t1: bt(4) },
+    { name: '2 Boom',    role: 'peak',    t0: bt(4), t1: bt(13.4) },
+    { name: '3 Flash',   role: 'journey', t0: bt(13.4), t1: bt(17.2) },
+    { name: '4 Sip+logo',role: 'gift',    t0: bt(17.2), t1: DURATION },
+  ],
+  board: [
+    { t: bt(2),    title: 'boring desk, wait for it', sound: 'sparse vibraphone', next: 'black then BOOM' },
+    { t: bt(5.5),  title: 'I want CUE split screen',  sound: 'full groove + impact', next: 'you want CUE' },
+    { t: bt(8.5),  title: 'your turn',                sound: 'vocal reply', next: 'fresh smoothies' },
+    { t: bt(14),   title: 'flashes',                  sound: 'healthy fruity tasty', next: 'sip' },
+    { t: bt(20.4), title: 'logo, cut mid line',       sound: 'cuts off', next: 'loops to the hook' },
+  ],
+  narration: [],
+};
+window.TIMELINE = TIMELINE;

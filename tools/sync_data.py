@@ -10,11 +10,12 @@ HERE = Path(__file__).resolve().parent
 PRES = HERE.parent
 OUT = PRES.parent / "output"
 TABLES = [
-    "01_funnel", "02_sample_profile", "02_shops_used", "02_importance", "02_likert_summary",
+    "01_funnel", "02_sample_profile", "02_study_year", "02_smoothie_3m", "02_shops_used", "02_importance", "02_likert_summary",
     "02_drinks_per_week", "03_price_summary", "03_demand_curve", "03_candidate_prices",
-    "04_fruit", "04_base", "04_addons", "04_where", "04_occasion", "05_segments",
+    "04_fruit", "04_base", "04_addons", "04_where", "04_occasion", "04_when_buy", "05_segments",
     "05_intent_distribution", "06_theme_counts", "08_tier_stability", "09_sample_size_targets",
     "10_question_coverage", "08_course_tests_summary", "12_factor_ranking_tests",
+    "01_exclusion_log", "11_robustness_by_cleaning_tier", "01_q9_rule_sensitivity", "06_word_freq",
 ]
 
 

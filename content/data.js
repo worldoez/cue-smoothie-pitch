@@ -103,6 +103,52 @@ window.CONTENT.data = {
    "pct": 65.5
   }
  ],
+ "02_study_year": [
+  {
+   "level": "Year 1",
+   "n": 3,
+   "pct": 0.058823529411764705,
+   "n_answered": 51
+  },
+  {
+   "level": "Year 2",
+   "n": 9,
+   "pct": 0.17647058823529413,
+   "n_answered": 51
+  },
+  {
+   "level": "Year 3",
+   "n": 23,
+   "pct": 0.45098039215686275,
+   "n_answered": 51
+  },
+  {
+   "level": "Year 4",
+   "n": 15,
+   "pct": 0.29411764705882354,
+   "n_answered": 51
+  },
+  {
+   "level": "Year 5",
+   "n": 1,
+   "pct": 0.0196078431372549,
+   "n_answered": 51
+  }
+ ],
+ "02_smoothie_3m": [
+  {
+   "smoothie_3m": "No",
+   "n": 41,
+   "pct": 0.7454545454545455,
+   "n_answered": 55
+  },
+  {
+   "smoothie_3m": "Yes",
+   "n": 14,
+   "pct": 0.2545454545454545,
+   "n_answered": 55
+  }
+ ],
  "02_shops_used": [
   {
    "shop": "canteens",
@@ -1145,6 +1191,53 @@ window.CONTENT.data = {
    "hi": 0.12323463974651011
   }
  ],
+ "04_when_buy": [
+  {
+   "option": "Lunchtime (12:00-14:00)",
+   "key": "lunch",
+   "count": 38,
+   "n_answered": 51,
+   "pct": 0.7450980392156863,
+   "lo": 0.6113171816155625,
+   "hi": 0.844542318434177
+  },
+  {
+   "option": "Evening (After 17:00)",
+   "key": "evening",
+   "count": 24,
+   "n_answered": 51,
+   "pct": 0.47058823529411764,
+   "lo": 0.34052990209499595,
+   "hi": 0.6047669578990352
+  },
+  {
+   "option": "Afternoon classes (14:00-17:00)",
+   "key": "afternoon",
+   "count": 22,
+   "n_answered": 51,
+   "pct": 0.43137254901960786,
+   "lo": 0.30501236107909546,
+   "hi": 0.5673469789069775
+  },
+  {
+   "option": "Late morning (10:00-12:00)",
+   "key": "late_morning",
+   "count": 10,
+   "n_answered": 51,
+   "pct": 0.19607843137254902,
+   "lo": 0.11015342512466691,
+   "hi": 0.32458079481365604
+  },
+  {
+   "option": "Before morning classes (8:00-10:00)",
+   "key": "early",
+   "count": 8,
+   "n_answered": 51,
+   "pct": 0.1568627450980392,
+   "lo": 0.08169223220048707,
+   "hi": 0.28010446772987757
+  }
+ ],
  "05_segments": [
   {
    "segment": 1,
@@ -1159,7 +1252,7 @@ window.CONTENT.data = {
    "pct_top2": 0.6923076923076923,
    "median_wtp": 28,
    "pct_buyer": 0.15384615384615385,
-   "label": "taste + price"
+   "label": "taste + price (+health)"
   },
   {
    "segment": 2,
@@ -1174,7 +1267,7 @@ window.CONTENT.data = {
    "pct_top2": 0.6086956521739131,
    "median_wtp": 29,
    "pct_buyer": 0.21739130434782608,
-   "label": "taste + price"
+   "label": "taste + price (+conv)"
   },
   {
    "segment": 3,
@@ -3083,8 +3176,1008 @@ window.CONTENT.data = {
    "top_not_distinguishable_from": null
   }
  ],
+ "01_exclusion_log": [
+  {
+   "resp_row": 6,
+   "timestamp": "2026/11/23 17:51:06",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Strongly disagree",
+   "campus_freq": "3 to 4 days",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 7,
+   "timestamp": "2026/11/23 17:52:54",
+   "exclude_reason": "1 screened out (rarely/never on campus)",
+   "attn": null,
+   "campus_freq": "Rarely or never",
+   "affil": null
+  },
+  {
+   "resp_row": 9,
+   "timestamp": "2026/11/23 17:56:18",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Agree",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 13,
+   "timestamp": "2026/11/23 19:24:20",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Neutral",
+   "campus_freq": "3 to 4 days",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 20,
+   "timestamp": "2026/11/23 21:13:08",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Neutral",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 23,
+   "timestamp": "2026/11/23 21:30:32",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Neutral",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 26,
+   "timestamp": "2026/11/23 21:48:31",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Agree",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 31,
+   "timestamp": "2026/11/23 23:55:43",
+   "exclude_reason": "3 duplicate submission",
+   "attn": "Disagree",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 32,
+   "timestamp": "2026/11/23 23:55:43",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Strongly disagree",
+   "campus_freq": "1 to 2 days",
+   "affil": "Postgraduate Student"
+  },
+  {
+   "resp_row": 42,
+   "timestamp": "2026/11/24 14:58:51",
+   "exclude_reason": "1 screened out (rarely/never on campus)",
+   "attn": null,
+   "campus_freq": "Rarely or never",
+   "affil": null
+  },
+  {
+   "resp_row": 45,
+   "timestamp": "2026/11/24 15:40:09",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Neutral",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 49,
+   "timestamp": "2026/11/24 16:37:09",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Agree",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 52,
+   "timestamp": "2026/11/24 17:11:06",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Strongly agree",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 3 Undergraduate Student"
+  },
+  {
+   "resp_row": 61,
+   "timestamp": "2026/11/25 11:40:33",
+   "exclude_reason": "4 failed attention check",
+   "attn": "Agree",
+   "campus_freq": "Everyday or Almost everyday",
+   "affil": "Year 5+ Undergraduate Student"
+  },
+  {
+   "resp_row": 63,
+   "timestamp": "2026/11/25 12:37:53",
+   "exclude_reason": "1 screened out (rarely/never on campus)",
+   "attn": null,
+   "campus_freq": "Rarely or never",
+   "affil": null
+  },
+  {
+   "resp_row": 64,
+   "timestamp": "2026/11/25 13:18:27",
+   "exclude_reason": "1 screened out (rarely/never on campus)",
+   "attn": null,
+   "campus_freq": "Rarely or never",
+   "affil": null
+  },
+  {
+   "resp_row": 71,
+   "timestamp": "2026/11/26 10:01:41",
+   "exclude_reason": "1 screened out (rarely/never on campus)",
+   "attn": null,
+   "campus_freq": "Rarely or never",
+   "affil": null
+  }
+ ],
+ "11_robustness_by_cleaning_tier": [
+  {
+   "tier": "A: all submissions",
+   "n": 67,
+   "median_wtp": 30,
+   "mean_wtp": 48.17910447761194,
+   "median_current_spend": 12,
+   "intent_top2": 0.6865671641791045,
+   "revenue_max_price": 25,
+   "share_pay_25": 0.7761194029850746,
+   "taste_share": 0.2751027014326588,
+   "price_share": 0.20699952558694562,
+   "health_share": 0.13846356024927453
+  },
+  {
+   "tier": "B-lenient: 'Strongly disagree' also passes attention check",
+   "n": 57,
+   "median_wtp": 30,
+   "mean_wtp": 30.45614035087719,
+   "median_current_spend": 10,
+   "intent_top2": 0.6666666666666666,
+   "revenue_max_price": 25,
+   "share_pay_25": 0.7543859649122807,
+   "taste_share": 0.2777092612900884,
+   "price_share": 0.21878167571776594,
+   "health_share": 0.1377256668422082
+  },
+  {
+   "tier": "B: cleaned",
+   "n": 55,
+   "median_wtp": 30,
+   "mean_wtp": 30.2,
+   "median_current_spend": 10,
+   "intent_top2": 0.6909090909090909,
+   "revenue_max_price": 25,
+   "share_pay_25": 0.7454545454545455,
+   "taste_share": 0.28334496996509984,
+   "price_share": 0.22442332342981694,
+   "health_share": 0.13942808778523064
+  },
+  {
+   "tier": "C: cleaned, price outliers blanked",
+   "n": 55,
+   "median_wtp": 30,
+   "mean_wtp": 30.2,
+   "median_current_spend": 10,
+   "intent_top2": 0.6909090909090909,
+   "revenue_max_price": 25,
+   "share_pay_25": 0.7454545454545455,
+   "taste_share": 0.28334496996509984,
+   "price_share": 0.22442332342981694,
+   "health_share": 0.13942808778523064
+  }
+ ],
+ "01_q9_rule_sensitivity": [
+  {
+   "rule": "normalize (all rows with total > 0)",
+   "n": 55,
+   "taste": 0.28334496996509984,
+   "health": 0.13942808778523064,
+   "price": 0.22442332342981694,
+   "conv": 0.13412966182446703,
+   "wait": 0.11086615945382179,
+   "fresh": 0.10780779754156378
+  },
+  {
+   "rule": "valid_only (rows summing to exactly 100)",
+   "n": 42,
+   "taste": 0.3,
+   "health": 0.1380952380952381,
+   "price": 0.25,
+   "conv": 0.12142857142857144,
+   "wait": 0.09523809523809525,
+   "fresh": 0.09523809523809525
+  }
+ ],
+ "06_word_freq": [
+  {
+   "word": "price",
+   "n": 10
+  },
+  {
+   "word": "taste",
+   "n": 6
+  },
+  {
+   "word": "enjoy",
+   "n": 5
+  },
+  {
+   "word": "fruit",
+   "n": 5
+  },
+  {
+   "word": "location",
+   "n": 4
+  },
+  {
+   "word": "options",
+   "n": 4
+  },
+  {
+   "word": "boba",
+   "n": 3
+  },
+  {
+   "word": "coffee",
+   "n": 3
+  },
+  {
+   "word": "fair",
+   "n": 3
+  },
+  {
+   "word": "healthy",
+   "n": 3
+  },
+  {
+   "word": "hot",
+   "n": 3
+  },
+  {
+   "word": "lot",
+   "n": 3
+  },
+  {
+   "word": "nice",
+   "n": 3
+  },
+  {
+   "word": "sugar",
+   "n": 3
+  },
+  {
+   "word": "treat",
+   "n": 3
+  },
+  {
+   "word": "variety",
+   "n": 3
+  },
+  {
+   "word": "avocado",
+   "n": 2
+  },
+  {
+   "word": "based",
+   "n": 2
+  },
+  {
+   "word": "cheap",
+   "n": 2
+  },
+  {
+   "word": "choices",
+   "n": 2
+  },
+  {
+   "word": "choose",
+   "n": 2
+  },
+  {
+   "word": "convenient",
+   "n": 2
+  },
+  {
+   "word": "costs",
+   "n": 2
+  },
+  {
+   "word": "depends",
+   "n": 2
+  },
+  {
+   "word": "food",
+   "n": 2
+  },
+  {
+   "word": "machine",
+   "n": 2
+  },
+  {
+   "word": "mind",
+   "n": 2
+  },
+  {
+   "word": "queue",
+   "n": 2
+  },
+  {
+   "word": "refreshing",
+   "n": 2
+  },
+  {
+   "word": "thirsty",
+   "n": 2
+  },
+  {
+   "word": "vending",
+   "n": 2
+  },
+  {
+   "word": "water",
+   "n": 2
+  },
+  {
+   "word": "actual",
+   "n": 1
+  },
+  {
+   "word": "add",
+   "n": 1
+  },
+  {
+   "word": "added",
+   "n": 1
+  },
+  {
+   "word": "affiliate",
+   "n": 1
+  },
+  {
+   "word": "afternoon",
+   "n": 1
+  },
+  {
+   "word": "afternoons",
+   "n": 1
+  },
+  {
+   "word": "alternative",
+   "n": 1
+  },
+  {
+   "word": "amount",
+   "n": 1
+  },
+  {
+   "word": "app",
+   "n": 1
+  },
+  {
+   "word": "appealing",
+   "n": 1
+  },
+  {
+   "word": "artificial",
+   "n": 1
+  },
+  {
+   "word": "authentic",
+   "n": 1
+  },
+  {
+   "word": "awesome",
+   "n": 1
+  },
+  {
+   "word": "beverages",
+   "n": 1
+  },
+  {
+   "word": "blame",
+   "n": 1
+  },
+  {
+   "word": "blended",
+   "n": 1
+  },
+  {
+   "word": "bottled",
+   "n": 1
+  },
+  {
+   "word": "bring",
+   "n": 1
+  },
+  {
+   "word": "bro",
+   "n": 1
+  },
+  {
+   "word": "built",
+   "n": 1
+  },
+  {
+   "word": "buying",
+   "n": 1
+  },
+  {
+   "word": "caffeine",
+   "n": 1
+  },
+  {
+   "word": "card",
+   "n": 1
+  },
+  {
+   "word": "care",
+   "n": 1
+  },
+  {
+   "word": "change",
+   "n": 1
+  },
+  {
+   "word": "choice",
+   "n": 1
+  },
+  {
+   "word": "class",
+   "n": 1
+  },
+  {
+   "word": "classes",
+   "n": 1
+  },
+  {
+   "word": "close",
+   "n": 1
+  },
+  {
+   "word": "cold",
+   "n": 1
+  },
+  {
+   "word": "combinations",
+   "n": 1
+  },
+  {
+   "word": "complex",
+   "n": 1
+  },
+  {
+   "word": "concept",
+   "n": 1
+  },
+  {
+   "word": "consume",
+   "n": 1
+  },
+  {
+   "word": "create",
+   "n": 1
+  },
+  {
+   "word": "curiousness",
+   "n": 1
+  },
+  {
+   "word": "customer",
+   "n": 1
+  },
+  {
+   "word": "customers",
+   "n": 1
+  },
+  {
+   "word": "customize",
+   "n": 1
+  },
+  {
+   "word": "days",
+   "n": 1
+  },
+  {
+   "word": "deadline",
+   "n": 1
+  },
+  {
+   "word": "desire",
+   "n": 1
+  },
+  {
+   "word": "discount",
+   "n": 1
+  },
+  {
+   "word": "drinking",
+   "n": 1
+  },
+  {
+   "word": "easier",
+   "n": 1
+  },
+  {
+   "word": "espcially",
+   "n": 1
+  },
+  {
+   "word": "expectations",
+   "n": 1
+  },
+  {
+   "word": "expensive",
+   "n": 1
+  },
+  {
+   "word": "extent",
+   "n": 1
+  },
+  {
+   "word": "feels",
+   "n": 1
+  },
+  {
+   "word": "fine",
+   "n": 1
+  },
+  {
+   "word": "free",
+   "n": 1
+  },
+  {
+   "word": "fresh",
+   "n": 1
+  },
+  {
+   "word": "freshness",
+   "n": 1
+  },
+  {
+   "word": "friends",
+   "n": 1
+  },
+  {
+   "word": "fruits",
+   "n": 1
+  },
+  {
+   "word": "fruity",
+   "n": 1
+  },
+  {
+   "word": "fusion",
+   "n": 1
+  },
+  {
+   "word": "guess",
+   "n": 1
+  },
+  {
+   "word": "habit",
+   "n": 1
+  },
+  {
+   "word": "health",
+   "n": 1
+  },
+  {
+   "word": "healthier",
+   "n": 1
+  },
+  {
+   "word": "healthiness",
+   "n": 1
+  },
+  {
+   "word": "helped",
+   "n": 1
+  },
+  {
+   "word": "highkey",
+   "n": 1
+  },
+  {
+   "word": "home",
+   "n": 1
+  },
+  {
+   "word": "hong",
+   "n": 1
+  },
+  {
+   "word": "hope",
+   "n": 1
+  },
+  {
+   "word": "hunger",
+   "n": 1
+  },
+  {
+   "word": "idea",
+   "n": 1
+  },
+  {
+   "word": "ingredients",
+   "n": 1
+  },
+  {
+   "word": "ingridients",
+   "n": 1
+  },
+  {
+   "word": "intentionally",
+   "n": 1
+  },
+  {
+   "word": "items",
+   "n": 1
+  },
+  {
+   "word": "juice",
+   "n": 1
+  },
+  {
+   "word": "knowing",
+   "n": 1
+  },
+  {
+   "word": "knowledge",
+   "n": 1
+  },
+  {
+   "word": "kong",
+   "n": 1
+  },
+  {
+   "word": "lack",
+   "n": 1
+  },
+  {
+   "word": "leads",
+   "n": 1
+  },
+  {
+   "word": "lean",
+   "n": 1
+  },
+  {
+   "word": "lessen",
+   "n": 1
+  },
+  {
+   "word": "library",
+   "n": 1
+  },
+  {
+   "word": "lifestyle",
+   "n": 1
+  },
+  {
+   "word": "limited",
+   "n": 1
+  },
+  {
+   "word": "liquidy",
+   "n": 1
+  },
+  {
+   "word": "lower",
+   "n": 1
+  },
+  {
+   "word": "loyalty",
+   "n": 1
+  },
+  {
+   "word": "macros",
+   "n": 1
+  },
+  {
+   "word": "makes",
+   "n": 1
+  },
+  {
+   "word": "mango",
+   "n": 1
+  },
+  {
+   "word": "matcha",
+   "n": 1
+  },
+  {
+   "word": "matter",
+   "n": 1
+  },
+  {
+   "word": "meaning",
+   "n": 1
+  },
+  {
+   "word": "meet",
+   "n": 1
+  },
+  {
+   "word": "menu",
+   "n": 1
+  },
+  {
+   "word": "milk",
+   "n": 1
+  },
+  {
+   "word": "milky",
+   "n": 1
+  },
+  {
+   "word": "natural",
+   "n": 1
+  },
+  {
+   "word": "occasional",
+   "n": 1
+  },
+  {
+   "word": "occasionally",
+   "n": 1
+  },
+  {
+   "word": "offers",
+   "n": 1
+  },
+  {
+   "word": "ons",
+   "n": 1
+  },
+  {
+   "word": "option",
+   "n": 1
+  },
+  {
+   "word": "person",
+   "n": 1
+  },
+  {
+   "word": "personally",
+   "n": 1
+  },
+  {
+   "word": "pre",
+   "n": 1
+  },
+  {
+   "word": "prefer",
+   "n": 1
+  },
+  {
+   "word": "preference",
+   "n": 1
+  },
+  {
+   "word": "preferences",
+   "n": 1
+  },
+  {
+   "word": "presentation",
+   "n": 1
+  },
+  {
+   "word": "presonal",
+   "n": 1
+  },
+  {
+   "word": "priced",
+   "n": 1
+  },
+  {
+   "word": "pricy",
+   "n": 1
+  },
+  {
+   "word": "prizes",
+   "n": 1
+  },
+  {
+   "word": "processed",
+   "n": 1
+  },
+  {
+   "word": "program",
+   "n": 1
+  },
+  {
+   "word": "protein",
+   "n": 1
+  },
+  {
+   "word": "quality",
+   "n": 1
+  },
+  {
+   "word": "quick",
+   "n": 1
+  },
+  {
+   "word": "rarely",
+   "n": 1
+  },
+  {
+   "word": "rasberry",
+   "n": 1
+  },
+  {
+   "word": "raw",
+   "n": 1
+  },
+  {
+   "word": "reality",
+   "n": 1
+  },
+  {
+   "word": "reasonable",
+   "n": 1
+  },
+  {
+   "word": "routine",
+   "n": 1
+  },
+  {
+   "word": "satisfaction",
+   "n": 1
+  },
+  {
+   "word": "seldom",
+   "n": 1
+  },
+  {
+   "word": "shop",
+   "n": 1
+  },
+  {
+   "word": "short",
+   "n": 1
+  },
+  {
+   "word": "single",
+   "n": 1
+  },
+  {
+   "word": "skip",
+   "n": 1
+  },
+  {
+   "word": "slow",
+   "n": 1
+  },
+  {
+   "word": "snack",
+   "n": 1
+  },
+  {
+   "word": "soda",
+   "n": 1
+  },
+  {
+   "word": "special",
+   "n": 1
+  },
+  {
+   "word": "spend",
+   "n": 1
+  },
+  {
+   "word": "spending",
+   "n": 1
+  },
+  {
+   "word": "stay",
+   "n": 1
+  },
+  {
+   "word": "store",
+   "n": 1
+  },
+  {
+   "word": "strawberry",
+   "n": 1
+  },
+  {
+   "word": "student",
+   "n": 1
+  },
+  {
+   "word": "studying",
+   "n": 1
+  },
+  {
+   "word": "suck",
+   "n": 1
+  },
+  {
+   "word": "sudden",
+   "n": 1
+  },
+  {
+   "word": "sugars",
+   "n": 1
+  },
+  {
+   "word": "sugary",
+   "n": 1
+  },
+  {
+   "word": "suits",
+   "n": 1
+  },
+  {
+   "word": "summer",
+   "n": 1
+  },
+  {
+   "word": "superficially",
+   "n": 1
+  },
+  {
+   "word": "tastes",
+   "n": 1
+  },
+  {
+   "word": "tasting",
+   "n": 1
+  },
+  {
+   "word": "tea",
+   "n": 1
+  },
+  {
+   "word": "tomorrow",
+   "n": 1
+  },
+  {
+   "word": "typically",
+   "n": 1
+  },
+  {
+   "word": "uniqueness",
+   "n": 1
+  },
+  {
+   "word": "university",
+   "n": 1
+  },
+  {
+   "word": "volume",
+   "n": 1
+  },
+  {
+   "word": "watch",
+   "n": 1
+  },
+  {
+   "word": "week",
+   "n": 1
+  },
+  {
+   "word": "worry",
+   "n": 1
+  },
+  {
+   "word": "yoghurt",
+   "n": 1
+  },
+  {
+   "word": "yogurt",
+   "n": 1
+  },
+  {
+   "word": "yummers",
+   "n": 1
+  }
+ ],
  "results": {
-  "generated": "2026-11-27 16:40",
+  "generated": "2026-11-29 11:57",
   "n": {
    "raw": 72,
    "usable": 55,
@@ -3683,5 +4776,5 @@ window.CONTENT.data = {
    }
   ]
  },
- "generated": "2026-11-28T20:43:23"
+ "generated": "2026-11-29T15:42:24"
 };

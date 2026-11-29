@@ -1,6 +1,6 @@
 # DECK v3 addendum (2026-11-28): colourful crosshatch for the pitch deck ONLY
 The logo, fonts and the hub/website/order app keep the "printed label" look below. The **pitch deck** gets colour:
-- Each section is its own colour world (deck/engine.js STAGES): Plant apricot #F6C27A, Water rain-blue #9EC9D3, Harvest gold #EFC94C, Blend coral #EE8A78, Pour plum #6C4F9B, Serve leaf green #9CC77F, Cheers straw red #B83A32. Ink stays #25292B, cards stay cream #FFF1DD with a 5px ink border.
+- Each section is its own colour world (deck/engine.js STAGES): Plant spring lime #D4EC9A (greens #A8D67A/#6FB24F hills, soil #9A6A3E; a growing plant, Kit.sprout, one level per slide), Water rain-blue #9EC9D3, Harvest gold #EFC94C, Blend coral #EE8A78, Pour plum #6C4F9B, Serve leaf green #9CC77F, Cheers straw red #B83A32. Ink stays #25292B, cards stay cream #FFF1DD with a 5px ink border.
 - Rendering = crosshatch (cth9191/animate): outlines boil at 12 fps (`.ink` / filter `#ink-boil`, shared/hatch.js), hatching clipped inside shapes (`Hatch.shade`), write-on strokes (`Hatch.prep/draw`). **Never hatch text, charts or photos.**
 - deck/backdrop.js draws a per-stage backdrop (sun, rain clouds, awning...) as the first child of every slide; it moves only by CSS. Slides must NOT paint a full-bleed background of their own (set `backdrop: false` if they must).
 - Ground bands use `Kit.earth(height, colour)`.

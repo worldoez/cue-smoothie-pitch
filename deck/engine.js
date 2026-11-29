@@ -2,9 +2,10 @@
  *
  * A slide is registered with Deck.add({...}):
  *   n        slide number (sort order)
- *   stage    "plant" | "water" | "harvest" | "blend" | "pour" | "serve" | "cheers"
+ *   stage    "plant" | "water" | "harvest" | "blend" | "serve" | "cheers"
  *   title    short title (grid, notes, print)
- *   budget   seconds planned for this slide (timer)
+ *   budget   RELATIVE weight of this slide inside its section (timer).
+ *            Section totals are planned in the toolbar menu ("Section timing", T).
  *   notes    speaker notes (N key)
  *   html     markup string or function(ctx) -> string, placed inside .slide
  *   steps    array of functions (el, ctx) -> gsap timeline | void.
@@ -22,11 +23,11 @@
   // accents are straw-red or one muted product colour. Keys and shape are stable — slides read them.
   const STAGES = {
     // v3: each section is its own colour world (the logo stays charcoal + peach).
-    plant:   { name: "Plant the seed", bg: "#F6C27A", fg: "#25292B", accent: "#B83A32" }, // dawn apricot
+    plant:   { name: "Plant the seed", bg: "#D4EC9A", fg: "#25292B", accent: "#B83A32" }, // spring lime
     water:   { name: "Water & grow",   bg: "#9EC9D3", fg: "#1F2B33", accent: "#B83A32" }, // rain sky
     harvest: { name: "Harvest",        bg: "#EFC94C", fg: "#25292B", accent: "#B83A32" }, // golden field
     blend:   { name: "Blend",          bg: "#EE8A78", fg: "#25292B", accent: "#25292B", sfx: "blender" }, // coral
-    pour:    { name: "Pour",           bg: "#6C4F9B", fg: "#FFF1DD", accent: "#F6C27A" }, // plum
+    // "pour" was removed: its reveal slide now lives at the end of serve (blend>serve is one SectionFX scene).
     serve:   { name: "Serve",          bg: "#9CC77F", fg: "#25292B", accent: "#B83A32" }, // leaf green
     cheers:  { name: "Cheers",         bg: "#B83A32", fg: "#FFF1DD", accent: "#F6C27A" }  // straw red party
   };
@@ -71,14 +72,14 @@
     slideEl.style.setProperty("--bg", st.bg); slideEl.style.setProperty("--fg", st.fg); slideEl.style.setProperty("--accent", st.accent);
     slideEl.dataset.n = s.n;
     slideEl.innerHTML = typeof s.html === "function" ? s.html(ctx) : (s.html || "");
-    if (window.Backdrop && s.backdrop !== false) slideEl.insertAdjacentHTML("afterbegin", Backdrop.html(s.stage));
+    if (window.Backdrop && s.backdrop !== false) slideEl.insertAdjacentHTML("afterbegin", Backdrop.html(s.stage, { dry: !!s.dry }));
     rig(slideEl);
     return slideEl;
   }
 
   // Give every mascot part its pivot point (SVG transform origins).
   const PIVOTS = { ".mo-leg-l": "96 222", ".mo-leg-r": "124 222", ".mo-arm-l": "78 168", ".mo-arm-r": "142 168",
-    ".mo-body": "110 150", ".mo-leaf": "110 62", ".mo-eyes": "110 100", ".mo-hand-cup": "150 118" };
+    ".mo-body": "110 150", ".mo-leaf": "110 62", ".mo-eyes": "110 100", ".mo-hand-cup": "197 119" };
   function rig(root) {
     root.querySelectorAll(".mo-root").forEach(mo => {
       for (const [sel, o] of Object.entries(PIVOTS)) mo.querySelectorAll(sel).forEach(p => gsap.set(p, { svgOrigin: o }));
@@ -104,6 +105,7 @@
   async function enter(i, { toEnd = false, transition = true } = {}) {
     if (i < 0 || i >= slides.length || busy) return;
     const prevStage = idx >= 0 ? slides[idx].stage : null;
+    const prevN = idx >= 0 ? slides[idx].n : null;
     const s = slides[i];
     const stageChange = prevStage !== null && prevStage !== s.stage;
     busy = true;
@@ -119,14 +121,17 @@
       if (toEnd) { for (let k = 0; k < (s.steps || []).length; k++) playStep(k, true); }
       else playStep(0);
       if (s.usesOrder) refreshOrder(false);
-      if (window.DeckAudio) DeckAudio.loop(s.music || s.stage, s.musicVol);
+      if (window.DeckAudio) DeckAudio.loop(s.music || s.stage, s.musicVol, s.musicDuck);
       history.replaceState(null, "", "#" + s.n);
       updateUI();
       if (window.Transitions && !PRINT) Transitions.onEnter(s.n, i);
     };
     try {
       const T = window.Transitions, calm = reduceMotion();
-      if (transition && stageChange && !calm && T && T.has(s.stage)) await T.stage(s.stage, swap);
+      // SectionFX fires for a stage change, and (via the slide numbers) for a within-stage
+      // chapter break such as plant n:4 > n:5; back navigation gives a reversed pair, so it stays off.
+      if (transition && prevStage !== null && !calm && window.SectionFX && SectionFX.has(prevStage, s.stage, prevN, s.n)) await SectionFX.play(prevStage, s.stage, swap, ctx, prevN, s.n);
+      else if (transition && stageChange && !calm && T && T.has(s.stage)) await T.stage(s.stage, swap);
       else if (transition && stageChange && !calm) await liquidWipe(STAGES[s.stage], swap);
       else if (transition && idx >= 0 && !calm && T) await T.push(swap, toEnd ? -1 : 1);
       else if (transition && idx >= 0) await softSwap(swap, toEnd ? -1 : 1, calm);
@@ -136,7 +141,7 @@
   }
   const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   // Presenter pressed a key mid-transition: jump it to its end (swap still runs) and release `busy`.
-  function skipTransition() { if (window.Transitions) Transitions.finish(); }
+  function skipTransition() { if (window.SectionFX && SectionFX.finish) SectionFX.finish(); if (window.Transitions) Transitions.finish(); }
 
   // Stage change: one hairline sweeps down the screen in 350 ms while the slide swaps under it.
   function liquidWipe(st, mid) {
@@ -208,7 +213,35 @@
     gsap.timeline().fromTo(t, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 }).to(t, { opacity: 0, duration: 0.4, delay: 2.6 });
   }
   const fmt = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-  function stageBudget(stage) { return slides.filter(s => s.stage === stage).reduce((a, s) => a + (s.budget || 0), 0) * 1000; }
+  // ---------- section timing module (PLAN_water_v4.md, "Section timing") ----------
+  // Per-slide `budget` values are only RELATIVE weights inside their section.
+  // The presenter plans (and edits: toolbar menu → "Section timing", key T) the
+  // SECTION totals below: 1020 s = 17:00, plus 90 s of live order activity that
+  // shares the 20:00 hard limit with the talk.
+  const SECTION_DEFAULTS = { plant: 180, water: 180, harvest: 180, blend: 165, serve: 210, cheers: 105 }; // sums to 1020 s = 17:00
+  const BUDGETS_KEY = "cue_section_budgets"; // JSON {stage: seconds}
+  const ORDER_WINDOW = 90 * 1000; // live order #1 arrives and plays a slide inside the 20:00 limit
+
+  function readBudgets() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BUDGETS_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch { return {}; }
+  }
+  // A section's planned seconds: the saved override, else the default.
+  function sectionTotal(stage) {
+    const saved = readBudgets();
+    return (saved && Number.isFinite(saved[stage]) && saved[stage] > 0) ? Math.round(saved[stage]) : (SECTION_DEFAULTS[stage] || 0);
+  }
+  // This slide's planned seconds: its section total shared out by budget weight.
+  function slideBudget(slide) {
+    if (!slide) return 0;
+    const peers = slides.filter(x => x.stage === slide.stage);
+    const wsum = peers.reduce((a, x) => a + (x.budget || 0), 0);
+    return wsum ? sectionTotal(slide.stage) * (slide.budget || 0) / wsum : 0; // seconds
+  }
+  function stageBudget(stage) { return sectionTotal(stage) * 1000; } // ms, same unit as before
+  const plannedTotal = () => Object.keys(STAGES).reduce((a, k) => a + (slides.some(x => x.stage === k) ? sectionTotal(k) : 0), 0) * 1000;
   function startTimer() {
     started = Date.now(); stageStart = { [slides[idx].stage]: started };
     timerHandle = setInterval(updateTimer, 500);
@@ -217,7 +250,6 @@
   //  - SECTION (stage) budget: chip "Water 3:21 left" in the toolbar + the drip-cup on the slide ("section 12s").
   //  - WHOLE TALK: chip "Talk 4:10 of 20:00" + an on-slide banner at 18:30 / 19:30 / 20:00 (visible in fullscreen).
   const TALK_LIMIT = 20 * 60000, TALK_WARN = 18.5 * 60000, TALK_FINAL = 19.5 * 60000;
-  const plannedTotal = () => slides.reduce((a, x) => a + (x.budget || 0), 0) * 1000;
   const shortStage = (k) => k.charAt(0).toUpperCase() + k.slice(1);
   let warned = {}, banner = null;
   function talkLevel(total) { return total >= TALK_LIMIT ? "over" : total >= TALK_FINAL ? "final" : total >= TALK_WARN ? "warn" : ""; }
@@ -256,7 +288,7 @@
     if (!warned["talk" + level]) { warned["talk" + level] = true; gsap.fromTo(banner, { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }); }
   }
   // Time warning on the slide itself: a small line cup that drains during the last 20% of a section,
-  // quietly pulses at 90%, and drips when the section runs over. T hides it.
+  // quietly pulses at 90%, and drips when the section runs over. H hides it.
   let cupHidden = false, talkHidden = false;
   function cupTimer(stage, used, budget) {
     const c = $("#cuptimer"); if (!c) return;
@@ -277,6 +309,51 @@
       if (frac >= 1) gsap.fromTo(c.querySelector(".ct-drip"), { opacity: 1, y: 0 }, { y: 24, opacity: 0, duration: 0.8, repeat: 2, ease: "power1.in" });
     }
   }
+  // Section timing panel (toolbar menu → "Section timing", or T): one editable
+  // minutes:seconds row per section. Saves instantly to localStorage, refreshes
+  // the toolbar chip, the notes meta line and this panel's total line.
+  function rowRaw(row) { return (Number(row.querySelector(".t-min").value) || 0) * 60 + (Number(row.querySelector(".t-sec").value) || 0); }
+  function setSection(stage, secs, row) {
+    if (!SECTION_DEFAULTS[stage]) return;
+    secs = Math.max(0, Math.min(9 * 60 + 59, Math.round(Number(secs) || 0)));
+    const saved = readBudgets(); saved[stage] = secs;
+    try { localStorage.setItem(BUDGETS_KEY, JSON.stringify(saved)); } catch {}
+    if (row && rowRaw(row) !== secs) { // normalize what the two inputs show (75 s becomes 1 min 15 s)
+      const mins = row.querySelector(".t-min"), secIn = row.querySelector(".t-sec");
+      mins.value = Math.floor(secs / 60); secIn.value = secs % 60;
+    }
+    updateTimingTotal();
+    if (idx >= 0 && slides[idx]) updateUI(); else updateTimer();
+  }
+  function renderTimingPanel() {
+    const body = $("#timing-rows"); if (!body) return;
+    body.innerHTML = Object.keys(STAGES).map(stage => {
+      const st = STAGES[stage], count = slides.filter(x => x.stage === stage).length;
+      const secs = sectionTotal(stage), m = Math.floor(secs / 60), s = secs % 60;
+      return `<div class="t-row" data-st="${stage}">
+        <i class="t-dot" style="background:${st.bg}" aria-hidden="true"></i>
+        <span class="t-n">${st.name}<small>${count} slide${count === 1 ? "" : "s"}</small></span>
+        <span class="t-set"><input class="t-min" type="number" min="0" max="9" step="1" inputmode="numeric" value="${m}" aria-label="${st.name}: minutes"> min
+          <input class="t-sec" type="number" min="0" max="59" step="5" inputmode="numeric" value="${s}" aria-label="${st.name}: seconds"> s</span>
+        <span class="t-btns"><button type="button" class="t-adj" data-adj="-15" aria-label="${st.name}: 15 seconds less">−15s</button>
+          <button type="button" class="t-adj" data-adj="15" aria-label="${st.name}: 15 seconds more">+15s</button></span>
+      </div>`;
+    }).join("");
+    updateTimingTotal();
+  }
+  function updateTimingTotal() {
+    const el = $("#timing-total"); if (!el) return;
+    const planned = plannedTotal();
+    el.textContent = `Planned ${fmt(planned)} of ${fmt(TALK_LIMIT)} hard limit (incl. 1:30 order activity = ${fmt(planned + ORDER_WINDOW)})`;
+    el.classList.toggle("over", planned + ORDER_WINDOW > TALK_LIMIT);
+  }
+  function resetSectionTiming() {
+    try { localStorage.removeItem(BUDGETS_KEY); } catch {}
+    renderTimingPanel();
+    if (idx >= 0 && slides[idx]) updateUI(); else updateTimer();
+    toast("Section timing reset to defaults");
+  }
+
   function updateUI() {
     const s = slides[idx]; if (!s) return;
     const inStage = slides.filter(x => x.stage === s.stage), posInStage = inStage.indexOf(s) + 1;
@@ -288,7 +365,7 @@
     $("#stage-name").style.setProperty("--dotfg", STAGES[s.stage].fg);
     const steps = (s.steps || []).length;
     $("#steps").innerHTML = steps > 1 ? Array.from({ length: steps }, (_, k) => `<i class="${k <= stepIdx ? "on" : ""}"></i>`).join("") : "";
-    $("#notes-body").innerHTML = `<h3>${s.n}. ${s.title}</h3><p>${(s.notes || "No notes yet.").replace(/\n/g, "<br>")}</p><p class="meta">Budget ${fmt((s.budget || 0) * 1000)} · step ${stepIdx + 1} of ${steps || 1}</p>`;
+    $("#notes-body").innerHTML = `<h3>${s.n}. ${s.title}</h3><p>${(s.notes || "No notes yet.").replace(/\n/g, "<br>")}</p><p class="meta">Budget ${fmt(slideBudget(s) * 1000)} · step ${stepIdx + 1} of ${steps || 1}</p>`;
     $("#btn-prev").disabled = idx === 0 && stepIdx === 0;
     $("#btn-next").disabled = idx === slides.length - 1 && stepIdx >= steps - 1;
     // progress: one segment per stage, coloured, filled up to the current step
@@ -309,7 +386,7 @@
     return {
       now: Date.now(), i: idx, total: slides.length, n: s.n, title: s.title, notes: s.notes || "",
       stage: s.stage, stageName: (STAGES[s.stage] || {}).name, stageColor: (STAGES[s.stage] || {}).bg, stageFg: (STAGES[s.stage] || {}).fg,
-      step: stepIdx, steps: (s.steps || []).length, budget: s.budget || 0, interactive: !!s.interactive,
+      step: stepIdx, steps: (s.steps || []).length, budget: Math.round(slideBudget(s)), interactive: !!s.interactive,
       remoteLocked, talkLimit: TALK_LIMIT / 1000, plannedTotal: plannedTotal() / 1000,
       next: nx ? { n: nx.n, title: nx.title, stageName: STAGES[nx.stage].name } : null,
       started, stageStart: stageStart[s.stage] || null, stageBudget: stageBudget(s.stage) / 1000,
@@ -431,18 +508,50 @@
     // Live orders: the phone sends Order #1 over the relay; it shows up here without pressing anything.
     if (window.CueOrders.listen) CueOrders.listen(() => { refreshOrder(false); window.DeckAudio && DeckAudio.sfx("chime"); });
     $("#btn-mute").onclick = () => { const m = DeckAudio.toggleMute(); $("#btn-mute").classList.toggle("off", m); toast(m ? "Sound off" : "Sound on"); };
-    // Volume popup: hover (or focus) the sound button to turn the background music down without muting the jingles.
+    // Sound settings panel (V, or the sliders button; hovering the speaker also peeks it).
+    // Three channels with their own on/off + volume: background music, sound effects, finale song.
     (function () {
-      const btn = $("#btn-mute"), pop = document.createElement("div"); pop.id = "volpop";
-      pop.innerHTML = '<span class="vl">Music</span><input type="range" min="0" max="100" step="5" aria-label="Background music volume"><b>100%</b>';
+      const btn = $("#btn-mute"), opener = $("#btn-sound"), pop = document.createElement("div"); pop.id = "volpop";
+      const ROWS = [["music", "Background music", "Loops under each section"], ["fx", "Sound effects", "Bell, pour, chime, clicks"], ["song", "Finale song", "The CUE jingle at the end"]];
+      pop.innerHTML = '<div class="vp-h"><b>Sound</b><label class="vp-sw"><input type="checkbox" id="vp-all" aria-label="Everything on"><i></i><span>All</span></label></div>' +
+        ROWS.map(([k, t, d]) => `<div class="vp-row" data-k="${k}"><label class="vp-sw"><input type="checkbox" aria-label="${t} on or off"><i></i></label><div class="vp-t"><span>${t}</span><small>${d}</small></div><input class="vp-r" type="range" min="0" max="100" step="5" aria-label="${t} volume"><output>0%</output></div>`).join("") +
+        '<div class="vp-f"><button type="button" id="vp-test">Play test jingle</button><button type="button" id="vp-reset">Reset</button></div>';
       document.body.appendChild(pop);
-      const rng = pop.querySelector("input"), out = pop.querySelector("b"); let hide = null;
-      const show = () => { clearTimeout(hide); const r = btn.getBoundingClientRect(); pop.style.right = Math.max(8, innerWidth - r.right - 60) + "px"; pop.classList.add("show"); };
-      const later = () => { clearTimeout(hide); hide = setTimeout(() => pop.classList.remove("show"), 700); };
-      rng.value = Math.round(DeckAudio.musicLevel * 100); out.textContent = rng.value + "%";
-      rng.oninput = () => { DeckAudio.setMusicLevel(rng.value / 100); out.textContent = rng.value + "%"; };
-      [btn, pop].forEach(e => { e.addEventListener("mouseenter", show); e.addEventListener("mouseleave", later); });
-      btn.addEventListener("focus", show); btn.addEventListener("blur", later);
+      let hide = null, pinned = false;
+      const sync = () => {
+        pop.querySelectorAll(".vp-row").forEach(row => {
+          const c = DeckAudio.channel(row.dataset.k), cb = row.querySelector('input[type=checkbox]'), r = row.querySelector(".vp-r");
+          cb.checked = c.on; r.value = Math.round(c.level * 100); row.querySelector("output").textContent = r.value + "%"; row.classList.toggle("off", !c.on || DeckAudio.muted);
+        });
+        $("#vp-all").checked = !DeckAudio.muted; btn.classList.toggle("off", DeckAudio.muted);
+      };
+      const place = () => { const r = (pinned ? opener : btn).getBoundingClientRect(); pop.style.right = Math.max(8, innerWidth - r.right - 20) + "px"; };
+      const show = () => { clearTimeout(hide); place(); sync(); pop.classList.add("show"); };
+      const later = () => { if (pinned) return; clearTimeout(hide); hide = setTimeout(() => pop.classList.remove("show"), 700); };
+      const setPinned = (v) => { pinned = v; opener.classList.toggle("on", v); v ? show() : (pop.classList.remove("show")); };
+      pop.addEventListener("input", (e) => {
+        const row = e.target.closest(".vp-row");
+        if (e.target.id === "vp-all") { if (DeckAudio.muted === e.target.checked) $("#btn-mute").click(); sync(); return; }
+        if (!row) return;
+        if (e.target.type === "range") DeckAudio.setChannel(row.dataset.k, { level: e.target.value / 100 });
+        else DeckAudio.setChannel(row.dataset.k, { on: e.target.checked });
+        if (row.dataset.k === "fx" && e.target.type === "range") { clearTimeout(pop._t); pop._t = setTimeout(() => DeckAudio.sfx("chime"), 250); }
+        sync();
+      });
+      $("#vp-test").onclick = () => { if (DeckAudio.muted) { $("#btn-mute").click(); sync(); } DeckAudio.sfx("chime"); };
+      $("#vp-reset").onclick = () => { ["music", "fx", "song"].forEach(k => DeckAudio.setChannel(k, { on: true, level: k === "music" ? 0.5 : 0.8 })); sync(); toast("Sound settings reset"); };
+      [btn, pop].forEach(e => { e.addEventListener("mouseenter", () => { if (!pinned) show(); }); e.addEventListener("mouseleave", later); });
+      btn.addEventListener("focus", () => { if (!pinned) show(); }); btn.addEventListener("blur", later);
+      opener.onclick = (e) => { e.stopPropagation(); setPinned(!pinned); };
+      document.addEventListener("click", (e) => { if (pinned && !e.target.closest("#volpop,#btn-sound")) setPinned(false); });
+      document.addEventListener("deck:sound", () => pop.classList.contains("show") && sync());
+      window.toggleSoundPanel = () => setPinned(!pinned);
+      // [ and ] nudge the music volume by 10%, and the panel pops up so you can see the level
+      window.nudgeMusic = (d) => {
+        const v = Math.max(0, Math.min(100, Math.round(DeckAudio.musicLevel * 100) + d));
+        DeckAudio.setMusicLevel(v / 100); show(); later();
+      };
+      sync();
     })();
     $("#btn-menu").onclick = (e) => { e.stopPropagation(); toggle("#menu"); };
     document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) toggle("#menu", false); });
@@ -455,6 +564,7 @@
       if (act === "pptx") toast("PPTX/MP4: run tools/export on a laptop with Node (see PLAN.md §8)");
       if (act === "html") toast("HTML: share the GitHub Pages link, or zip the PRESENTATION folder");
       if (act === "keys") toggle("#keys");
+      if (act === "timing") { renderTimingPanel(); toggle("#timing-panel"); }
       if (act === "restart") { started = null; clearInterval(timerHandle); stageStart = {}; warned = {}; go(0); toast("Timer reset"); }
       if (act === "home") location.href = "../index.html";
       if (act === "fresh") { CueOrders.reset(); location.reload(); }
@@ -464,6 +574,24 @@
       if (act === "mascot" && window.DeckExtras) DeckExtras.toggleMascot();
     };
     $$(".panel .close").forEach(b => b.onclick = () => b.closest(".panel").classList.remove("open"));
+    // ---- section timing panel: rows are rebuilt on open, edits wire once here ----
+    renderTimingPanel();
+    $("#timing-reset").onclick = resetSectionTiming;
+    const tpanel = $("#timing-panel");
+    tpanel.addEventListener("click", (e) => {
+      const b = e.target.closest(".t-adj"); if (!b) return;
+      const row = b.closest(".t-row");
+      setSection(row.dataset.st, rowRaw(row) + Number(b.dataset.adj), row);
+    });
+    // An input event saves on every keystroke / stepper press, so nothing waits for a blur.
+    tpanel.addEventListener("input", (e) => {
+      if (!e.target.matches(".t-min, .t-sec")) return;
+      const row = e.target.closest(".t-row");
+      setSection(row.dataset.st, rowRaw(row), row);
+    });
+    // Keys typed into inputs must never reach the slide-key handler (it already
+    // ignores `input`/`select`/`textarea` targets); Escape just leaves the field.
+    tpanel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.target.blur(); } });
     let lastPointer = "mouse", tStart = null, swiped = false;
     document.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; }, true);
     $("#stage").addEventListener("click", (e) => {
@@ -480,13 +608,16 @@
       tStart = null;
     }, { passive: true });
     document.addEventListener("keydown", (e) => {
-      if (e.target.closest("input, select, textarea")) return;
+      if ((e.target.closest && e.target.closest("input, select, textarea"))) return;
       const k = e.key;
       if (["ArrowRight", " ", "PageDown", "Enter"].includes(k)) { e.preventDefault(); next(); }
       else if (["ArrowLeft", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); prev(); }
       else if (k === "Home") go(0);
       else if (k === "End") go(slides.length - 1);
       else if (k === "f" || k === "F") fullscreen();
+      else if (k === "v" || k === "V") window.toggleSoundPanel && toggleSoundPanel();
+      else if (k === "[") window.nudgeMusic && nudgeMusic(-10);
+      else if (k === "]") window.nudgeMusic && nudgeMusic(10);
       else if (k === "r" || k === "R") refreshOrder(true);
       else if (k === "m" || k === "M") $("#btn-mute").click();
       else if (k === "g" || k === "G") toggle("#grid");
@@ -494,10 +625,11 @@
       else if (k === "o" || k === "O") { manualOrderPanel(); toggle("#order-panel"); }
       else if (k === "x" || k === "X") window.Transitions && Transitions.surprise();
       else if (k === "?") toggle("#keys");
-      else if (k === "t" || k === "T") { cupHidden = talkHidden = !cupHidden; toast(cupHidden ? "On-slide time cues hidden" : "On-slide time cues shown"); updateTimer(); }
+      else if (k === "t" || k === "T") { renderTimingPanel(); toggle("#timing-panel"); }
+    else if (k === "h" || k === "H") { cupHidden = talkHidden = !cupHidden; toast(cupHidden ? "On-slide time cues hidden" : "On-slide time cues shown"); updateTimer(); }
       else if (k === "l" || k === "L") setRemoteLock(!remoteLocked);
       else if (k === "s" || k === "S") testAudio();
-      else if ((k === "k" || k === "K") && window.DeckExtras) DeckExtras.toggleMascot();
+      else if ((k === "k" || k === "K") && window.DeckExtras) DeckExtras.peekNow();
       else if ((k === "p" || k === "P") && window.DeckRemote) DeckRemote.open();
       else if (k === "Escape") $$(".panel.open, #grid.open").forEach(p => p.classList.remove("open"));
     });
@@ -530,7 +662,7 @@
 
   window.Deck = {
     STAGES, ctx,
-    add(s) { slides.push(s); },
+    add(s) { if (s.disabled) return; slides.push(s); },
     start() {
       slides.sort((a, b) => a.n - b.n);
       if (PRINT) return printMode();
@@ -540,6 +672,11 @@
       CueOrders.latest().then(o => { ctx.order = o; });
     },
     next, prev, go, toast, refreshOrder, state, command, rig, setRemoteLock, testAudio,
+    sectionTimes: {
+      get: (stage) => sectionTotal(stage),          // seconds, saved override or default
+      set: (stage, secs) => setSection(stage, secs),// saves + refreshes chip/notes/panel
+      reset: resetSectionTiming
+    },
     get remoteLocked() { return remoteLocked; },
     get busy() { return busy; }, get started() { return !!started; }, get reduceMotion() { return reduceMotion(); },
     get slideEl() { return $("#slide"); }, get current() { return slides[idx]; },

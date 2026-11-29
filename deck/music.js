@@ -55,12 +55,14 @@
     const sixteenth = 60 / BPM / 4;
     while (nextTime < ac.currentTime + 0.15) { schedule(nextTime, step); nextTime += sixteenth; step++; }
   }
-  const muted = () => !!(window.DeckAudio && DeckAudio.muted);
+  const muted = () => !!(window.DeckAudio && (DeckAudio.muted || !DeckAudio.channel("song").on));
+  const lvl = () => (window.DeckAudio ? DeckAudio.channel("song").level : 0.8) / 0.8;   // 0.8 = the original mix
+  document.addEventListener("deck:sound", () => applyMute());
 
   function start() {
     if (playing) return; playing = true;
     if (fileOk !== false) {
-      fileEl = fileEl || new Audio(FILE); fileEl.loop = true; fileEl.volume = muted() ? 0 : 0.55;
+      fileEl = fileEl || new Audio(FILE); fileEl.loop = true; fileEl.volume = muted() ? 0 : Math.min(1, 0.55 * lvl());
       fileEl.play().then(() => { fileOk = true; }).catch(() => { fileOk = false; if (playing) startSynth(); });
       fileEl.onerror = () => { fileOk = false; if (playing && !timer) startSynth(); };
       if (fileOk === true) return;
@@ -71,7 +73,7 @@
     step = 0; nextTime = ac.currentTime + 0.05;
     master.gain.cancelScheduledValues(ac.currentTime);
     master.gain.setValueAtTime(0.0001, ac.currentTime);
-    master.gain.exponentialRampToValueAtTime(muted() ? 0.0001 : 0.32, ac.currentTime + 0.4);
+    master.gain.exponentialRampToValueAtTime(muted() ? 0.0001 : 0.32 * lvl() + 0.0001, ac.currentTime + 0.4);
     timer = setInterval(tick, 40); tick();
   }
   function stop() {
@@ -85,8 +87,8 @@
     }
   }
   function applyMute() {
-    if (fileEl) fileEl.volume = muted() ? 0 : 0.55;
-    if (ac && timer) master.gain.setTargetAtTime(muted() ? 0.0001 : 0.32, ac.currentTime, 0.05);
+    if (fileEl) fileEl.volume = muted() ? 0 : Math.min(1, 0.55 * lvl());
+    if (ac && timer) master.gain.setTargetAtTime(muted() ? 0.0001 : 0.32 * lvl() + 0.0001, ac.currentTime, 0.05);
   }
 
   document.addEventListener("deck:state", (e) => {
