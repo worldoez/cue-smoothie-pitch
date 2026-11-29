@@ -1,6 +1,6 @@
-/* Serve: promotion + the study stop (deck v3, rows 19.6 and 19.8 of SCRIPT_4Ps_price_promo.md).
+/* Serve: promotion + the study stop (deck v3, rows 18.4 and 19.8 of SCRIPT_4Ps_price_promo.md).
    19.6 Buddy Bundle: a perforated ticket drops in with a bounce; occasion bars grow on the click.
-   19.8 Study stop: quiet-hours.mp3 plays on entry (5 s hold, 5 s fade to 12 %), a volume bar pops
+   19.8 Study stop: quiet-hours.mp3 plays on entry (5 s hold, 5 s fade to 20 %), a volume bar pops
    out, then the A/B test table and the measure chips on clicks. The stage loop is silenced under
    the study track (DeckAudio.stop(); music:"none" matches the finale's loop("none") pattern).
    Numbers come only from content/data.js (04_occasion, 02_likert_summary). Never invent one. */
@@ -37,7 +37,7 @@
 
   /* ---------------- 19.6 Buddy bundle ---------------- */
   Deck.add({
-    n: 19.6, stage: "serve", title: "Buy 2, get 10% off", budget: 20,
+    n: 18.4, stage: "serve", title: "Buy 2, get 10% off", budget: 20,
     notes: "Bundle: buy two drinks, get 10% off, 2 pm to 5 pm, at YIA. Hanging out with friends is a joint-top occasion (tied with dessert or treat) at "
       + pct(friends.pct) + ", dessert or treat " + pct(dessert.pct) + " and the afternoon snack " + pct(snack.pct)
       + ". Click 1: the occasion bars grow. Sources: 04_occasion.csv (n = " + occN + ").",
@@ -67,12 +67,18 @@
           </div>
           ${cups()}
         </div>
-        <div class="occ" style="position:absolute;left:1000px;top:400px;width:790px;opacity:0">
-          ${Kit.barsHTML([
-            { key: friends.key, label: "Friends", value: friends.pct || 0, hl: true, text: pct(friends.pct) },
-            { key: dessert.key, label: "Dessert or treat", value: dessert.pct || 0, text: pct(dessert.pct) },
-            { key: snack.key, label: "Afternoon snack", value: snack.pct || 0, text: pct(snack.pct) }
-          ])}
+        <div class="occ" style="position:absolute;left:950px;top:360px;width:820px;opacity:0">
+          <div style="background:${CREAM};border:5px solid ${INK};border-radius:18px;box-shadow:0 18px 18px rgba(37,41,43,.24);padding:28px 34px;box-sizing:border-box">
+            <div style="font-family:var(--font-display);font-weight:800;font-size:36px">Why two drinks together</div>
+            <div style="font-size:27px;opacity:.75;margin-top:6px">Top buying occasions</div>
+            <div style="margin-top:22px">
+            ${Kit.barsHTML([
+              { key: friends.key, label: "Friends", value: friends.pct || 0, hl: true, text: pct(friends.pct) },
+              { key: dessert.key, label: "Dessert or treat", value: dessert.pct || 0, text: pct(dessert.pct) },
+              { key: snack.key, label: "Afternoon snack", value: snack.pct || 0, text: pct(snack.pct) }
+            ])}
+            </div>
+          </div>
         </div>
         <div class="source" style="opacity:0">04_occasion.csv (n = ${occN})</div>
       </div>`,
@@ -100,12 +106,12 @@
   });
 
   /* ---------------- 19.8 A study stop with pickup ---------------- */
-  // One HTMLAudioElement, module-level and reused; the 5 s hold + 5 s fade to 12 % runs on the
+  // One HTMLAudioElement, module-level and reused; the 5 s hold + 5 s fade to 20 % runs on the
   // step-0 timeline. Leaving the slide (deck:state with a different n, or the bar dropping out of
   // the DOM) fades the music out over 1.2 s and pauses it. Nothing is persisted.
   const MUSIC = {
     el: null, barEl: null, live: false, muted: false, raf: 0, fadeTween: null,
-    lastTry: 0, state: { v: 0.12 }
+    lastTry: 0, state: { v: 0.2 }
   };
 
   function audioEl() {
@@ -124,7 +130,7 @@
     MUSIC.dragged = false;
     MUSIC.muted = false; // nothing persists; every entry restarts the fresh sequence
     if (MUSIC.fadeTween) { MUSIC.fadeTween.kill(); MUSIC.fadeTween = null; }
-    if (PRINT) { MUSIC.state.v = 0.12; return; } // final frame only, no audio in print/pdfs
+    if (PRINT) { MUSIC.state.v = 0.2; return; } // final frame only, no audio in print/pdfs
     const a = audioEl();
     try { a.currentTime = 0; } catch (e) {}
     const p = a.play(); if (p && p.catch) p.catch(() => {});
@@ -174,14 +180,12 @@
     if (Number(d.n) !== 19.8) fadeOutStop();
   });
 
-  const ABW = 860, ABX = 990;
   // Body rows moved to the speaker notes (DETAIL); the A/B header + held-constant row stay on screen.
-  const AB = [];
 
   Deck.add({
     n: 19.8, stage: "serve", title: "Grab it, or stay a while", budget: 50, music: "none",
     notes: "Pickup and study live side by side. On entry the study track (quiet-hours.mp3) plays at full volume "
-      + "for 5 s, fades to 12% over 5 s, then the volume bar pops out; I can drag it while talking. "
+      + "for 5 s, fades to 20% over 5 s, then the volume bar pops out; I can drag it while talking. "
       + pct(pre.pct_agree) + " would use the pre-order app and " + pct(studying.pct) + " buy while studying or working. "
       + "Click 1: the A/B test at YIA seating - A no music vs B instrumental light R&B, each version runs 5 afternoons, "
       + "swapped in week 2 so weekday effects cancel out, "
@@ -193,82 +197,122 @@
     html: () => `
       <div class="deck-19-8" style="position:absolute;inset:0;color:${INK}">
         <style>
-          .deck-19-8 .card { background:${CREAM}; border:5px solid ${INK}; border-radius:18px; box-sizing:border-box; padding:26px 28px; box-shadow:0 18px 18px rgba(37,41,43,.24); }
-          .deck-19-8 .card .clab { font-family:var(--font-display); font-weight:800; font-size:34px; }
-          .deck-19-8 .card .cnum { font-family:var(--font-display); font-weight:800; font-size:92px; line-height:1; margin-top:10px; color:${STRAW}; }
-          .deck-19-8 .card .cline { font-size:30px; line-height:1.3; margin-top:12px; max-width:300px; }
-          .deck-19-8 .abouter { position:absolute; left:${ABX}px; top:150px; width:${ABW}px; }
-          .deck-19-8 .abwrap { position:relative; background:${CREAM}; border:5px solid ${INK}; border-radius:18px; overflow:hidden; box-shadow:0 18px 18px rgba(37,41,43,.24); }
-          .deck-19-8 table.ab { width:100%; border-collapse:collapse; }
-          .deck-19-8 .ab th, .deck-19-8 .ab td { border:3px solid ${INK}; padding:9px 16px; text-align:left; vertical-align:top; font-size:26px; line-height:1.25; }
-          .deck-19-8 .ab thead th { font-family:var(--font-display); font-weight:800; font-size:30px; background:${PAPER}; }
-          .deck-19-8 .ab thead th.blab { background:#CDE7B5; }
-          .deck-19-8 .ab tbody th { width:196px; font-weight:700; }
-          .deck-19-8 .measure { position:absolute; left:130px; top:642px; width:780px; }
-          .deck-19-8 .chipcap { font-family:var(--font-display); font-weight:800; font-size:32px; }
-          .deck-19-8 .chip { display:inline-block; background:${CREAM}; color:${INK}; border:4px solid ${INK}; border-radius:999px; padding:10px 24px; font-size:28px; font-weight:700; margin:14px 20px 0 0; }
-          .deck-19-8 .mbar { position:absolute; left:${ABX}px; top:568px; width:${ABW}px; background:${CREAM}; border:5px solid ${INK}; border-radius:18px; box-sizing:border-box; padding:14px 22px 12px; box-shadow:0 16px 16px rgba(37,41,43,.28); z-index:5; }
-          .deck-19-8 .mbar .mrow1 { display:flex; justify-content:space-between; align-items:baseline; }
-          .deck-19-8 .mlab, .deck-19-8 .mbar .mlab { font-family:var(--font-display); font-weight:800; font-size:26px; }
-          .deck-19-8 .mhint { font-size:22px; opacity:.65; }
-          .deck-19-8 .mrow2 { display:flex; align-items:center; gap:10px; margin-top:2px; }
-          .deck-19-8 .mrow2 input { flex:1; min-width:0; height:44px; accent-color:${STRAW}; }
-          .deck-19-8 .mval { font-size:26px; font-weight:700; width:70px; text-align:right; font-variant-numeric:tabular-nums; }
-          .deck-19-8 .mmute { width:46px; height:46px; flex:none; padding:0; background:none; border:3px solid ${INK}; border-radius:12px; display:grid; place-items:center; cursor:pointer; }
+          .deck-19-8 .rule { position:absolute; left:120px; top:288px; width:1680px; height:3px; background:rgba(37,41,43,.28); }
+          .deck-19-8 .stepno { display:flex; align-items:center; gap:12px; font-family:var(--font-display); font-weight:800; font-size:31px; letter-spacing:-.01em; }
+          .deck-19-8 .stepno b { display:inline-grid; place-items:center; width:42px; height:42px; border-radius:50%; background:${INK}; color:${CREAM}; font-size:24px; flex:none; }
+          /* 1 · the survey: one panel split by hairlines, so three numbers read as facts, not three boxes */
+          .deck-19-8 .facts { position:absolute; left:120px; top:352px; width:1680px; height:196px; background:${CREAM}; border:5px solid ${INK}; border-radius:18px; box-sizing:border-box; display:grid; grid-template-columns:repeat(3,1fr); box-shadow:0 18px 18px rgba(37,41,43,.22); }
+          .deck-19-8 .facts > .cardwrap + .cardwrap { border-left:3px solid rgba(37,41,43,.22); }
+          .deck-19-8 .fact { padding:18px 36px; box-sizing:border-box; height:100%; }
+          .deck-19-8 .flab { font-family:var(--font-display); font-weight:800; font-size:30px; line-height:1.1; }
+          .deck-19-8 .fnum { font-family:var(--font-display); font-weight:800; font-size:78px; line-height:1; color:${STRAW}; margin-top:6px; }
+          .deck-19-8 .fline { font-size:25px; line-height:1.24; margin-top:8px; max-width:420px; }
+          /* 2 · the test: two equal option cards, held-constant line underneath */
+          .deck-19-8 .abouter { position:absolute; inset:0; }
+          .deck-19-8 .abgrid { position:absolute; left:120px; top:638px; width:680px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+          .deck-19-8 .abc { position:relative; box-sizing:border-box; height:190px; border:5px solid ${INK}; border-radius:18px; padding:16px 20px; box-shadow:0 10px 0 rgba(37,41,43,.18); display:flex; flex-direction:column; align-items:flex-start; }
+          .deck-19-8 .abtag { position:absolute; right:16px; top:14px; width:42px; height:42px; border-radius:50%; background:${INK}; color:${CREAM}; display:grid; place-items:center; font-family:var(--font-display); font-weight:800; font-size:24px; line-height:1; }
+          .deck-19-8 .abname { font-family:var(--font-display); font-weight:800; font-size:31px; line-height:1.1; margin-top:12px; }
+          .deck-19-8 .absub { font-size:21px; line-height:1.2; opacity:.8; margin-top:4px; }
+          .deck-19-8 .abheld { position:absolute; left:120px; top:842px; width:680px; font-size:24px; line-height:1.25; }
+          .deck-19-8 .abheld b { font-family:var(--font-display); font-weight:800; }
+          /* 3 · what we track: a hairline list, not four more cards */
+          .deck-19-8 .measure { position:absolute; left:860px; top:584px; width:480px; }
+          .deck-19-8 .mgrid { margin-top:14px; }
+          .deck-19-8 .mtr { display:flex; flex-direction:column; gap:3px; padding:8px 0 9px; border-top:3px solid rgba(37,41,43,.22); }
+          .deck-19-8 .mtr b { font-family:var(--font-display); font-weight:800; font-size:26px; line-height:1.1; }
+          .deck-19-8 .mtr span { font-size:20px; line-height:1.2; opacity:.78; }
+          /* 4 · next steps: a quiet vertical timeline with dots */
+          .deck-19-8 .nextcol { position:absolute; left:1400px; top:584px; width:400px; }
+          .deck-19-8 .tlrow { position:relative; margin-top:12px; }
+          .deck-19-8 .tlrow::before { content:""; position:absolute; left:8px; top:12px; bottom:28px; width:3px; background:rgba(37,41,43,.3); }
+          .deck-19-8 .tls { position:relative; padding:0 0 20px 34px; font-size:21px; line-height:1.25; }
+          .deck-19-8 .tls::before { content:""; position:absolute; left:0; top:2px; width:19px; height:19px; border-radius:50%; background:${CREAM}; border:3px solid ${INK}; box-sizing:border-box; }
+          .deck-19-8 .tls i { display:block; font-style:normal; font-family:var(--font-display); font-weight:800; font-size:24px; line-height:1.1; color:${STRAW}; margin-bottom:3px; }
+          /* Study music = a small media pill under the test column: mute + slider + % on one row. */
+          .deck-19-8 .mbar { position:absolute; left:120px; top:898px; width:680px; height:58px; background:${CREAM}; border:4px solid ${INK}; border-radius:999px; box-sizing:border-box; padding:8px 22px; box-shadow:0 10px 10px rgba(37,41,43,.22); z-index:5; display:flex; align-items:center; gap:14px; }
+          .deck-19-8 .mlab { font-family:var(--font-display); font-weight:800; font-size:23px; }
+          .deck-19-8 .mrow2 { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+          .deck-19-8 .mrow2 input { flex:1; min-width:0; height:32px; accent-color:${STRAW}; }
+          .deck-19-8 .mval { font-size:23px; font-weight:700; width:60px; text-align:right; font-variant-numeric:tabular-nums; }
+          .deck-19-8 .mmute { width:42px; height:42px; flex:none; padding:0; background:none; border:3px solid ${INK}; border-radius:12px; display:grid; place-items:center; cursor:pointer; }
           .deck-19-8 .mbar .icoff { display:none; }
           .deck-19-8 .mbar.off .icoon { display:none; }
           .deck-19-8 .mbar.off .icoff { display:block; }
         </style>
-        <div class="head" style="position:absolute;left:130px;top:88px;width:760px">
-          <div class="s-kicker" style="font-size:32px">Serve: a seating test</div>
-          <h2 class="s-title" style="font-size:96px;margin:8px 0 0;max-width:700px">Grab it. Or stay a while.</h2>
+        <div class="head" style="position:absolute;left:120px;top:118px;width:1400px">
+          <div class="s-kicker" style="font-size:30px">Serve: next step, a 2-week seating test</div>
+          <h2 class="s-title" style="font-size:96px;margin:10px 0 0">Grab it. Or stay a while.</h2>
         </div>
-        <div class="duo" style="position:absolute;left:130px;top:370px;display:flex;gap:26px">
-          <div class="cardwrap" data-i="0"><div class="card" style="width:320px;transform:rotate(-1deg)">
-            <div class="clab">Pick up</div>
-            <div class="cnum">${pct(pre.pct_agree)}</div>
-            <div class="cline">would use the pre-order app</div>
+        <div class="rule"></div>
+        <div class="stepno" style="position:absolute;left:120px;top:296px"><b>1</b>Why stay? What the survey says</div>
+        <div class="facts">
+          <div class="cardwrap" data-i="0"><div class="fact">
+            <div class="flab">Pick up</div>
+            <div class="fnum">${pct(pre.pct_agree)}</div>
+            <div class="fline">would use the pre-order app</div>
           </div></div>
-          <div class="cardwrap" data-i="1"><div class="card" style="width:320px;transform:rotate(1.1deg)">
-            <div class="clab">Study</div>
-            <div class="cnum">${pct(studying.pct)}</div>
-            <div class="cline">buy while studying or working</div>
+          <div class="cardwrap" data-i="1"><div class="fact">
+            <div class="flab">Study</div>
+            <div class="fnum">${pct(studying.pct)}</div>
+            <div class="fline">buy while studying or working</div>
+          </div></div>
+          <div class="cardwrap" data-i="2"><div class="fact">
+            <div class="flab">Friends</div>
+            <div class="fnum">${pct(friends.pct)}</div>
+            <div class="fline">buy when out with friends</div>
           </div></div>
         </div>
         <div class="abouter" style="opacity:0">
-          ${tape(24, -22, -2)}
-          <div class="abwrap">
-            <table class="ab">
-            <thead><tr><th aria-hidden="true"></th><th>A: no music</th><th class="blab">B: light playlist</th></tr></thead>
-            <tbody>
-              ${AB.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
-              <tr><th>Held constant</th><td colspan="2">Menu, prices, Buddy Bundle, staffing</td></tr>
-            </tbody>
-          </table>
+          <div class="stepno" style="position:absolute;left:120px;top:584px"><b>2</b>The test: same cart, two versions</div>
+          <div class="abgrid">
+            <div class="abc" style="background:${PAPER}">
+              <span class="abtag">A</span>
+              <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M10 26h14l16-13v38L24 38H10z" fill="#E9DDC8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M46 22l14 20M60 22L46 42" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></svg>
+              <div class="abname">No music</div>
+              <div class="absub">Quiet seating, as today</div>
+            </div>
+            <div class="abc" style="background:#CDE7B5">
+              <span class="abtag">B</span>
+              <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M10 26h14l16-13v38L24 38H10z" fill="#FFF1DD" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M47 24q7 8 0 16M54 18q13 14 0 28" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></svg>
+              <div class="abname">Light playlist</div>
+              <div class="absub">Instrumental, low volume</div>
+            </div>
+          </div>
+          <div class="abheld"><b>Held constant:</b> menu, prices, Buddy Bundle, staffing</div>
+          <div class="nextcol">
+            <div class="abnext stepno"><b>4</b>Next steps</div>
+            <div class="tlrow">
+              <div class="tls"><i>Week 1</i>Version one runs five afternoons</div>
+              <div class="tls"><i>Week 2</i>Swap the versions</div>
+              <div class="tls"><i>Then</i>Compare and decide: keep, tweak or drop</div>
+            </div>
           </div>
         </div>
         <div class="measure" style="opacity:0">
-          <div class="chipcap">What we measure</div>
-          <span class="chip">Dwell time</span>
-          <span class="chip">Seat conversion</span>
-          <span class="chip">Repeat visits</span>
-          <span class="chip">Add-on sales</span>
+          <div class="chipcap stepno"><b>3</b>What we would track</div>
+          <div class="mgrid">
+            <div class="mtr"><b>Dwell time</b><span>how long people stay</span></div>
+            <div class="mtr"><b>Seat conversion</b><span>buyers who sit down</span></div>
+            <div class="mtr"><b>Repeat visits</b><span>who comes back</span></div>
+            <div class="mtr"><b>Add-on sales</b><span>extras per order</span></div>
+          </div>
         </div>
-        <div class="mbar" data-interactive style="opacity:0;transform-origin:50% 100%">
-          <div class="mrow1"><span class="mlab">Study music</span></div>
+        <div class="mbar" data-interactive style="opacity:0;transform-origin:80% 100%">
+          <span class="mlab">Study music</span>
           <div class="mrow2">
             <button type="button" class="mmute" aria-label="Mute or unmute the study music">
-              <svg class="icoon" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <svg class="icoon" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
                 <path d="M7 19 h9 l11 -10 v30 l-11 -10 h-9 z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M33 19 q6 5 0 10 M37 14 q11 10 0 20" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
               </svg>
-              <svg class="icoff" viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+              <svg class="icoff" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
                 <path d="M7 19 h9 l11 -10 v30 l-11 -10 h-9 z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
                 <path d="M32 18 l13 12 M45 18 l-13 12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
               </svg>
             </button>
-            <input type="range" min="0" max="100" step="1" value="12" aria-label="Study music volume">
-            <b class="mval">12%</b>
+            <input type="range" min="0" max="100" step="1" value="20" aria-label="Study music volume">
+            <b class="mval">20%</b>
           </div>
         </div>
         <div class="source">02_likert_summary.csv and 04_occasion.csv (n = ${pre.n || occN})</div>
@@ -276,7 +320,7 @@
     steps: [
       (el) => {
         const bar = el.querySelector(".mbar");
-        MUSIC.state.v = 0.8; // full volume for the hold; the fade tween below settles it at 0.12
+        MUSIC.state.v = 0.8; // full volume for the hold; the fade tween below settles it at 0.2
         MUSIC.barEl = bar;
         bar.querySelector(".mmute").addEventListener("click", () => {
           MUSIC.muted = !MUSIC.muted;
@@ -292,15 +336,15 @@
         });
         window.DeckAudio && DeckAudio.stop(); // no stage loop under the study track
         startMusic();
-        const tl = gsap.timeline({ onComplete: () => { if (!MUSIC.dragged) MUSIC.state.v = 0.12; } });
+        const tl = gsap.timeline({ onComplete: () => { if (!MUSIC.dragged) MUSIC.state.v = 0.2; } });
         tl.set(MUSIC.state, { v: 0.8 }, 0)
           .from(el.querySelector(".s-kicker"), { y: 40, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 0)
           .from(el.querySelector(".s-title"), { y: 50, opacity: 0, duration: 0.6, ease: "back.out(1.6)" }, 0.1)
           .add(() => Deck.ctx.sfx("pop"), 0.35)
           .from(el.querySelector('.cardwrap[data-i="0"]'), { y: 44, opacity: 0, duration: 0.55, ease: "power3.out" }, 0.4)
           .from(el.querySelector('.cardwrap[data-i="1"]'), { y: 44, opacity: 0, duration: 0.55, ease: "power3.out" }, 0.52)
-          .to(MUSIC.state, { v: 0.12, duration: 5, ease: "power1.inOut" }, 5)   // 5 s hold, then 5 s fade
-          .set(MUSIC.state, { v: 0.12 }, 9.99)                                  // fast-forward guarantee
+          .to(MUSIC.state, { v: 0.2, duration: 5, ease: "power1.inOut" }, 5)   // 5 s hold, then 5 s fade
+          .set(MUSIC.state, { v: 0.2 }, 9.99)                                  // fast-forward guarantee
           .add(() => Deck.ctx.sfx("pop"), 10)
           .fromTo(bar, { opacity: 0, scale: 0.7, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(2)" }, 10.05);
         return tl;
@@ -309,8 +353,8 @@
         const w = el.querySelector(".abouter");
         return gsap.timeline()
           .add(() => Deck.ctx.sfx("whoosh"), 0)
-          .fromTo(w, { opacity: 0, x: 90 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0)
-          .from(w.querySelectorAll("tr"), { opacity: 0, y: 22, stagger: 0.1, duration: 0.35, ease: "power3.out" }, 0.2);
+          .set(w, { opacity: 1 }, 0)
+          .from(w.querySelectorAll(".abgrid, .abheld, .nextcol"), { opacity: 0, y: 24, stagger: 0.1, duration: 0.4, ease: "power3.out" }, 0.05);
       },
       (el) => {
         const m = el.querySelector(".measure");
@@ -318,7 +362,7 @@
           .set(m, { opacity: 1 }, 0)
           .add(() => Deck.ctx.sfx("pop"), 0)
           .from(m.querySelector(".chipcap"), { opacity: 0, y: -14, duration: 0.3, ease: "power2.out" }, 0)
-          .fromTo(m.querySelectorAll(".chip"), { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.09, duration: 0.45, ease: "back.out(2)" }, 0.05);
+          .fromTo(m.querySelectorAll(".mtr"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: "power3.out" }, 0.05);
       }
     ]
   });
