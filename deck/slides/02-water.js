@@ -511,8 +511,8 @@
       <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:url(#ink-boil)" aria-hidden="true">${cloud(640, 190, 0.85)}${cloud(1480, 132, 1.05)}
         <g class="bd-rain" style="opacity:.22">${rain}</g></svg>`;
       // The wash tunnel: wooden legs, scrolling conveyor (ink band, white dashes, 6 rollers), an
-      // answers-in hopper (mouth x 150..330 at y 520, spout x 252..292 down to y 668 over the
-      // belt start) that the fruit pour out of, a rounded cream arch with hatch texture spanning
+      // answers-in hopper (rim x 134..354 at y 506, funnel tapering to a collar and a downspout
+      // x 246..298 ending y 648 over the belt start) that the fruit pour out of, a rounded cream arch with hatch texture spanning
       // x 330..1180 / y 500..700, one spinning brush per station, and soap bubbles (tweened
       // later, finite repeats only).
       const beltart = `<div class="tunnel" style="position:absolute;inset:0;pointer-events:none">
@@ -523,12 +523,18 @@
           <path class="belt-dash" d="M258 713 H1240" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-dasharray="30 22" stroke-linecap="round"/>
           ${[...Array(6)].map((_, i) => `<g class="roller"><circle cx="${340 + i * 164}" cy="748" r="15" fill="#C98A4B" stroke="${INK}" stroke-width="4"/><path d="M${330 + i * 164} 748 H${350 + i * 164}" stroke="${INK}" stroke-width="3" fill="none"/></g>`).join("")}
           <g class="hopper">
-              <path d="M150 520 H330 V620 H150 Z" fill="${CREAM}"/>
-              <path d="M150 520 H330 V620 H150 Z" fill="url(#hx-b)" opacity=".3"/>
-              <path d="M150 520 H330 V620 H150 Z" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
-              <path d="M150 520 V620" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
-              <path d="M330 520 V620" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
-                                                                      </g>
+              <rect x="134" y="506" width="220" height="26" rx="13" fill="${CREAM}"/>
+              <rect x="134" y="506" width="220" height="26" rx="13" fill="url(#hx-b)" opacity=".25"/>
+              <rect x="134" y="506" width="220" height="26" rx="13" fill="none" stroke="${INK}" stroke-width="6"/>
+              <path d="M150 532 H338 L300 612 H244 Z" fill="${CREAM}"/>
+              <path d="M150 532 H338 L300 612 H244 Z" fill="url(#hx-b)" opacity=".3"/>
+              <path d="M150 532 H338 L300 612 H244 Z" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+              <rect x="234" y="610" width="76" height="16" rx="8" fill="${CREAM}" stroke="${INK}" stroke-width="5"/>
+              <path d="M246 626 H298 V648 H246 Z" fill="${CREAM}"/>
+              <path d="M246 626 H298 V648 H246 Z" fill="url(#hx-b)" opacity=".3"/>
+              <path d="M246 626 H298 V648 H246 Z" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linejoin="round"/>
+              ${[148, 172, 322].map(x => `<circle cx="${x}" cy="519" r="3.5" fill="${INK}" opacity=".8"/>`).join("")}
+          </g>
           <path d="M330 700 V576 Q330 500 406 500 H1104 Q1180 500 1180 576 V700" fill="#FFFFFF" opacity=".28"/>
           <path d="M330 700 V576 Q330 500 406 500 H1104 Q1180 500 1180 576 V700" fill="url(#hx-a)" opacity=".18"/>
           <path d="M330 700 V576 Q330 500 406 500 H1104 Q1180 500 1180 576 V700" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
