@@ -40,10 +40,28 @@
       <div class="remote-qr">${Kit.qrSVG(remoteURL(), 220)}</div>
       <p class="remote-code">Code <b>${getCode()}</b></p>
       <p id="remote-status" data-s="off">…</p>
-      <p class="meta">Safety: press <kbd>L</kbd> (or use the menu) to lock phone control. A locked phone still shows notes and the timer but cannot change slides. Currently: <b>${Deck.remoteLocked ? "locked" : "unlocked"}</b>.</p>
+      <p class="meta">Safety: a locked phone still shows notes and the timer but cannot change slides. Currently: <b id="remote-lockstate">${Deck.remoteLocked ? "locked" : "unlocked"}</b>.</p>
+      <button type="button" id="remote-lock"></button>
       <p class="meta">Or open <a href="${remoteURL()}" target="_blank" rel="noopener">the remote in a new window</a> on this laptop as a presenter view.</p>`;
+    const lb = document.getElementById("remote-lock");
+    if (lb) {
+      lb.addEventListener("click", () => Deck.setRemoteLock(!Deck.remoteLocked));
+    }
+    syncLockUI();
     setStatus();
   }
+
+  // the lock button + status line track the live state (engine broadcasts deck:state)
+  function syncLockUI() {
+    const b = document.getElementById("remote-lock");
+    const s = document.getElementById("remote-lockstate");
+    if (b) {
+      b.textContent = Deck.remoteLocked ? "Unlock phone control" : "Lock phone control";
+      b.classList.toggle("on", !!Deck.remoteLocked);
+    }
+    if (s) s.textContent = Deck.remoteLocked ? "locked" : "unlocked";
+  }
+  document.addEventListener("deck:state", syncLockUI);
 
   window.DeckRemote = {
     open() { start(); renderPanel(); document.getElementById("remote-panel").classList.add("open"); },

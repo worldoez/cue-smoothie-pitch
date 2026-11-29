@@ -58,9 +58,8 @@
     return SURVEY_N ? '<p class="me-note addon-note">Based on our survey of ' + SURVEY_N + " students</p>" : "";
   }
 
-  var SWEETS = [{ k: "0", l: "0%" }, { k: "30", l: "30%" }, { k: "50", l: "50%" }, { k: "100", l: "100%" }];
-  var pickK = function (arr, k) { return arr.filter(function (o) { return o.k === k; })[0]; };
-  var sweetLabel = function (k) { return (pickK(SWEETS, k) || SWEETS[2]).l + " sweet"; };
+  // Sweetness is no longer a choice: the fruit balance governs it (the designed drinks
+  // each have their own spec), so the step was cut.
 
   // ---------- storage ----------
   // demo=1 (the deck's slide 18 embeds this app): orders stay in memory only — no history,
@@ -222,7 +221,7 @@
     var fr = (o.fruits || []).map(function (k) { return fruit(k) ? fruit(k).name.toLowerCase() : k; });
     var s = fr.length === 2 ? fr[0] + " and " + fr[1] : (fr[0] || "no fruit");
     var b = o.base ? (base(o.base) ? base(o.base).name.toLowerCase() : o.base) : "no base";
-    s += " with " + b + ", " + sweetLabel(o.sweetness);
+    s += " with " + b;
     var ex = (o.addons || []).map(function (k) { var a = addon(k); return a ? a.fancy : k; });
     if (ex.length) s += ", " + ex.join(", ");
     if (o.bag) s += ", takeaway bag";
@@ -442,9 +441,7 @@
       base: p ? p.base : null,
       addons: (opts.addons || (p ? p.addons : [])).slice(),
       size: "S",
-      bag: false,
-      sweetness: "50",
-      ice: "regular"
+      bag: false
     };
   }
   function heroHTML(cfg) {
@@ -462,11 +459,16 @@
     if (cfg.preset && !DEMO) set(RECENT_KEY, cfg.preset.slug);
     setBack(function () { setTab(state.tab); });
     var fruitOpts = M.fruits.map(function (f) {
+      if (cfg.preset) return '<button type="button" class="opt" data-act="fruit" data-key="' + f.key + '" aria-pressed="false" disabled aria-disabled="true">' +
+        '<span class="dot" style="background:' + f.color + '"></span>' + f.name +
+        (f.pct != null ? '<span class="svy">' + pct(f.pct) + "%</span>" : "") + "</button>";
       return '<button type="button" class="opt" data-act="fruit" data-key="' + f.key + '" aria-pressed="false">' +
         '<span class="dot" style="background:' + f.color + '"></span>' + f.name +
         (f.pct != null ? '<span class="svy">' + pct(f.pct) + "%</span>" : "") + "</button>";
     }).join("");
     var baseOpts = M.bases.map(function (b) {
+      if (cfg.preset) return '<button type="button" class="opt" data-act="base" data-key="' + b.key + '" aria-pressed="false" disabled aria-disabled="true">' + b.name +
+        (b.pct != null ? '<span class="svy">' + pct(b.pct) + "%</span>" : "") + "</button>";
       return '<button type="button" class="opt" data-act="base" data-key="' + b.key + '" aria-pressed="false">' + b.name +
         (b.pct != null ? '<span class="svy">' + pct(b.pct) + "%</span>" : "") + "</button>";
     }).join("");
@@ -486,15 +488,12 @@
       '<span class="body"><span class="fancy">' + esc(M.bag.name) + "</span>" +
       '<span class="plain">' + esc(M.bag.what) + "</span></span>" +
       '<span class="price">+HK$' + M.bag.price + '</span><span class="tick"></span></button>';
-    var sweetOpts = SWEETS.map(function (s) {
-      return '<button type="button" class="opt" data-act="sweet" data-key="' + s.k + '" aria-pressed="false">' + s.l + "</button>";
-    }).join("");
 
     show(
       heroHTML(cfg) +
       '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">1</span>Fruit</h3><span class="hint" id="fruitHint"></span></div>' +
       '<div class="opts">' + fruitOpts + "</div></div>" +
-      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">2</span>Base</h3><span class="hint">pick one</span></div>' +
+      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">2</span>Base</h3><span class="hint" id="baseHint">pick one</span></div>' +
       '<div class="opts">' + baseOpts + "</div></div>" +
       '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">3</span>Size</h3><span class="hint">CUHK ID price</span></div>' +
       '<div class="size-row">' + sizeOpts + "</div>" +
@@ -502,9 +501,8 @@
       '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">4</span>Extras</h3><span class="hint" id="extrasHint">first extra free, then HK$5 each</span></div>' +
       extraOpts + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Takeaway</h3><span class="hint">optional</span></div>' + bagOpt + "</div>" +
-      '<div class="sect"><div class="hd"><h3 class="display">Sweetness</h3></div><div class="opts">' + sweetOpts + "</div></div>" +
       '<div class="sticky-cta"><button type="button" class="btn split" id="placeBtn">' +
-      '<span>Place order</span><span class="cta-price" id="ctaPrice">HK$' + priceOf(cfg.size, cfg.addons.length) + "</span></button></div>",
+      '<span>Confirm your order</span><span class="cta-price" id="ctaPrice">HK$' + priceOf(cfg.size, cfg.addons.length) + "</span></button></div>",
       dir,
       function (el) {
         function sync() {
@@ -515,16 +513,32 @@
             if (a === "addon") on = cfg.addons.indexOf(k) > -1;
             if (a === "size") on = cfg.size === k;
             if (a === "bag") on = !!cfg.bag;
-            if (a === "sweet") on = cfg.sweetness === k;
             b.classList.toggle("sel", on);
             b.setAttribute("aria-pressed", on);
           });
           var fh = el.querySelector("#fruitHint");
-          if (fh) fh.textContent = cfg.fruits.length + " of " + M.maxFruits + " picked";
+          if (fh) fh.textContent = cfg.preset ? "Fixed in this design" : cfg.fruits.length + " of " + M.maxFruits + " picked";
+          var bh = el.querySelector("#baseHint");
+          if (bh) bh.textContent = cfg.preset ? "Fixed in this design" : "pick one";
           var eh = el.querySelector("#extrasHint");
           if (eh) eh.textContent = cfg.addons.length >= M.maxAddons
             ? "Max picked — tap an extra to swap it"
             : "first extra free, then HK$5 each";
+          // the first extra really is free: the chip that currently is the free one says so,
+          // and the others keep their +HK$5 (the rule is live, so labels move as you tap)
+          el.querySelectorAll('.extra-pick[data-act="addon"]').forEach(function (b) {
+            var p = b.querySelector(".price");
+            if (!p) return;
+            var i = cfg.addons.indexOf(b.dataset.key);
+            if (i === 0 || (!b.classList.contains("sel") && cfg.addons.length === 0)) {
+              p.textContent = i === 0 ? "FREE" : "1st FREE";
+              p.classList.add("free");
+            } else {
+              var ac = addon(b.dataset.key);
+              p.textContent = "+HK$" + (ac ? ac.price : 5);
+              p.classList.remove("free");
+            }
+          });
           el.querySelector("#ctaPrice").textContent = "HK$" + priceOf(cfg.size, cfg.addons.length, false, cfg.bag);
         }
         el.addEventListener("click", function (e) {
@@ -542,7 +556,6 @@
             else { if (cfg.addons.length >= M.maxAddons) cfg.addons.shift(); cfg.addons.push(k); }
           } else if (a === "size") cfg.size = k;
           else if (a === "bag") cfg.bag = !cfg.bag;
-          else if (a === "sweet") cfg.sweetness = k;
           else return;
           if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
           if (!cfg.preset && (a === "fruit" || a === "base")) {
@@ -597,7 +610,7 @@
       '<span class="t2">Verified by default · switch for walk-in HK$' + priceOf(cfg.size, n, true, cfg.bag) + "</span></span>" +
       '<span class="switch"></span></button>' +
       '<p class="me-note">Pay at the counter when you collect — cash or Octopus.</p>' +
-      '<div class="sticky-cta"><button type="button" class="btn" id="placeBtn">Place order</button></div>',
+      '<div class="sticky-cta"><button type="button" class="btn" id="placeBtn">Confirm your order</button></div>',
       dir,
       function (el) {
         function sync() {
@@ -662,7 +675,7 @@
     var item = {
       drinkName: cfg.name, fruits: cfg.fruits.slice(0, M.maxFruits), base: cfg.base,
       addons: cfg.addons.slice(0, M.maxAddons), size: cfg.size,
-      sweetness: cfg.sweetness, ice: cfg.ice, bag: !!cfg.bag, qty: 1, price: price
+      bag: !!cfg.bag, qty: 1, price: price
     };
     var payload = {
       name: name,
@@ -684,7 +697,7 @@
         code: shortCode(id),
         name: name, drinkName: item.drinkName,
         fruits: item.fruits, base: item.base, addons: item.addons,
-        size: item.size, sweetness: item.sweetness, ice: item.ice,
+        size: item.size,
         price: price, walkIn: !!state.walkIn,
         status: "received", at: o.at || new Date().toISOString(), where: res.where || "local"
       };

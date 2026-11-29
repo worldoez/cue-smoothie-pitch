@@ -95,6 +95,7 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
 .hint { flex: none; font: 600 12px var(--font-body); color: var(--text-on-light-soft); }
 
 .price { font: 800 17px var(--font-display); color: var(--straw); line-height: 1.1; }
+.price.free { color: var(--text-on-light); letter-spacing: .02em; }
 .price.big { font-size: 30px; }
 .svy-badge { display: inline-block; flex: none; font: 600 11px/1 var(--font-body); color: var(--text-on-light-soft);
   background: var(--paper-2); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
@@ -214,6 +215,10 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
   font-weight: 600; font-size: 14px; transition: background-color .18s ease-out, color .18s ease-out; }
 .opt:active { background: var(--paper-2); }
 .opt.sel, .opt.sel:active { background: var(--charcoal); color: var(--peach); }
+/* designed drinks: fruit + base are part of the recipe, not choices — muted chips,
+   the ones the recipe uses stay at full strength in the selected look */
+.opt:disabled { opacity: .38; cursor: default; }
+.opt:disabled.sel { opacity: 1; }
 .opt .dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--rule-ink); }
 .opt .svy { font: 600 12px var(--font-body); color: var(--text-on-light-soft); }
 .opt.sel .svy { color: var(--text-on-dark-soft); }
@@ -321,27 +326,29 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
 
 /* ---------- me ---------- */
 .btn svg { flex: none; width: 18px; height: 18px; }
-.me-profile { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding: 4px 2px; }
+.me-profile { display: flex; align-items: flex-start; gap: 14px; margin-top: 14px; padding: 16px;
+  background: var(--paper); border: 1px solid var(--rule-ink); border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(37, 41, 43, .05), 0 10px 18px -14px rgba(37, 41, 43, .25); }
 .avatar { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
   background: var(--paper); border: 1px solid var(--rule-ink); overflow: hidden;
   font: 800 30px var(--font-display); color: var(--straw); }
 .avatar .letter { line-height: 1; }
 .avatar img { width: 38px; height: auto; display: block; }
 .me-prof-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.me-prof-body .req { font-size: 12px; color: var(--text-on-light-soft); }
+.me-prof-body .req { font-size: 11.5px; color: var(--text-on-light-soft); }
 .prof-lbl { font-weight: 700; font-size: 13px; }
-.name-edit { display: flex; align-items: center; gap: 8px; }
-.name-edit input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--rule-ink);
+.name-edit { position: relative; display: flex; align-items: center; gap: 8px; }
+.name-edit input { flex: 1; min-width: 0; height: 44px; padding: 0 66px 0 14px; border: 1px solid var(--rule-ink);
   border-radius: 12px; background: var(--paper); font-weight: 600; font-size: 15px; color: var(--text-on-light); }
 .name-edit input:focus { outline: 2px solid var(--straw); outline-offset: 0; }
-/* "Saved" pill: always in flow so the input never jumps; it fades in a beat after
-   typing stops (change/blur) and fades back out 1.4 s later. */
-.name-saved { flex: none; display: inline-flex; align-items: center; height: 44px; padding: 0 14px;
-  border-radius: 999px; background: var(--straw); color: var(--paper);
-  font: 700 13px var(--font-body, sans-serif); letter-spacing: .02em;
-  opacity: 0; transform: translateY(3px); pointer-events: none;
+/* "Saved" pill: an overlay on the input's right edge — never in flow, so the input
+   keeps its full width; it fades in a beat after typing stops (change/blur). */
+.name-saved { position: absolute; right: 6px; top: 50%; height: 32px; display: inline-flex; align-items: center;
+  padding: 0 12px; border-radius: 999px; background: var(--straw); color: var(--paper);
+  font: 700 12px var(--font-body, sans-serif); letter-spacing: .02em; pointer-events: none;
+  opacity: 0; transform: translateY(-50%) translateX(4px);
   transition: opacity .22s ease-out, transform .22s ease-out; }
-.name-saved.show { opacity: 1; transform: none; }
+.name-saved.show { opacity: 1; transform: translateY(-50%) translateX(0); }
 
 /* review step: the empty name field shakes when Place order is tapped without a name */
 @keyframes nameShake {

@@ -4,6 +4,10 @@
 //          CueOrders.listen(cb) → cb(order) the moment a phone places an order; the deck acks it.
 //   Phone: CueOrders.submit(order) → sends to the room from the URL, waits for the deck's ack.
 //
+// OPEN LINK: the plain order-app link (no ?room=) now submits to the fixed public room
+// DEFAULT_ROOM, and the deck listens to that room too — so ANYONE who has the link can
+// place an order and it shows on the slides. The slides always show the most recent
+// order (newest placed order wins, a stale retained replay cannot take it back).
 // The order is also kept in this browser (local), so ordering on the same laptop works offline.
 // Only drink choices and the typed name are sent (public relay, so nothing private).
 (function () {
@@ -12,17 +16,19 @@
   const MANUAL_KEY = "cue_order_manual";
   const DECK_ROOM_KEY = "cue_order_room";
   const JOIN_ROOM_KEY = "cue_order_join";
+  const DEFAULT_ROOM = "CUEOR";                  // the fixed public room for open-link orders
 
   const get = (k, store = localStorage) => { try { return store.getItem(k); } catch { return null; } };
   const set = (k, v, store = localStorage) => { try { v == null ? store.removeItem(k) : store.setItem(k, v); } catch {} };
   const readJSON = (k, d) => { try { return JSON.parse(get(k) || "null") ?? d; } catch { return d; } };
   const readLocal = () => readJSON(LOCAL_KEY, []);
 
-  // The room the phone should send to: ?room= in the URL, remembered while the app is open.
+  // The room the phone should send to: ?room= in the URL (remembered while open), else the
+  // fixed public room — so a plain link to the order app still feeds the slides.
   function joinRoom() {
     const q = new URLSearchParams(location.search).get("room");
     if (q && /^[A-Z0-9]{5}$/i.test(q)) { set(JOIN_ROOM_KEY, q.toUpperCase(), sessionStorage); return q.toUpperCase(); }
-    return get(JOIN_ROOM_KEY, sessionStorage) || "";
+    return get(JOIN_ROOM_KEY, sessionStorage) || DEFAULT_ROOM;
   }
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -33,32 +39,46 @@
       if (!r && window.CueRelay) { r = CueRelay.code(); set(DECK_ROOM_KEY, r); }
       return r || "";
     },
-    /** Phone side: the room this order app is linked to ("" if opened without the slide QR). */
+    /** Phone side: the room this order app submits to (?room=, else the public room). */
     joinRoom,
     linked: () => !!joinRoom(),
 
-    /** Deck side: receive orders live. cb(order) runs for each new order. */
+    /** Deck side: receive orders live — from its own QR room AND from the public room
+     *  (anyone with the plain order link). Two relays, newest placed order wins. */
     listen(cb) {
       if (!window.CueRelay || this._relay) return;
-      const r = this._relay = CueRelay.open(this.room(), (type, data) => {
+      const S = this;
+      const handle = (room) => (type, data) => {
         if (type !== "order" || !data || !data.id) return;
-        r.send("ack", { id: data.id });
-        window.CueOrders.notify("making", data.id);       // tiny deck hook: the phone's tracker starts
+        const r = room === DEFAULT_ROOM ? S._pubRelay : S._relay;
+        if (r) r.send("ack", { id: data.id });
         const prev = readJSON(LIVE_KEY, null);
         if (prev && prev.id === data.id) return;          // retained copy of an order we already have
+        // stale-replay guard: an old retained order (from an earlier session on the public
+        // room) must not replace a newer one on screen
+        const prevAt = prev ? (Date.parse(prev.at || "") || 0) : -1;
+        const thisAt = Date.parse(data.at || "") || 0;
+        if (prev && thisAt && thisAt < prevAt) return;
         set(LIVE_KEY, JSON.stringify(data));
+        window.CueOrders.notify("making", data.id, room); // tiny deck hook: the phone's tracker starts
         cb && cb(data);
-      });
+      };
+      this._relay = CueRelay.open(this.room(), handle(this.room()));
+      if (DEFAULT_ROOM !== this.room()) {
+        this._pubRelay = CueRelay.open(DEFAULT_ROOM, handle(DEFAULT_ROOM));
+      }
     },
 
     /** Deck side: tell the phone where its order is ("making" | "ready").
-     *  Retained on the "status" channel, so a phone that joins late still reads the latest. */
-    notify(status, orderId) {
+     *  Retained on the "status" channel of the room the order came from, so a phone that
+     *  joins late still reads the latest. */
+    notify(status, orderId, fromRoom) {
       if (!orderId || orderId === "example" || !window.CueRelay) return;
       const data = { id: orderId, status: status === "ready" ? "ready" : "making" };
       const send = (r) => r && r.send("status", data, { retain: true, channel: "status" });
+      if (this._pubRelay && fromRoom === DEFAULT_ROOM) { send(this._pubRelay); return; }
       if (this._relay) { send(this._relay); return; }
-      const room = this.room();
+      const room = fromRoom || this.room();
       if (!room) return;
       const r = CueRelay.open(room, () => {});
       // wait briefly for a broker so the retained copy actually lands
