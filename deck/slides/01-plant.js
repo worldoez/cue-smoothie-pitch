@@ -295,10 +295,10 @@
     n: 5.5, stage: "plant", title: "Why CUHK, why now", kicker: "A small sample that includes you", titleSize: 88, budget: 30,
     pointsStyle: "max-width:38ch;gap:14px;font-size:33px",
     points: [
-      "About <b>25,000</b> people on campus every day, and <b>all of you</b> are in our sample.",
-      "Today, <b>0</b> smoothie stalls appear on the campus outlet list.",
-      "Health drinks grow about <b>4.9%</b> a year across HK and the GBA (CRI market report)."
+      "About <b>25,000</b> people on campus every day, and <b>all of you</b> are in our sample."
     ],
+    // the outlet-list and 4.9%-growth bullets were cut from the screen on request — the
+    // claims stay spoken (SAY below) and in the source line, not on the slide
     source: "CUHK Facts & Figures; CUHK Finance Office outlet list; CRI cold-pressed juice report, HK+GBA (~4.9%/yr to 2028, paywalled, directional)",
     extraHTML: `${Kit.earth(200, "#9A6A3E")}${crowd()}${Kit.sprout(0, 0)}`,
     onEnter: (el, tl) => { gsap.set(el.querySelectorAll(".pp-p, .you-tag"), { opacity: 0 }); },
