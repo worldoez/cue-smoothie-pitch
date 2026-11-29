@@ -76,8 +76,14 @@
       if (!orderId || orderId === "example" || !window.CueRelay) return;
       const data = { id: orderId, status: status === "ready" ? "ready" : "making" };
       const send = (r) => r && r.send("status", data, { retain: true, channel: "status" });
-      if (this._pubRelay && fromRoom === DEFAULT_ROOM) { send(this._pubRelay); return; }
-      if (this._relay) { send(this._relay); return; }
+      // Retain on every relay the deck has open (its QR room and the public room).
+      // Callers may not know which room an order came from (e.g. the slide's
+      // ready-tap), and a deck reload wipes that memory — a status only reaches
+      // the phone that watches this order id, so both rooms is always safe.
+      let any = false;
+      if (this._pubRelay) { send(this._pubRelay); any = true; }
+      if (this._relay) { send(this._relay); any = true; }
+      if (any) return;
       const room = fromRoom || this.room();
       if (!room) return;
       const r = CueRelay.open(room, () => {});
