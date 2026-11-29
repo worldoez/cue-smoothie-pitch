@@ -111,7 +111,7 @@
 
   Deck.add({
     n: 19.95, stage: "cheers", title: "Our concept", budget: 35,
-    notes: "About 35 seconds, three clicks. The concept in one screen, before the evidence.\nClick 1 — the problem: students want taste and a fair price, but most have not had a smoothie lately and students gave short waiting time 11 of 100 importance points.\nClick 2 — our solution: CUE, fresh-fruit smoothies from a short menu, at the YIA Building, with order-ahead in the app so there is no queue.\nClick 3 — why believe us: it comes from the survey (next slide) and held up in the tests: students would pay more than they spend now, and HK$25 keeps most buyers.\nEvery number is read from content/data.js.",
+    notes: "About 35 seconds, three clicks. The concept in one screen, before the evidence.\nClick 1 — the problem: most students want one but it isn't on campus — 75% have not bought a smoothie in three months and the YIA café that sold them has closed; what they weigh first is taste (28 of 100 points) and a fair price (22).\nClick 2 — our solution: CUE, ten fresh-fruit drinks blended to order at a YIA counter on the route from University Station, with order-ahead in the app so nobody queues.\nClick 3 — why believe us: it comes from the survey (next slide) and held up in the tests: 69% would probably or definitely buy, 65% would use the app, students would pay HK$13 more than today, and HK$25 keeps 75% buying.\nEvery number is read from content/data.js.",
     html: () => {
       const app = likert("Would use pre-order app").pct_agree;
       return `
@@ -121,18 +121,18 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px">
           <div class="cp-card ink" data-i="0" style="--cp:${STRAW}">
             <div class="cp-num">1. The problem</div>
-            <p class="cp-say"><b>${pct(noSmoothie3m().pct)}</b> have not bought a smoothie in three months. And queues matter: when students split 100 points across what makes a drink good, <b>${pts("Wait time")}</b> went to short waiting time.</p>
+            <p class="cp-say">Most students want one, but it isn't on campus: <b>${pct(noSmoothie3m().pct)}</b> have not bought a smoothie in three months, and the YIA café that sold them has closed. What they weigh first is taste (<b>${pts("Taste")}</b> of 100 points) and a fair price (<b>${pts("Price")}</b>).</p>
           </div>
           <div class="cp-card ink" data-i="1" style="--cp:${BLUE}">
             <div class="cp-num">2. Our solution</div>
-            <p class="cp-say"><b>CUE</b>: fresh-fruit smoothies, ${nDrinks()} drinks, at YIA, with <b>order ahead</b> so there is no queue.</p>
+            <p class="cp-say"><b>CUE</b>: ten fresh-fruit drinks, blended to order at a <b>YIA</b> counter on the way from University Station — and <b>order ahead</b> in the app, so nobody waits in a queue.</p>
           </div>
         </div>
         <div class="cp-card ink" data-i="2" style="--cp:${GREEN}">
           <div class="cp-num">3. Why believe us</div>
           <div class="cp-cols">
-            <div><div class="cp-lab">The survey</div><p class="cp-say"><b>${pct(intentTop2())}</b> would probably or definitely buy. <b>${pct(app)}</b> would use the app.</p></div>
-            <div><div class="cp-lab">The tests</div><p class="cp-say">Students would pay <b>HK$${wtpDiff()} more</b> than today. At HK$25, <b>${pct(priceShare(25))}</b> still buy.</p></div>
+            <div><div class="cp-lab">The survey</div><p class="cp-say"><b>${pct(intentTop2())}</b> would probably or definitely buy, and <b>${pct(app)}</b> would order ahead in the app.</p></div>
+            <div><div class="cp-lab">The tests</div><p class="cp-say">In price tests, students would pay <b>HK$${wtpDiff()} more</b> than they spend today — and at <b>HK$25</b>, <b>${pct(priceShare(25))}</b> still buy.</p></div>
           </div>
         </div>
       </div>

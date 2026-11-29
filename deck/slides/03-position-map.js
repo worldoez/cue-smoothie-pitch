@@ -15,7 +15,7 @@
 
   // Coordinates communicate a strategic read only. The survey did not rate rivals on these axes.
   const points = [
-    { label: "Specialty cafés", x: 365, y: 112, tx: 180, ty: 134, anchor: "end" },
+    { label: "Specialty cafés", x: 365, y: 112, tx: 388, ty: 98, anchor: "start" },
     { label: "Bubble tea", x: 430, y: 230, tx: 270, ty: 220, anchor: "end" },
     { label: "Canteens", x: 810, y: 286, tx: 850, ty: 292, anchor: "start" },
     { label: "Vending machines", x: 1010, y: 365, tx: 820, ty: 405, anchor: "end" }

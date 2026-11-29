@@ -212,13 +212,14 @@
     // asymmetric instead of a centred star
     const dirA = rr(0, 6.283);
     const bias = (a) => 54 * Math.pow(0.5 + 0.5 * Math.cos(wrapA(a - dirA)), 3);
-    // arms of clearly different reach: one long runnel, a couple of medium fingers, and
-    // small bumps — never a repeating lobe rhythm
-    const AMP = [rr(138, 162), rr(96, 120), rr(70, 92), rr(30, 48), rr(56, 78), rr(18, 34), rr(60, 84)];
+    // arms of clearly different reach: a couple of narrow fast runnels (long), some medium
+    // tendrils, two rounded lobes and small bumps — mixed widths, never one lobe rhythm
+    const AMP = [rr(150, 190), rr(110, 150), rr(120, 170), rr(70, 100), rr(40, 60), rr(90, 130), rr(25, 45), rr(60, 95), rr(30, 50)];
+    const WID = [0.052, 0.038, 0.072, 0.046, 0.058, 0.1, 0.05, 0.078, 0.042];
     const fingers = [];
     for (let i = 0; i < AMP.length; i++) {
-      const a = (i / AMP.length) * 6.283 + rr(-0.3, 0.3) + 0.21;
-      fingers.push({ a, w: rr(0.06, 0.115), amp: AMP[i] });
+      const a = (i / AMP.length) * 6.283 + rr(-0.24, 0.24) + 0.21;
+      fingers.push({ a, w: WID[i] * rr(0.9, 1.1), amp: AMP[i] });
     }
     const radiusAt = (a) => {
       let rad = base(a) + bias(a);
@@ -272,7 +273,7 @@
     }
     const bodyMain = `<g class="fs-main">
       ${satEls}
-      <path d="${d0}" transform="translate(12 11)" fill="${SEED}" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="${d0}" transform="translate(7 8)" fill="${SEED}" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>
       <path d="${d0}" fill="${PINK}"/>
       <g clip-path="url(#fs-splat-clip)">${inner}</g>
       <path d="${d0}" fill="none" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>

@@ -116,7 +116,7 @@ Would they buy? Sixty-nine percent said they would probably or definitely buy. T
 
 **Slide 11.2 · Who we pick**
 
-Fresh Seekers are our primary target. Seventy-nine percent said they would buy, 37% had already bought a smoothie in the past three months, and their median willingness to pay was HK$30. Price did not clearly separate the groups, so we chose based on fit: Fresh Seekers value freshness, and we can also serve Queue Dodgers with pre-ordering. Friends and study breaks give us two useful occasions for promotion.
+Fresh Seekers are our primary target. Seventy-nine percent said they would buy, 37% had already bought a smoothie in the past three months, and their median willingness to pay was HK$30. One caution on the slide: a one-way ANOVA suggests campus regulars are keener to buy than occasional visitors, but its smallest group is only three students, so we read it as a hint, not proof. Price did not clearly separate the groups, so we chose based on fit: Fresh Seekers value freshness, and we can also serve Queue Dodgers with pre-ordering. Friends and study breaks give us two useful occasions for promotion.
 
 **Slide 12 · How we position CUE**
 
@@ -220,7 +220,7 @@ Professor, you ordered… [read the order aloud]. Each choice is shown beside th
 
 **Slide 19.95 · Our concept**
 
-Here is the whole idea. Three in four respondents had not bought a smoothie in the past three months, and waiting time was one of the factors they considered. CUE offers fresh-fruit smoothies, ten drinks, a YIA pickup point and order-ahead. Sixty-nine percent said they would buy, and 65% would use pre-order. Those are survey intentions, so a pop-up will help us test real demand.
+Here is the whole idea on one screen. Most students want one, but it isn't on campus: 75% have not bought a smoothie in three months, and the YIA café that sold them has closed. What they weigh first is taste, 28 of 100 points, and a fair price, 22. So — CUE: ten fresh-fruit drinks, blended to order at a YIA counter on the route from University Station, with order ahead in the app, so nobody queues. And the evidence holds up: 69% would probably or definitely buy, 65% would order ahead in the app, students would pay HK$13 more than they spend today, and at HK$25, 75% still buy. Those are survey intentions and price-test answers, so a pop-up will test real demand before we commit.
 
 **Slide 20 · What the survey told us**
 

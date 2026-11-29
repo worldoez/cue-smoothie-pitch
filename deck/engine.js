@@ -115,6 +115,7 @@
     if (currentTl) { currentTl.kill(); currentTl = null; }
     if (ambientTl) { ambientTl.kill(); ambientTl = null; }
     const el = $("#slide"); if (el) gsap.killTweensOf(el.querySelectorAll("*"));
+    window.DeckAudio && DeckAudio.killFx && DeckAudio.killFx(); // leaving a slide cuts lingering one-shots
   }
 
   function playStep(k, instant) {
@@ -150,7 +151,11 @@
       } else if (!stageStart[s.stage] && started) stageStart[s.stage] = Date.now();
       if (s.ambient && !toEnd) ambientTl = s.ambient($("#slide"), ctx);
       if (s.ambient && toEnd) { ambientTl = s.ambient($("#slide"), ctx); }
-      if (toEnd) { for (let k = 0; k < (s.steps || []).length; k++) playStep(k, true); }
+      if (toEnd) { // instant replay of every step: silence the blast of all step sounds at once
+        window.DeckAudio && DeckAudio.holdFx && DeckAudio.holdFx(true);
+        try { for (let k = 0; k < (s.steps || []).length; k++) playStep(k, true); }
+        finally { window.DeckAudio && DeckAudio.holdFx && DeckAudio.holdFx(false); }
+      }
       else playStep(0);
       if (s.usesOrder) refreshOrder(false);
       if (window.DeckAudio) DeckAudio.loop(s.music || s.stage, s.musicVol, s.musicDuck);
@@ -173,7 +178,7 @@
   }
   const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   // Presenter pressed a key mid-transition: jump it to its end (swap still runs) and release `busy`.
-  function skipTransition() { if (window.SectionFX && SectionFX.finish) SectionFX.finish(); if (window.Transitions) Transitions.finish(); }
+  function skipTransition() { window.DeckAudio && DeckAudio.killFx && DeckAudio.killFx(); if (window.SectionFX && SectionFX.finish) SectionFX.finish(); if (window.Transitions) Transitions.finish(); }
 
   // Stage change: one hairline sweeps down the screen in 350 ms while the slide swaps under it.
   function liquidWipe(st, mid) {
@@ -203,7 +208,7 @@
     if (busy) { skipTransition(); return; }
     window.DeckAudio && DeckAudio.unlock();
     if (!started) startTimer();
-    if (currentTl && currentTl.isActive()) { currentTl.progress(1); return; }
+    if (currentTl && currentTl.isActive()) { window.DeckAudio && DeckAudio.killFx && DeckAudio.killFx(); currentTl.progress(1); return; }
     const s = slides[idx];
     if (s.steps && stepIdx < s.steps.length - 1) { playStep(stepIdx + 1); return; }
     enter(idx + 1);
@@ -213,7 +218,7 @@
     // Back must never wait out an animation: while the entry step is still
     // playing, a Back click leaves for the previous slide immediately (the
     // symmetric fast-path of Next's fast-forward).
-    if (currentTl && currentTl.isActive() && stepIdx === 0) { enter(idx - 1, { toEnd: true }); return; }
+    if (currentTl && currentTl.isActive() && stepIdx === 0) { window.DeckAudio && DeckAudio.killFx && DeckAudio.killFx(); enter(idx - 1, { toEnd: true }); return; }
     if (stepIdx > 0) { // rebuild this slide at the previous step
       const target = stepIdx - 1;
       killAll(); render(idx, $("#slide"));

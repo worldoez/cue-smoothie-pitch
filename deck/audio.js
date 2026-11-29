@@ -4,7 +4,7 @@
 (function () {
   let ctx = null, muted = false, loopEl = null, loopKey = null, fadeTimer = null;
   const fileOk = {}; // name -> true/false once probed
-  const LOOP_VOL = 0.28;
+  const LOOP_VOL = 0.24;
   let level = 0.5, curVol = LOOP_VOL; // background-music level (0..1) set by the volume popup
   try { const v = parseFloat(localStorage.getItem('cueMusicLevel')); if (v >= 0 && v <= 1) level = v; } catch (e) {}
   // Per-channel settings (saved in this browser): background music, sound effects, finale brand song.
@@ -59,6 +59,38 @@
   const det = (cents) => (Math.random() - 0.5) * 2 * (cents == null ? 12 : cents); // random detune per play
   const OUT = () => bus();
 
+  // --- skip etiquette: currently sounding one-shot effects stop when the presenter skips ---
+  // Each transient voice (and file-based sfx) registers itself; killFx() ramps/fades only the
+  // ones still sounding. New sounds fired by a fast-forwarded step register AFTER the kill and
+  // still play, and holdFx(on) silences everything while the engine replays steps instantly
+  // (Back), so stepping back never blasts every step sound at once.
+  const actives = [];
+  let fxHeld = false;
+  function trackFx(kind, node, endAt) {
+    actives.push({ kind, node, endAt });
+    if (actives.length > 80) actives.splice(0, actives.length - 80);
+  }
+  function killFx() {
+    const c = ac(); if (!c || !actives.length) return;
+    const t = c.currentTime;
+    for (let i = actives.length - 1; i >= 0; i--) {
+      const a = actives[i];
+      try {
+        if (a.kind === "media") { a.node.pause(); actives.splice(i, 1); continue; }
+        if (a.endAt <= t) { actives.splice(i, 1); continue; }
+        a.node.gain.cancelScheduledValues(t);
+        a.node.gain.setValueAtTime(Math.max(0.0001, a.node.gain.value), t);
+        a.node.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        a.endAt = t + 0.12;
+      } catch (e) {}
+    }
+  }
+  function holdFx(on) {
+    // while held, sfx() returns early: the engine's instant replay (Back) fires every step's
+    // sound callbacks at once, and none of them should sound
+    fxHeld = !!on;
+  }
+
   // --- tiny synth helpers ---
   function tone({ f = 440, f2 = null, t = 0.15, type = "sine", vol = 0.25, delay = 0, attack = 0.008, pan = null, panTo = null, detune = 12 }) {
     const c = ac(), out = OUT(); if (!c || !out) return;
@@ -72,6 +104,7 @@
     let node = g;
     if (pan !== null) { const p = c.createStereoPanner(); if (panTo !== null) { p.pan.setValueAtTime(pan, now); p.pan.linearRampToValueAtTime(panTo, now + t); } else p.pan.setValueAtTime(pan, now); g.connect(p); node = p; }
     node.connect(out);
+    trackFx("web", g, now + t + 0.06);
     o.start(now); o.stop(now + t + 0.05);
   }
   // triangle voice with a slight two-oscillator chorus (±7 cents)
@@ -84,6 +117,7 @@
       g.gain.exponentialRampToValueAtTime(vol, now + 0.012);
       g.gain.exponentialRampToValueAtTime(0.0001, now + t);
       o.connect(g).connect(out);
+      trackFx("web", g, now + t + 0.06);
       o.start(now); o.stop(now + t + 0.05);
     });
   }
@@ -106,6 +140,7 @@
       g.connect(p); node = p;
     }
     node.connect(out);
+    trackFx("web", g, now + t + 0.06);
     s.start(now); s.stop(now + t + 0.05);
   }
   // band-passed noise with fast random filter sweeps — the "liquid" texture
@@ -120,6 +155,7 @@
     g.gain.exponentialRampToValueAtTime(vol, now + 0.03);
     g.gain.exponentialRampToValueAtTime(0.0001, now + t);
     s.connect(f); f.connect(g); g.connect(out);
+    trackFx("web", g, now + t + 0.06);
     s.start(now); s.stop(now + t + 0.05);
   }
   // low body thump underlying liquid hits
@@ -143,6 +179,7 @@
   function blenderSound(dur = 2.4) {
     const c = ac(); if (!c) return;
     const now = c.currentTime, end = now + dur, out = c.createGain();
+    trackFx("web", out, end + 0.06);
     out.gain.setValueAtTime(0.0001, now);
     out.gain.exponentialRampToValueAtTime(0.5, now + 0.25);
     out.gain.setValueAtTime(0.5, end - 0.35);
@@ -310,14 +347,18 @@
   };
 
   function sfx(name) {
-    if (muted || !CH.fx.on || CH.fx.level <= 0) return;
+    if (fxHeld || muted || !CH.fx.on || CH.fx.level <= 0) return;
     const url = `../assets/audio/sfx-${name}.mp3`;
-    if (fileOk[name] === true) { const a = new Audio(url); a.volume = Math.min(1, CH.fx.level); a.play().catch(() => {}); return; }
+    if (fileOk[name] === true) {
+      const a = new Audio(url); a.volume = Math.min(1, CH.fx.level);
+      try { a.play(); trackFx("media", a, ac() ? ac().currentTime + 3 : 0); } catch (e) {}
+      return;
+    }
     if (fileOk[name] === false) { SYNTH[name] && SYNTH[name](); return; }
     const a = new Audio(url); a.volume = Math.min(1, CH.fx.level);
     a.addEventListener("canplaythrough", () => { fileOk[name] = true; }, { once: true });
     a.addEventListener("error", () => { fileOk[name] = false; SYNTH[name] && SYNTH[name](); }, { once: true });
-    a.play().catch(() => {});
+    try { a.play(); trackFx("media", a, ac() ? ac().currentTime + 3 : 0); } catch (e) {}
   }
 
   function fadeTo(el, target, ms, done) {
@@ -366,6 +407,7 @@
   window.DeckAudio = {
     sfx, loop,
     unlock: ac,
+    killFx, holdFx,
     get muted() { return muted; },
     get musicLevel() { return level; },
     setMusicLevel(l) { level = Math.max(0, Math.min(1, l)); CH.music.level = level; save(); applyLoop(); },

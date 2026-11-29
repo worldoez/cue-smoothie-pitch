@@ -97,8 +97,9 @@
         const occ = el.querySelector(".occ"), src = el.querySelector(".source");
         const tl = gsap.timeline()
           .set(occ, { opacity: 1 }, 0)
-          .add(() => Deck.ctx.sfx("step"), 0)
-          .from(occ.querySelectorAll(".bar"), { opacity: 0, x: -40, stagger: 0.06, duration: 0.3, ease: "power3.out" }, 0.05);
+          .add(() => Deck.ctx.sfx("step"), 0);
+        // (Kit.animateBars owns the bar entrance; a second .from on the same .bar elements
+        // would record their just-zeroed opacity as the destination and leave bars invisible.)
         Kit.animateBars(occ, tl, 0.15);
         return tl.to(src, { opacity: 1, duration: 0.35 }, 1.0);
       }

@@ -93,9 +93,11 @@
       from = { x: W + h / 2 + out - w / 2, y }; to = { x: W - 0.1 * h - w / 2, y };
       bx = W - 200 - bw; by = y + h / 2 - bh / 2;
     } else {
-      const x = rnd(380, W - 380 - w); rot = 180;
+      // top peeks hang in the FREE top-right corner (titles and kickers own the top-left),
+      // and the bubble hangs to their LEFT so it never covers the slide's title either
+      const x = rnd(W - 560 - w, W - 60 - w); rot = 180;
       from = { x, y: -h - out }; to = { x, y: -h * 0.36 };
-      bx = x + w + 18; by = 192 - 80 - bh / 2;
+      bx = x - bw - 18; by = 192 - 80 - bh / 2;
     }
     bubble.style.cssText = `position:absolute;left:${bx}px;top:${by}px;z-index:26;pointer-events:none;opacity:0;white-space:nowrap`;
     gsap.set(wrap, { x: from.x, y: from.y, rotation: rot });
