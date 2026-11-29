@@ -29,7 +29,7 @@
     plant:   { name: "Plant the seed", bg: "#D4EC9A", fg: "#25292B", accent: "#B83A32" }, // spring lime
     water:   { name: "Water & grow",   bg: "#9EC9D3", fg: "#1F2B33", accent: "#B83A32" }, // rain sky
     harvest: { name: "Harvest",        bg: "#EFC94C", fg: "#25292B", accent: "#B83A32" }, // golden field
-    blend:   { name: "Blend",          bg: "#EE8A78", fg: "#25292B", accent: "#25292B" }, // coral (no transition sfx — the blender sound belongs to the blending slide, not the wipe)
+    blend:   { name: "Blend",          bg: "#EE8A78", fg: "#25292B", accent: "#B83A32" }, // coral (no transition sfx — the blender sound belongs to the blending slide, not the wipe)
     // "pour" was removed: its reveal slide now lives at the end of serve (blend>serve is one SectionFX scene).
     serve:   { name: "Serve",          bg: "#9CC77F", fg: "#25292B", accent: "#B83A32" }, // leaf green
     cheers:  { name: "Cheers",         bg: "#B83A32", fg: "#FFF1DD", accent: "#F6C27A" }  // straw red party

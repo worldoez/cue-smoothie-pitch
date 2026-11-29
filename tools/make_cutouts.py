@@ -265,14 +265,14 @@ def process(src_path, tol, drop_shadow):
             keep = nk
         return c
     body = [y for y in range(int(y0_ + 0.5 * Hh), int(y1_ - 0.06 * Hh)) if minx[y] >= 0]
-    strong = dist > 70
-    ys_l, xs_l, ys_r, xs_r = [], [], [], []
-    for y in body:
-        sx = np.where(strong[y])[0]
-        if len(sx) > 20:
-            ys_l.append(y); xs_l.append(sx.min()); ys_r.append(y); xs_r.append(sx.max())
-    cl = robust_line(ys_l, xs_l)
-    cr = robust_line(ys_r, xs_r)
+    # Fit the body sides on the flood silhouette edge itself, not on high-contrast
+    # pixels: on a pale cup (coffee-oat's beige wall against a near-white backdrop)
+    # the wall has no contrast, so a contrast-based fit rides the smoothie/label
+    # boundary ~50 px inside the true wall and the row clip then bites a strip out
+    # of the cup. Contact-shadow smear rows sit far outside the wall and the
+    # robust loop rejects them as outliers.
+    cl = robust_line(body, minx[body])
+    cr = robust_line(body, maxx[body])
     top = [y for y in range(y0_, int(y0_ + 0.5 * Hh)) if minx[y] >= 0]
     wy = max(top, key=lambda y: maxx[y] - minx[y])
     XC = (minx[wy] + maxx[wy]) / 2.0
