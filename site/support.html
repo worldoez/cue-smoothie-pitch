@@ -16,8 +16,14 @@
   <section class="support-head" aria-label="Help and support">
     <div class="wrap">
       <h1 class="display support-title">Help and support</h1>
-      <p class="lede">The questions the cart gets most, answered plainly. Can't find yours? Ask at the counter, or use the form at the bottom of this page.</p>
-      <p class="support-demo" id="demoNote">This is a class project: the form does not send anything, and the cart pictured in the deck is a plan, not a shop — yet.</p>
+      <p class="lede">Quick answers about ordering, pickup, hours and prices. Can't find yours? Send us a question at the bottom of the page.</p>
+      <p class="support-demo" id="demoNote">Class project note: the question form does not send anything, and the shop is a plan, not open yet.</p>
+      <div class="sup-quick">
+        <a class="sup-q" href="../order/index.html"><b>Order ahead</b><span>Build your drink on your phone</span></a>
+        <a class="sup-q" href="find.html"><b>Pickup and hours</b><span>YIA Building, weekdays 10:00 to 18:00</span></a>
+        <a class="sup-q" href="menu.html"><b>Prices</b><span>HK$25 / 30 / 34 with CUHK ID</span></a>
+        <a class="sup-q" href="qa.html"><b>Full Q&amp;A</b><span>Longer answers with sources</span></a>
+      </div>
     </div>
   </section>
 
@@ -40,22 +46,24 @@
     </div>
   </section>
 
-  <!-- ---------- CONTACT: a paper ask-card, clearly labelled as a demo ---------- -->
-  <section class="qa-ask" aria-label="Contact form">
+  <!-- ---------- ASK THE CART: compact demo assistant, nothing leaves the browser ---------- -->
+  <section class="qa-ask" aria-label="Ask us a question">
     <div class="wrap">
-      <div class="qa-ask-card">
-        <h2 class="display qa-ask-title">Still stuck?</h2>
-        <p class="qa-ask-lede">Write it here. We read every message and answer the good ones in class.</p>
-        <p class="support-form-note">This is a class project: the form does not send anything. It is saved in this browser only.</p>
-        <form id="supportForm">
-          <label class="vh" for="supportText">Your question</label>
-          <textarea id="supportText" class="support-textarea" rows="3"
-            placeholder="e.g. Can I swap the extra in my usual order?" required></textarea>
+      <div class="qa-cta2-card qa-cta2-ask sup-ask">
+        <h2 class="display">Ask us a question</h2>
+        <p class="qa-cta2-lede">We answer the good ones in class and on the Q&amp;A page.</p>
+        <form id="supportForm" novalidate>
+          <label class="ask-label" for="supportEmail">Email <span>(optional, so we could reply; saved in this browser only)</span></label>
+          <input id="supportEmail" type="email" class="ask-input" autocomplete="email" placeholder="you@example.com">
+          <label class="ask-label" for="supportText">Your question</label>
+          <textarea id="supportText" class="qa-ask-textarea" rows="6" placeholder="e.g. Can I swap the extra in my usual order?"></textarea>
           <div class="qa-ask-acts">
-            <button type="submit" class="btn">Send the message</button>
-            <p class="qa-ask-note" id="supportNote" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn">Send the question</button>
           </div>
+          <p class="ask-reply" id="supportNote" role="status" aria-live="polite" hidden></p>
         </form>
+        <p class="ask-demo-line">Class demo: nothing is sent, nobody handles these tickets.</p>
+      </div>
       </div>
     </div>
   </section>
@@ -99,17 +107,29 @@
   /* the demo form: saved locally, sends nothing, says so twice */
   var KEY = "cue-support-messages";
   var form = document.getElementById("supportForm");
+  var note = document.getElementById("supportNote");
+  // canned assistant acknowledgements, cycled by how many demo tickets are already saved
+  var REPLIES = [
+    "Got it — noted. We demo these tickets in class, so nothing left this browser.",
+    "Thanks! No one is watching this inbox, but your note stays saved here.",
+    "Okay, noted — saved on this device for the class demo."
+  ];
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = document.getElementById("supportText").value.replace(/\s+/g, " ").trim();
-    var note = document.getElementById("supportNote");
-    if (!text) { note.textContent = "Type a message first — then we can chase it down."; return; }
+    if (!text) {
+      note.hidden = false;
+      note.textContent = "Type a message first — then we can chase it down.";
+      return;
+    }
+    var email = document.getElementById("supportEmail").value.replace(/\s+/g, " ").trim();
     var box = [];
     try { box = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (err) {}
-    box.push({ text: text, at: new Date().toISOString() });
+    box.push({ text: text, email: email, at: new Date().toISOString() });
     try { localStorage.setItem(KEY, JSON.stringify(box.slice(-50))); } catch (err) {}
     document.getElementById("supportText").value = "";
-    note.textContent = "Saved in this browser — thanks! (Class project: nothing was sent.)";
+    note.hidden = false;
+    note.textContent = REPLIES[(box.length - 1) % REPLIES.length];
   });
 })();
 </script>

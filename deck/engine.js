@@ -23,6 +23,9 @@
   // accents are straw-red or one muted product colour. Keys and shape are stable — slides read them.
   const STAGES = {
     // v3: each section is its own colour world (the logo stays charcoal + peach).
+    // Intro reuses the spring-lime palette on purpose: it is the prologue of the
+    // same world, but it gets its own clock and its own stage name.
+    intro:   { name: "Intro",          bg: "#D4EC9A", fg: "#25292B", accent: "#B83A32" }, // spring lime, prologue
     plant:   { name: "Plant the seed", bg: "#D4EC9A", fg: "#25292B", accent: "#B83A32" }, // spring lime
     water:   { name: "Water & grow",   bg: "#9EC9D3", fg: "#1F2B33", accent: "#B83A32" }, // rain sky
     harvest: { name: "Harvest",        bg: "#EFC94C", fg: "#25292B", accent: "#B83A32" }, // golden field
@@ -207,6 +210,10 @@
   }
   function prev() {
     if (busy) { skipTransition(); return; }
+    // Back must never wait out an animation: while the entry step is still
+    // playing, a Back click leaves for the previous slide immediately (the
+    // symmetric fast-path of Next's fast-forward).
+    if (currentTl && currentTl.isActive() && stepIdx === 0) { enter(idx - 1, { toEnd: true }); return; }
     if (stepIdx > 0) { // rebuild this slide at the previous step
       const target = stepIdx - 1;
       killAll(); render(idx, $("#slide"));
@@ -248,13 +255,14 @@
   // SECTION totals below. They never have to add up to the 20:00 hard limit —
   // whatever is left over is the buffer, where the live order reveal and any
   // overruns live.
-  // Defaults: 0:30 intro (opener + the spill) then 2:30 the why/competitor run
-  // = plant 3:00; water (our method) 3:00; harvest (STP) 3:00; blend
-  // (product + place) 3:30; serve (price + promo) 3:30; cheers (conclusion)
-  // 2:30 → 18:30 planned, leaving a 1:30 buffer under the 20:00 limit.
-  const SECTION_DEFAULTS = { plant: 180, water: 180, harvest: 180, blend: 210, serve: 210, cheers: 150 }; // sums to 1110 s = 18:30, +1:30 buffer
-  const BUDGETS_KEY = "cue_section_budgets"; // JSON {stage: seconds}
-  const ORDER_WINDOW = 90 * 1000; // the live order reveal shares the buffer with overruns
+  // Defaults: intro (opener + the spill + the order QR) 0:30; plant (the
+  // why/competitor run) 2:00; water (survey design) 2:30; harvest (STP) 2:00;
+  // blend (product + place) 3:30; serve (price + promo + order ahead) 3:30;
+  // cheers (conclusion) 2:00 → 16:00 planned, 4:00 buffer under 20:00.
+  const SECTION_DEFAULTS = { intro: 30, plant: 120, water: 150, harvest: 120, blend: 210, serve: 210, cheers: 120 }; // intro 0:30, plant 2:00, survey 2:30, STP 2:00, product+place 3:30, price+promo 3:30, conclusion 2:00 = 960 s = 16:00, 4:00 buffer
+  // v2 key: saved overrides from the older 17:00 defaults live under the old
+  // key and are ignored, so the new plan applies without a manual reset.
+  const BUDGETS_KEY = "cue_section_budgets_v3"; // JSON {stage: seconds}
 
   function readBudgets() {
     try {
@@ -302,7 +310,7 @@
     scn.textContent = shortStage(s.stage);
     if (!started) {
       tkb.textContent = "0:00"; scl.textContent = `${fmt(budget)} planned`;
-      tk.title = `Talk clock: starts at your first Next. Planned ${fmt(plannedTotal())} of ${fmt(TALK_LIMIT)}`;
+      tk.title = `Talk clock: starts at your first Next. Plan ${fmt(plannedTotal())}, buffer ${fmt(Math.max(0, TALK_LIMIT - plannedTotal()))} under the ${fmt(TALK_LIMIT)} hard limit`;
       sc.title = `${STAGES[s.stage].name}: ${fmt(budget)} planned for this section`;
       tk.dataset.lv = ""; sc.dataset.lv = ""; showBanner("");
       return;
@@ -311,7 +319,7 @@
     tkb.textContent = fmt(total);
     scl.textContent = left >= 0 ? `${fmt(left)} left` : `${fmt(-left)} over`;
     const tl = talkLevel(total);
-    tk.dataset.lv = tl; tk.title = `Whole talk: ${fmt(total)} of ${fmt(TALK_LIMIT)} (planned ${fmt(plannedTotal())}). ${tl === "over" ? "Out of time" : fmt(TALK_LIMIT - total) + " left"}`;
+    tk.dataset.lv = tl; tk.title = `Whole talk: ${fmt(total)} of ${fmt(TALK_LIMIT)} (plan ${fmt(plannedTotal())}, buffer ${fmt(Math.max(0, TALK_LIMIT - plannedTotal()))}). ${tl === "over" ? "Out of time" : tl === "warn" ? "In buffer time" : fmt(TALK_LIMIT - total) + " left"}`;
     const sl = used > budget ? "over" : used > budget * 0.8 ? "warn" : "";
     sc.dataset.lv = sl; sc.title = `${STAGES[s.stage].name}: ${left >= 0 ? fmt(left) + " left in this section" : fmt(-left) + " over this section"}`;
     showBanner(tl, total);
@@ -386,7 +394,7 @@
   function updateTimingTotal() {
     const el = $("#timing-total"); if (!el) return;
     const planned = plannedTotal(), buffer = TALK_LIMIT - planned;
-    el.textContent = `Planned ${fmt(planned)} — ${fmt(buffer)} buffer under the ${fmt(TALK_LIMIT)} hard limit (the 1:30 order reveal shares the buffer)`;
+    el.textContent = `Planned ${fmt(planned)} — ${fmt(buffer)} buffer under the ${fmt(TALK_LIMIT)} hard limit (the order reveal shares the buffer)`;
     el.classList.toggle("over", buffer < 0);
   }
   function resetSectionTiming() {
@@ -549,6 +557,10 @@
     $("#btn-order").onclick = () => refreshOrder(true);
     // Live orders: the phone sends Order #1 over the relay; it shows up here without pressing anything.
     if (window.CueOrders.listen) CueOrders.listen(() => { refreshOrder(false); window.DeckAudio && DeckAudio.sfx("chime"); });
+    // Same-device app orders are persisted in localStorage; the storage event reaches this deck tab.
+    window.addEventListener("storage", (e) => {
+      if (e.key === "cue_orders_local" || e.key === "cue_order_live" || e.key === "cue_order_manual") refreshOrder(false);
+    });
     $("#btn-mute").onclick = () => { const m = DeckAudio.toggleMute(); $("#btn-mute").classList.toggle("off", m); toast(m ? "Sound off" : "Sound on"); };
     // Sound settings panel (V, or the sliders button; hovering the speaker also peeks it).
     // Three channels with their own on/off + volume: background music, sound effects, finale song.

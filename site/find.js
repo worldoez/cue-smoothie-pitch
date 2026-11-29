@@ -6,46 +6,15 @@
   "use strict";
 
   var P = window.CONTENT.places;
-  var D = window.CONTENT.data;
   var M = window.CONTENT.menu;
 
   function el(id) { return document.getElementById(id); }
-  function pct(x) { return Math.round(x * 100); }
 
   /* ---------- pickup line, straight from menu.js ---------- */
   el("pickLineFallback").textContent = M.pickupLine;
 
-  /* ---------- "Why YIA?" text with the real 04_where values ---------- */
-  function whereRow(key) {
-    var v = null;
-    D["04_where"].forEach(function (r) { if (r.key === key) v = r; });
-    return v;
-  }
-  (function whyYia() {
-    var yia = whereRow("yia") || { pct: 0 };
-    var cc = whereRow("cc") || { pct: 0 };
-    var both = Math.max(pct(yia.pct), pct(cc.pct));
-    el("whyYiaText").innerHTML =
-      "Asked where on campus they would buy, respondents picked YIA (" +
-      "<strong>" + pct(yia.pct) + "%</strong>) and the Central Campus teaching buildings (" +
-      "<strong>" + pct(cc.pct) + "%</strong>) about evenly — each took roughly " + both +
-      "% of the selections, ahead of every other location.";
-  })();
-
-  /* ---------- place ranking list ---------- */
-  (function ranking() {
-    var rows = D["04_where"].map(function (r) {
-      return '<li class="rank-row">' +
-        '<span class="rank-name">' + r.option + "</span>" +
-        '<span class="rank-count">' + r.count + "</span>" +
-        '<span class="rank-pct display">' + pct(r.pct) + "%</span>" +
-        "</li>";
-    }).join("");
-    el("rankList").innerHTML = rows;
-    el("rankSrc").textContent = "Survey Q33, " + D["04_where"][0].n_answered + " answers. " +
-      D["04_where"][0].option + " got the most votes, and it is the nearer cart spot to the MTR station.";
-  })();
-
+  // The "Why YIA?" write-up and the place-ranking table moved to the research
+  // page (finds.html#where); this page keeps the map and the fallback card only.
   /* ---------- offline fallback: a tidy card, never an empty box ---------- */
   function showFallback(reason) {
     var map = el("map");

@@ -14,12 +14,14 @@
   <!-- ---------- HERO: charcoal, big "?" + Cuethie waving, live search + topic chips ---------- -->
   <section class="qa-hero dark on-dark" aria-label="Questions and answers">
     <div class="wrap qa-hero-inner">
+      <div class="qa-hero-mo" id="qaHeroMo" aria-hidden="true"></div>
       <div class="qa-hero-copy">
         <div class="qa-hero-lockup">
           <h1 class="display qa-title">Questions and answers</h1>
         </div>
         <p class="lede">The questions we expect most, answered with what the survey showed.
           Every answer cites its source — the survey (n = 55), the data tables, or the menu.</p>
+        <p class="qa-back-link"><a href="support.html">Back to Help</a></p>
         <div class="qa-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg>
           <label class="vh" for="qaSearch">Search the questions</label>
@@ -47,26 +49,22 @@
   </section>
 
   <!-- ---------- CLOSING CTA: order app + the pitch deck + the ask-us box ---------- -->
-  <section class="qa-cta dark on-dark" aria-label="Order ahead and ask us anything">
-    <div class="wrap qa-cta-inner">
-      <div class="qa-cta-copy">
-        <h2 class="display">Skip the queue for your CUE.</h2>
-        <p class="band-lede">Order from your phone, pay at pickup, and skip the queue at the cart.</p>
+  <section class="qa-cta2" aria-label="Ask us anything or order ahead">
+    <div class="wrap qa-cta2-grid">
+      <div class="qa-cta2-card qa-cta2-ask sup-ask">
+        <h2 class="display">Ask us a question</h2>
+        <p class="qa-cta2-lede">We answer the good ones in class and on the Q&amp;A page.</p>
         <form id="qaAskForm">
-          <p class="qa-ask-title display">Still curious?</p>
-          <p class="qa-ask-lede">Drop a question here. We read them all and answer the good ones &mdash; live, in class, or in the Q&amp;A list above.</p>
-          <label class="vh" for="qaAskText">Your question</label>
-          <textarea id="qaAskText" class="qa-ask-textarea" rows="3"
-            placeholder="e.g. What happens to the cart when it rains?" required></textarea>
+          <label class="ask-label" for="qaAskEmail">Email <span>(optional, so we could reply; saved in this browser only)</span></label>
+          <input id="qaAskEmail" type="email" class="ask-input" autocomplete="email" placeholder="you@example.com">
+          <label class="ask-label" for="qaAskText">Your question</label>
+          <textarea id="qaAskText" class="qa-ask-textarea" rows="6" placeholder="e.g. Can I change my order after I send it?" required></textarea>
           <div class="qa-ask-acts">
             <button type="submit" class="btn">Send the question</button>
-            <p class="qa-ask-note" id="qaAskNote" role="status" aria-live="polite"></p>
           </div>
+          <p class="ask-reply" id="qaAskNote" role="status" aria-live="polite"></p>
         </form>
-      </div>
-      <div class="qa-cta-btns">
-        <a class="btn" href="../order/index.html">Order ahead</a>
-        <a class="btn ghost" href="../deck/index.html">Watch the pitch</a>
+        <p class="ask-demo-line">Class demo: nothing is sent, nobody handles these tickets.</p>
       </div>
     </div>
   </section>
@@ -128,8 +126,8 @@
       a: "The CUHK Buddy Bundle: buy 2, get 10 percent off, from 14:00 to 17:00. It targets the two biggest occasions in our data: hanging out with friends and dessert-or-treat (both <strong>51%</strong>), plus the afternoon cool-down (49%).",
       src: "Survey n = 55 — content/data.js, results.occasion (0.509, 0.509, 0.491)." },
     { cat: "Price", q: "How many students will actually buy?",
-      a: "<strong>69%</strong> said they probably or definitely would buy (95% range 56–80%). People overstate purchase intent, so our calibrated — and honest — estimate is about <strong>30%</strong>. Today's median spend on a campus drink is HK$10, against a median willingness to pay of HK$30 for a smoothie.",
-      src: "content/data.js, results.intent (top2 0.691, CI 0.56–0.797, calibrated 0.301) + results.price." },
+      a: "<strong>69%</strong> said they probably or definitely would buy (95% range 56–80%). This is stated interest, not a sales forecast; we need a live pilot to learn how many would actually buy. Today's median spend on a campus drink is HK$10, against a median willingness to pay of HK$30 for a smoothie.",
+      src: "content/data.js, results.intent (top2 0.691, CI 0.56–0.797) + results.price." },
 
     // ---------------- RESEARCH ----------------
     { cat: "Research", q: "Is 55 answers enough?",
@@ -230,10 +228,12 @@
 
   // Text only: no per-topic imagery on this page.
   // No product imagery on this page — just Cuethie, standing to the right of the topic title.
-  function sideHTML() {
+  function sideHTML() { return "";
     if (!(window.CueArt && CueArt.mascot)) return "";
     return '<div class="qa-topic-mo" aria-hidden="true">' + CueArt.mascot({ wave: true, boil: true }) + "</div>";
   }
+
+  (function () { var m = document.getElementById("qaHeroMo"); if (m && window.CueArt && CueArt.mascot) m.innerHTML = CueArt.mascot({ wave: true, boil: true }); })();
 
   function render() {
     // group by category in CATS order, so the tabs read top-down on the page too
@@ -245,9 +245,10 @@
       var idxs = groups[c] || [];
       html += '<section class="qa-grp-band' + (band % 2 ? " qa-grp-alt" : "") + '">' +
         '<div class="wrap qa-topic">' +
-        '<aside class="qa-topic-side"><h2 class="qa-grp-title display">' + esc(c) + "</h2>" + sideHTML() + "</aside>" +
+        '<h2 class="qa-grp-title display qa-topic-head">' + esc(c) + "</h2>" +
         '<div class="qa-list">' +
         idxs.map(function (i) { return itemHTML(QAS[i], i); }).join("") + "</div>" +
+        '<aside class="qa-topic-side">' + sideHTML() + "</aside>" +
         "</div></section>";
       band++;
     });
@@ -324,7 +325,7 @@
     if (!t) { document.getElementById("qaAskNote").textContent = "Type a question first — then we can chase it down."; return; }
     var box = [];
     try { box = JSON.parse(localStorage.getItem(ASK_KEY) || "[]") || []; } catch (err) {}
-    box.push({ text: t, at: new Date().toISOString() });
+    box.push({ text: t, email: (document.getElementById("qaAskEmail").value || "").trim(), at: new Date().toISOString() });
     try { localStorage.setItem(ASK_KEY, JSON.stringify(box.slice(-50))); } catch (err) {}
     document.getElementById("qaAskText").value = "";
     document.getElementById("qaAskNote").textContent = "Thanks, we will answer this in class. (It is saved on this device only.)";

@@ -92,7 +92,7 @@
 
   // ---------------- 4. What should we make? ----------------
   Deck.add({
-    n: 4, stage: "plant", title: "What should we make?", budget: 30,
+    n: 4, stage: "intro", title: "What should we make?", budget: 30,
     notes: "SAY: \"Every great thing starts as a seed. So what should ours be? Professor, you're our first customer: scan, build whatever you like, and place Order #1. We'll reveal it later in the talk.\"\nHand the phone to the professor (order app already open). The seed is planted on the next slide.\nThe order is deliberately NOT shown here. It returns at the product reveal (press R there to pull in the newest order).",
     html: (ctx) => `${meadow()}
       <div class="pad" style="inset:70px 130px 90px">
@@ -130,7 +130,7 @@
     ]
   });
 
-  // ---------------- 5.2. Our foundation (right after Why a drink) (dig the bed, stack the stones) ----------------
+  // ---------------- 5.8. Our foundation (after Why CUHK, why now) (dig the bed, stack the stones) ----------------
   const slabPath = (y, w) => { const L = 940 - w / 2, R = 940 + w / 2;
     return `M${L} ${y + 26} Q${L} ${y} ${L + 26} ${y} L${R - 26} ${y} Q${R} ${y} ${R} ${y + 26} L${R} ${y + 54} Q${R} ${y + 80} ${R - 26} ${y + 80} L${L + 26} ${y + 80} Q${L} ${y + 80} ${L} ${y + 54} Z`; };
   const stoneArt = (cls, y, w, fill, label) => `<g class="stone ${cls}" style="transform-box:fill-box;transform-origin:50% 100%">
@@ -173,8 +173,8 @@
       <path d="M1120 790 Q1170 726 1240 716 Q1330 706 1400 790" fill="none" stroke="${INK4}" stroke-width="5" stroke-linejoin="round"/>
       <path d="M1190 770 Q1230 742 1270 750 M1280 772 Q1320 750 1355 768" fill="none" stroke="#B98050" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>`;
   Deck.add({
-    n: 5.2, stage: "plant", title: "Our foundation", budget: 22,
-    notes: "SAY: \"We took inspiration from the Booster Juice company, which makes similar beverages and has the feature of add-ons. We kept that idea, and it became our foundation: fresh fruit, your base, your extras.\"\nIdea provenance only: Booster Juice is Canadian, sells fresh smoothies with add-in boosters; we borrow the base-plus-extras idea, not the price. CUE calls its own add-ins \"extras\", never boosters (content/menu.js): bases are yogurt, fruit juice, fresh milk, coconut milk.\nOne click plays everything: the shovel digs three scoops, the three foundation stones drop in (Fresh fruit, Your base, Your extras), then the Booster Juice card slides in. No seed and no plant here: the seed drops on the next slide.",
+    n: 5.8, stage: "plant", title: "Our foundation", budget: 22,
+    notes: "SAY: \"We took inspiration from the Booster Juice company, which makes similar beverages and has the feature of add-ons. We kept that idea, and it became our foundation: fresh fruit, your base, your extras.\"\nIdea provenance only: Booster Juice is Canadian, sells fresh smoothies with add-in boosters; we borrow the base-plus-extras idea, not the price. CUE calls its own add-ins \"extras\", never boosters (content/menu.js): bases are yogurt, fruit juice, fresh milk, coconut milk.\nOne click plays everything: the shovel digs three scoops, the three foundation stones drop in (Fresh fruit, Your base, Your extras), then the Booster Juice card slides in. No seed and no plant here: the seed already dropped on slide 5 and is waiting for water.",
     html: () => `
       <div class="pad" style="color:${INK4}">
         <div class="s-kicker">Plant the seed</div>
@@ -223,52 +223,10 @@
         gsap.set(blade, { rotation: 0, svgOrigin: "0 -50" });
         gsap.set(soil, { opacity: 0 });
         const ti = gsap.timeline().to(el.querySelectorAll(".pad > *"), { opacity: 1, y: 0, duration: 0.5, stagger: 0.1, ease: "power3.out" }, 0);
-        const tl = gsap.timeline();
-        const SX = [0.5, 0.8, 1], SY = [0.4, 0.72, 1], PX = [0.6, 0.82, 1], PY = [0.4, 0.72, 1];
-        for (let k = 0; k < 3; k++) {
-          const t = 0.3 + k * 1.3; // timeline is sped up below
-          if (k === 0) tl.set(shv, { opacity: 1 }, t - 0.1).set(pile, { opacity: 1 }, t + 1.0);
-          // wind-up: shovel lifts straight above the hole, blade tip down
-          tl.to(shv, { x: DX, y: GY - 150, rotation: 14, duration: 0.3, ease: "power2.out" }, t)
-            // stab: fast, straight down; the blade disappears into the pit
-            .to(shv, { x: DX, y: GY + 58 + k * 26, rotation: 2, duration: 0.2, ease: "power4.in" }, t + 0.3)
-            .add(() => Deck.ctx.sfx("thunk"), t + 0.49)
-            .to(hc, { attr: { x: 782 + (1 - SX[k]) * 70, width: 316 - (1 - SX[k]) * 140, height: [90, 180, 262][k] }, duration: 0.3, ease: "power2.out" }, t + 0.49)
-            // impact: ground jolt + dust puffs thrown out of the hole's edges
-            .fromTo(dig, { y: 0, immediateRender: false }, { y: 5, duration: 0.05, yoyo: true, repeat: 3, ease: "none", immediateRender: false }, t + 0.49)
-            .fromTo(el.querySelectorAll(".pf"), { opacity: 0.85, scale: 0.4, y: 0, transformOrigin: "50% 50%", immediateRender: false },
-              { opacity: 0, scale: 1.9, y: -46, duration: 0.55, ease: "power2.out", stagger: 0.02, immediateRender: false }, t + 0.49)
-            // lever: handle pulls back, soil piles onto the blade
-            .set(soil, { opacity: 1 }, t + 0.66)
-            .to(blade, { rotation: -16, duration: 0.2, ease: "power2.inOut" }, t + 0.62)
-            // lift out of the pit, keeping the blade level so the soil stays on
-            .to(shv, { x: DX + 60, y: GY - 40, rotation: 8, duration: 0.3, ease: "power2.out" }, t + 0.7)
-            .to(blade, { rotation: 4, duration: 0.3, ease: "power1.out" }, t + 0.8)
-            // swing over the pile in an arc
-            .to(shv, { x: DX + 215, y: GY - 215, rotation: -6, duration: 0.3, ease: "sine.inOut" }, t + 1.0);
-          // a few crumbs shake loose while the loaded blade swings over the pile
-          tl.set(el.querySelectorAll(".scrum"), { opacity: 0.9, y: 0 }, t + 0.92)
-            .to(el.querySelectorAll(".scrum"), { y: 34, opacity: 0, duration: 0.35, ease: "power1.in", stagger: 0.05 }, t + 1.04)
-            // tip it out: blade snaps forward; three clumps of different sizes tumble onto the pile
-            .to(blade, { rotation: 62, duration: 0.16, ease: "power3.in" }, t + 1.3)
-            .set(soil, { opacity: 0 }, t + 1.36);
-          [0, 1, 2].forEach((j) => {
-            const c = el.querySelector(".cl" + (k * 3 + j));
-            const dx = 40 + j * 34 + k * 24, land = 200 + j * 16;
-            tl.set(c, { opacity: 1, x: 0, y: 0, rotation: 0 }, t + 1.34 + j * 0.03)
-              .to(c, { keyframes: [{ x: dx * 0.55, y: -48 - j * 10, rotation: 100, ease: "sine.out", duration: 0.16 }, { x: dx + 30, y: land, rotation: 260, ease: "sine.in", duration: 0.26 }] }, t + 1.34 + j * 0.03)
-              .set(c, { opacity: 0 }, t + 1.76 + j * 0.03);
-          });
-          tl.add(() => Deck.ctx.sfx("pop"), t + 1.74)
-            .to(pile, { scaleX: PX[k], scaleY: PY[k], duration: 0.24, ease: "back.out(2)" }, t + 1.74);
-          if (k < 2) tl.to(blade, { rotation: 0, duration: 0.25, ease: "power2.out" }, t + 1.55)
-            .to(shv, { x: DX, y: GY - 150, rotation: 14, duration: 0.34, ease: "power2.inOut" }, t + 1.5);
-        }
-        const te = 0.3 + 2 * 1.3 + 1.6;
-        tl.to(blade, { rotation: 0, duration: 0.2 }, te - 0.1)
-          .to(shv, { x: 1310, y: GY + 22, rotation: 9, duration: 0.45, ease: "power2.inOut" }, te)                 // shovel ends planted in the pile
-          .add(() => Deck.ctx.sfx("thunk"), te + 0.42);
-        tl.timeScale(1.5);
+        // No shovelling: show the finished bed straight away (open hole, soil pile, shovel standing in the ground).
+        gsap.set(hc, { attr: { x: 782, width: 316, height: 262 } });
+        gsap.set(pile, { scaleX: 1, scaleY: 1, opacity: 1 });
+        gsap.set(shv, { x: 1310, y: GY + 22, rotation: 11, opacity: 1 });
         gsap.set(el.querySelector(".bj"), { opacity: 0 });
         const st = gsap.timeline();
         el.querySelectorAll(".stone").forEach((s, i) => {
@@ -283,7 +241,7 @@
           .from(el.querySelector(".bj"), { x: -580, duration: 0.7, ease: "power3.out" }, 0)
           .add(() => Deck.ctx.sfx("sparkle"), 0.25);
         // one click plays the whole story in the order we tell it: title, the Booster Juice inspiration, THEN the foundation (dig, lay the stones)
-        return gsap.timeline().add(ti).add(card, 0.25).add(tl, ">0.5").add(st, ">0.05");
+        return gsap.timeline().add(ti).add(card, 0.25).add(st, 0.9);
       }
     ]
   });

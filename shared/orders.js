@@ -104,9 +104,17 @@
     /** Latest order: typed by hand > live from a phone > this browser > example. Never throws. */
     async latest() {
       const m = readJSON(MANUAL_KEY, null); if (m) return { ...m, source: "manual" };
-      const live = readJSON(LIVE_KEY, null); if (live) return { ...live, source: "live" };
       const local = readLocal();
-      if (local.length) return { ...local[local.length - 1], source: "local" };
+      const lastLocal = local.length ? local[local.length - 1] : null;
+      const live = readJSON(LIVE_KEY, null);
+      if (live && lastLocal) {
+        // A relay copy may be from an earlier rehearsal. Prefer the newer placed order.
+        const liveAt = Date.parse(live.at || "") || 0;
+        const localAt = Date.parse(lastLocal.at || "") || 0;
+        return liveAt >= localAt ? { ...live, source: "live" } : { ...lastLocal, source: "local" };
+      }
+      if (live) return { ...live, source: "live" };
+      if (lastLocal) return { ...lastLocal, source: "local" };
       return { ...window.CONTENT.menu.exampleOrder, source: "example" };
     },
     setManual(order) { set(MANUAL_KEY, order ? JSON.stringify(order) : null); },

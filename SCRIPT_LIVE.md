@@ -1,41 +1,42 @@
 # SCRIPT_LIVE (generated 2026-11-29; do not edit, run `node tools/build_script_live.js`)
 
-39 live slides, 11 disabled. Budgets are relative weights inside a section.
+40 live slides, 11 disabled. Budgets are relative weights inside a section.
 
 | n | stage | title | budget |
 |---|---|---|---|
-| 1 | plant | Brand opener | 25 |
-| 2 | plant | Cuethie and the spill | 35 |
-| 4 | plant | What should we make? | 30 |
+| 1 | intro | Brand opener | 25 |
+| 2 | intro | Cuethie and the spill | 35 |
+| 4 | intro | What should we make? | 30 |
 | 5 | plant | Why a drink? | 30 |
-| 5.2 | plant | Our foundation | 22 |
 | 5.5 | plant | Why CUHK, why now | 30 |
+| 5.8 | plant | Our foundation | 22 |
 | 6 | plant | Where CUHK drinks now | 45 |
 | 6.3 | plant | The gap | 30 |
 | 6.6 | plant | The catch | 30 |
 | 7 | water | Who we asked first | 30 |
 | 7.5 | water | What they kept saying | 30 |
+| 8.2 | water | What is in our survey | 35 |
 | 8.5 | water | How we sampled | 35 |
 | 9 | water | Cleaning the data | 40 |
 | 9.5 | water | Who answered | 35 |
-| 10 | harvest | What matters | 25 |
-| 10.5 | harvest | How we split them | 35 |
-| 11 | harvest | Would they buy? | 30 |
-| 11.2 | harvest | Who we pick | 35 |
-| 11.5 | harvest | Is it real? The tests | 25 |
-| 12 | harvest | How we position CUE | 30 |
+| 10 | harvest | What matters | 30 |
+| 10.5 | harvest | How we split them | 40 |
+| 11 | harvest | Would they buy? | 35 |
+| 11.2 | harvest | Who we pick | 40 |
+| 12 | harvest | How we position CUE | 35 |
+| 12.01 | harvest | Where CUE can stand out | 24 |
 | 12.05 | blend | Fruit race | 40 |
 | 12.2 | blend | Ten drinks, three collections | 50 |
 | 12.35 | blend | The poster wall | 30 |
 | 12.4 | blend | Our Fruit Ticket packaging | 35 |
 | 13 | blend | Place: a dart from space | 50 |
-| 13.5 | blend | A spot at YIA | 30 |
+| 13.5 | blend | A store at YIA | 30 |
 | 17 | serve | Room to price above the canteen | 40 |
 | 17.5 | serve | The menu | 60 |
-| 18 | serve | Skip the queue | 35 |
-| 19.5 | serve | Promotion: the posters | 50 |
-| 19.55 | serve | Promotion: the film | 20 |
-| 19.6 | serve | Buy 2, get 10% off | 20 |
+| 18 | serve | Promotion: the posters | 50 |
+| 18.2 | serve | Promotion: the film | 20 |
+| 18.4 | serve | Buy 2, get 10% off | 20 |
+| 19 | serve | Skip the queue | 35 |
 | 19.8 | serve | Grab it, or stay a while | 50 |
 | 19.85 | serve | Order up | 15 |
 | 19.9 | serve | Product reveal: Order #1 | 35 |
@@ -46,16 +47,16 @@
 
 ## Speaker notes by slide
 
-### 1 · Brand opener (plant)
+### 1 · Brand opener (intro)
 Role 1. Let the cup draw itself while you greet the room.
 "Hi, we're team ___. This is CUE: smoothies made from what CUHK students told us. Blended fresh on your cue."
 
-### 2 · Cuethie and the spill (plant)
+### 2 · Cuethie and the spill (intro)
 Cuethie walks in on the first Next with our first smoothie. "Meet Cuethie, our mascot."
 Next: he trips and the smoothie spills on the floor. Act surprised: "Oh no, Cuethie!"
 Click 3: "That's okay. We'll show you how to make a new one, from the seed up."
 
-### 4 · What should we make? (plant)
+### 4 · What should we make? (intro)
 SAY: "Every great thing starts as a seed. So what should ours be? Professor, you're our first customer: scan, build whatever you like, and place Order #1. We'll reveal it later in the talk."
 Hand the phone to the professor (order app already open). The seed is planted on the next slide.
 The order is deliberately NOT shown here. It returns at the product reveal (press R there to pull in the newest order).
@@ -65,15 +66,15 @@ SAY: "When we were choosing a new product or service, we thought about what we a
 Click 1 food and drink (the seed drops into the soil), click 2 beverages, click 3 CUHK (the seed just sits in the soil, waiting for water: the plant only grows in the next section).
 Booster Juice comes right after this on the next slide (Our foundation).
 
-### 5.2 · Our foundation (plant)
-SAY: "We took inspiration from the Booster Juice company, which makes similar beverages and has the feature of add-ons. We kept that idea, and it became our foundation: fresh fruit, your base, your extras."
-Idea provenance only: Booster Juice is Canadian, sells fresh smoothies with add-in boosters; we borrow the base-plus-extras idea, not the price. CUE calls its own add-ins "extras", never boosters (content/menu.js): bases are yogurt, fruit juice, fresh milk, coconut milk.
-One click plays everything: the shovel digs three scoops, the three foundation stones drop in (Fresh fruit, Your base, Your extras), then the Booster Juice card slides in. No seed and no plant here: the seed drops on the next slide.
-
 ### 5.5 · Why CUHK, why now (plant)
 SAY: "CUHK is a small, close population, and it includes every one of you. About 25,000 people are on campus every day, and none can buy a fresh smoothie today: the old YIA café sold them at about HK$25 and closed. Health drinks are also growing about 4.9% a year across Hong Kong and the GBA."
 Sources: CUHK Facts & Figures (18,438 undergrads, 4,650 postgrads, 8,990 staff, roughly 25,000 to 32,000 on campus daily); CUHK Finance Office outlet list + our interviews; CRI report (4.9%/yr to 2028). Sha Tin is HK's most populous district but only 7.7% are aged 15 to 24 (C&SD 2025): the young market is the campus itself.
 Click 1 title, click 2 the points and the crowd walks in.
+
+### 5.8 · Our foundation (plant)
+SAY: "We took inspiration from the Booster Juice company, which makes similar beverages and has the feature of add-ons. We kept that idea, and it became our foundation: fresh fruit, your base, your extras."
+Idea provenance only: Booster Juice is Canadian, sells fresh smoothies with add-in boosters; we borrow the base-plus-extras idea, not the price. CUE calls its own add-ins "extras", never boosters (content/menu.js): bases are yogurt, fruit juice, fresh milk, coconut milk.
+One click plays everything: the shovel digs three scoops, the three foundation stones drop in (Fresh fruit, Your base, Your extras), then the Booster Juice card slides in. No seed and no plant here: the seed already dropped on slide 5 and is waiting for water.
 
 ### 6 · Where CUHK drinks now (plant)
 SAY: "Through our survey we found that the beverage services on campus, like Cafe Tolo, CC Kunkle and UC Boba, are widely used. But the most popular by far are non-specialist drinks: canteen drinks and vending machines. That does not mean specialist drinks like boba or smoothies have no fans. It shows they are not making a big enough impact or attraction on campus."
@@ -102,6 +103,10 @@ SAY: "Before any counting, we read every interview note and every open answer, a
 Method: open text kept from 72 answers (06_word_freq.csv) plus the interview notes; first-pass keyword coding in R (R/06_text.R), AI-assisted theme coding verified by teammates (AI_PROMPT_qualitative.md), coder agreement checked in 06b. Percentages stay on the Harvest slides.
 The cloud is the top 16 words, size 30 to 120px by sqrt(count); the four bullets are the plain-word themes. Click 1: the four points. Click 2: the watering — the first true leaves grow (level 3).
 
+### 8.2 · What is in our survey (water)
+SAY: "Here is the survey at a glance. One questionnaire, eight sections, 42 numbered questions. Each section answers one decision. Eligibility and demographics tell us WHO answered, so we can find our target. Drink habits and the 100-point trade-off tell us what students buy today and what matters most. The agreement statements test our ideas: fresh, sizes, seats, the pre-order app, add-ons. Product and place choices build the menu and the location. Price and intent give us demand and the price. Free text keeps the unexpected. And one hidden attention check sits inside the agreement statements to keep the data honest."
+Counts come from the questionnaire appendix (survey/questionnaire.txt): 2 + 7 + 6 factors (one 100-point question) + 13 statements + 6 + 3 + 2 + 3 = 42 numbered questions. Click 1: the eight sections. Click 2: which decision each section feeds.
+
 ### 8.5 · How we sampled (water)
 SAY: "Step two, descriptive: one survey, the same 27 questions for everyone, built from the interviews, with a hidden attention check to keep answers honest. There is no list of every CUHK student, so a random sample was impossible. We picked convenience sampling with a snowball: we sent it to friends, friends forwarded it, and we posted in group chats. Quick and cheap, but not random, so we read our results as direction, not proof."
 Click 1: title and us, the first person.
@@ -115,9 +120,7 @@ SAY: "Then the muddy part: 72 answers came in, and we had to screen some people 
 The belt is the 01_funnel.csv chain drawn as fruit (72 raw → 67 eligible → 66 not duplicates → 55 passed the attention check), so the bin counts are the funnel differences (5, 1, 11); the removal-reason chips and crate wording follow 01_exclusion_log.csv / gWord when it is exported. The kept counter above the crate ticks down at every rejection and settles on 55; each removal chip's red count ticks up as its rejects land in the bin below it.
 Click 1 plays the wash: the bins, chips, crate and counters set up, muddy fruit roll in past the answers-in counter and ride the belt; at each station the brush spins and flicks that station's rejects into its compost bin (the chips land on 5, 1, 11) while soap bubbles rise and the belt scrolls; past the last brush each survivor's mud pops off with a sparkle shine and the clean fruit settle into the crate, the kept counter ending on 55.
 Click 2 zooms in on the 'Failed attention check' chip: the other chips dim, that chip flies to the card's header and the card shows the real question — Q12 of the form (one row of the agreement grid): 'As an attention check, please select "Disagree" for this statement.' on a 1 to 5 agreement scale, strict rule = only 'Disagree' passes, wrong answer = removed, 11 of 72 replies (wording from survey/questionnaire.txt and survey/index.html).
-Click 3: "If we had cleaned differently, would the answer change?" The zoom card fades, the chips fly home, the station signs fade out, the tunnel dims to 25% and the robustness dot chart takes the sign row: one 0-100% 'would buy' axis (ticks at 0/25/50/75/100) and three dots that slide in one after another, about half a second apart, each counting up beside the dot — Keep everyone (67 answers) 69%, Lenient attention check (57) 67%, Our cleaning (55) 69% in red with a bigger dot. A soft green band marks the 2-point wobble between 67% and 69%, and all three tiers share the same HK$30 median would-pay. Under the chart: the dip to 67% is just 2 extra people (the lenient check keeps 57, not 55), both said no — the answer stays about 7 in 10 (buyers derived as n x intent_top2: 38 in both the lenient and the cleaned tier). If 11_robustness_by_cleaning_tier.csv were missing, the card falls back to the 08_tier_stability.csv check counts.
-If asked about the importance rule: 01_q9_rule_sensitivity.csv compares only-rows-summing-to-100 with all rows — taste moves from 28% to 30%.
-Click 4 waters the plant — the bud appears (level 5).
+Click 3 waters the plant — the bud appears (level 5).
 DETAIL (moved off-screen): Strict rule: only “Disagree” passes — respondents were never told which answer to give outside the statement itself.
 DETAIL (moved off-screen): Wrong answer = removed (the count is on the chip).
 
@@ -128,33 +131,27 @@ Method: the crowd is 55 icons, one per respondent; the colour blocks use each ta
 Click 1: the crowd. Clicks 2-6: one lens each (the same people change colour). Click 7: so-what.
 
 ### 10 · What matters (harvest)
-Role 3 · STP opening, the baseline before any grouping. Each of the 55 respondents split 100 points across six factors (02_importance.csv): taste 28% takes the biggest pile, price 22%, then health 14%, convenience 13%, waiting time 11%, freshness 11%. So whatever we build, taste comes first. Honest limit: a convenience sample of 55 CUHK students — read these shares as direction, not proof. So what: the drink promises taste first, then fresh — the same order our promotion leads with.
+Role 3 · STP opening, the baseline before any grouping. Each of the 55 respondents split 100 points across six factors (02_importance.csv): taste 28% takes the biggest pile, price 22%, then health 14%, convenience 13%, waiting time 11%, freshness 11%. So whatever we build, taste comes first. Honest limit: a convenience sample of 55 CUHK students — read these shares as direction, not proof. So what: the drink promises taste first, then fresh — the same order our promotion leads with. Chip: Friedman + Holm — one ranking, many people — backs taste first, under the title. Click its (i) button to open the explainer panel (Esc or Close dismisses it); clicking (i) does not advance the slide.
 
 ### 10.5 · How we split them (harvest)
-Role 3 · SEGMENT. We group customers by needs and occasions, not demographics: the sample is uniformly CUHK — 93% undergraduates (02_sample_profile.csv), 55 people — so demographics cannot separate customers, but what they value can. Three overlapping groups from the interview and survey findings: (1) Taste + value — students who want enjoyable drinks at reasonable prices: taste 28 + price 22 of the 100-point constant-sum split (02_importance.csv). (2) Convenience — students who prioritise nearby locations and short waits between classes: convenience 13 + waiting 11 points, and 65% agree they would use a pre-order app (02_likert_summary.csv). (3) Study breaks + social: 40% drink while studying, 51% while hanging out with friends (04_occasion.csv). The groups overlap — one person can sit in more than one — so they are needs and occasions, not fixed boxes. Click 2 is the data check: k-means, k = 3, on the six importance shares (05_segments.csv), 13 / 23 / 19 people. All three clusters rank taste first, and 2 of 3 also put real weight on convenience + waiting (28 and 33 points; cluster 1 gives them just 6). The circles stay the headline because the clusters are small and directional. Honest limit: convenience sample of 55 — a direction, not proof.
-DETAIL (moved off-screen): Naming line in full: 'Three overlapping groups — named by needs and occasions, not fixed boxes.' Constant-sum explainer: 'Each person split 100 points across six benefits (a constant-sum scale: more to one benefit means less for another).' Circle captions: Taste + value — 'enjoyable drinks at reasonable prices', of 100 points taste + price; Convenience — 'nearby, short waits between classes; 65% would pre-order', of 100 points convenience + waiting; Study breaks + social — 'drinks during study breaks or social time', while studying and out with friends. Full data-check line: 'A k-means check agrees: taste first in every group — and 2 of 3 groups also put real weight on convenience + waiting (28 and 33 points).'
+Role 3 · SEGMENT. We group customers by needs and occasions, not demographics: the sample is uniformly CUHK — 93% undergraduates (02_sample_profile.csv), 55 people — so demographics cannot separate customers, but what they value can. One honest three-way overlap: three large translucent circles that genuinely overlap, from left: Taste + value, Convenience, Study breaks + social — needs and occasions, not boxes, and one person can sit in more than one. Each circle carries exactly one number type, its size in people: 13 / 23 / 19 (left to right), the k-means cluster sizes from 05_segments.csv (k = 3 on the six importance shares; sum 55) read as a directional size for each group. Every other figure sits in a small caption under its circle: Taste + value — taste 28 + price 22 points of the 100-point constant-sum split (02_importance.csv); Convenience — convenience 13 + waiting 11 points, and 65% agree they would use a pre-order app (02_likert_summary.csv); Study breaks + social — 40% drink while studying, 51% with friends (04_occasion.csv). One quiet footnote line under the circles replaces the old dashed K-means bar-box: 'K-means keeps taste first in every cluster' — all three clusters rank taste first, and 2 of 3 also put real weight on convenience + waiting (28 and 33 points; cluster 1 gives them just 6). Honest limit: convenience sample of 55 — a direction, not proof. Chip: K-means clustering — let the answers form their own groups — is the footnote that keeps taste first in every cluster; it is descriptive, not a test. Click its (i) button to open the explainer panel (Esc or Close dismisses it); clicking (i) does not advance the slide.
+DETAIL (moved off-screen): Circle labels: name + people count only — 13 / 23 / 19 of 55 (05_segments.csv, k-means k = 3). Captions in full: 'Taste + value — 28 + 22 points in the 100-point split.'; 'Convenience — 13 + 11 points; 65% would pre-order.'; 'Study breaks + social — 40% drink while studying, 51% with friends.' Footnote in full: 'K-means keeps taste first in every cluster.' Motion: the three circles slide in and overlap (step 1), names and counts pop after (step 2), captions and footnote fade up (step 3); beats ≤ 1 s.
 
 ### 11 · Would they buy? (harvest)
-Role 3 · WOULD THEY BUY? Overall stated intent: 69% chose probably or definitely would buy — 38 of 55 (results.json intent.top2 = 0.691, mirrored in content/data.js; distribution in 05_intent_distribution.csv: 10.9% no, 20% maybe, 52.7% probably, 16.4% definitely). The 95% range around the 69% is 56–80% (results.json intent ci_lo 0.56, ci_hi 0.797). People overstate what they will do, so the dashed line marks the calibrated planning number, about 30% (results.json intent.calibrated = 0.301). Click 1 adds the per-segment top-2 shares (05_segments.csv): Fresh seekers 79%, Price + health watchers 69%, Queue dodgers 61%. Takeaway: we plan for the realistic ~30% and read the segment split as direction — the scorecard on the next slide picks the target. Honest limit: convenience sample, n = 55 — a direction, not proof.
-DETAIL (moved off-screen): Panel header: 'What 55 students told us'. Second card: big 'yes > buy' with the line 'people say yes more than they buy'. Bottom caption: 'Stated top-2 buy: 69% (95% range 56–80%). People overstate — the dashed line marks the realistic plan: ~30%.' Survey question card: 'Survey question — asked to all 55 · 1–5 likelihood scale', item as asked: 'Considering the drink options currently available on campus, how likely would you be to purchase the smoothie you created (including the fruits, base, and add-ons selected above) if it were offered at a price you consider fair?', scale chips: '2 · Probably would not', '3 · Might or might not', '4 · Probably would', '5 · Definitely would', with 'top 2 = 69%'.
+Role 3 · WOULD THEY BUY? Overall stated intent: 69% chose probably or definitely would buy — 38 of 55 (results.json intent.top2 = 0.691, mirrored in content/data.js; distribution in 05_intent_distribution.csv: 10.9% no, 20% maybe, 52.7% probably, 16.4% definitely). The 95% range around the 69% is 56–80% (results.json intent ci_lo 0.56, ci_hi 0.797). Treat this as stated intent, not a sales forecast; a live pilot is needed to measure actual buying. Click 1 adds the per-segment top-2 shares (05_segments.csv): Fresh seekers 79%, Price + health watchers 69%, Queue dodgers 61%. Read the segment split as direction — the scorecard on the next slide picks the target. Honest limit: convenience sample, n = 55 — a direction, not proof. The ANOVA chip has a smallest group of only 3 people; describe that result as a hint, not proof. Click its (i) button to open the explainer panel (Esc or Close dismisses it); clicking (i) does not advance the slide.
+DETAIL (moved off-screen): Panel header: 'What 55 students told us'. Second card: big 'yes > buy' with the line 'people say yes more than they buy'. Bottom caption: 'Stated top-2 buy: 69% (95% range 56–80%). This is stated intent, so we need a live pilot to measure actual buying.' Survey question card: 'Survey question — asked to all 55 · 1–5 likelihood scale', item as asked: 'Considering the drink options currently available on campus, how likely would you be to purchase the smoothie you created (including the fruits, base, and add-ons selected above) if it were offered at a price you consider fair?', scale chips: '2 · Probably would not', '3 · Might or might not', '4 · Probably would', '5 · Definitely would', with 'top 2 = 69%'.
 
 ### 11.2 · Who we pick (harvest)
-Role 3 · TARGET — who we aim at and how we reach them, as three rings. PRIMARY (centre): CUHK students who want a tasty, affordable, convenient drink that fits the daily campus routine — segmentation groups 1 and 2 together, because taste, price and convenience are the top three of the 100-point split (taste 28, price 22, convenience 13; 02_importance.csv, n = 55). 65% would use the pre-order app (02_likert_summary.csv) and 47% pick YIA (04_where.csv). SECONDARY: students buying during study breaks or time with friends — reached with afternoon offers and the Buddy Bundle (buy 2, get 10% off): friends 51%, while studying 40%, afternoon snack 35% (04_occasion.csv). OUTER ring, deliberately not a target: fitness-oriented customers served only through the optional Power Up protein add-on — 51% want protein (04_addons.csv) but just 15% drink after exercise (04_occasion.csv). Supporting data point, not the target definition: the 19-person 'taste + fresh' k-means cluster (05_segments.csv) has the highest stated buy intent (79% top-2) and median would-pay HK$30; price barely separates the clusters (HK$28 / 29 / 30). It backs the primary choice but is too small (13–23 of 55) to define it. The stated 69% vs calibrated ~30% rule from the previous slide still applies. Honest limit: convenience sample, n = 55 — a direction, not proof.
+Role 3 · TARGET — who we aim at and how we reach them, as three rings. PRIMARY (centre): CUHK students who want a tasty, affordable, convenient drink that fits the daily campus routine — segmentation groups 1 and 2 together, because taste, price and convenience are the top three of the 100-point split (taste 28, price 22, convenience 13; 02_importance.csv, n = 55). 65% would use the pre-order app (02_likert_summary.csv) and 47% pick YIA (04_where.csv). SECONDARY: students buying during study breaks or time with friends — reached with afternoon offers and the Buddy Bundle (buy 2, get 10% off): friends 51%, while studying 40%, afternoon snack 35% (04_occasion.csv). OUTER ring, deliberately not a target: fitness-oriented customers served only through the optional Power Up protein add-on — 51% want protein (04_addons.csv) but just 15% drink after exercise (04_occasion.csv). Supporting data point, not the target definition: the 19-person 'taste + fresh' k-means cluster (05_segments.csv) has the highest stated buy intent (79% top-2) and median would-pay HK$30; price barely separates the clusters (HK$28 / 29 / 30). It backs the primary choice but is too small (13–23 of 55) to define it. Treat stated intent as hypothetical and test actual demand with a live pilot. Honest limit: convenience sample, n = 55 — a direction, not proof. Chip: Welch t-test — two groups compared — backs we chose on fit, not price: willingness to pay does not separate the groups. Click its (i) button to open the explainer panel (Esc or Close dismisses it); clicking (i) does not advance the slide.
 DETAIL (moved off-screen): Sub-headline: 'One ring at a time — the groups overlap, so one daily cup serves several.' Primary card detail: 'Taste 28 + price 22 + convenience 13 — the top three of 100 points. 65% would pre-order, 47% pick YIA.' Secondary card detail: 'Reach: afternoon offers + the Buddy Bundle (buy 2, get 10% off). Out with friends 51%, while studying 40%, afternoon snack 35%.' Fitness card detail: 'Only 15% drink after exercise — serve it with the optional protein add-on (51% want protein).' Bottom note: 'Groups overlap — a person can sit in more than one. Clusters were 13 / 23 / 19 of 55, so the groups are a direction, not proof.'
 
-### 11.5 · Is it real? The tests (harvest)
-Role 3 · honesty check on the method. Plain takeaway first: it is a direction, not proof. Four tests on the 55 usable answers (tier B).
-1) Paired t-test (plainly: same person, two prices): smoothie willingness to pay is about HK$12.67 above what students spend on a drink now, t(50) = 6.08, p < .001.
-2) Friedman test with Holm correction (plainly: one ranking, many people): taste beats every other factor.
-3) Welch t-tests (plainly: two groups, compared) by gender, residence and origin: all not significant, so no group is priced out — good news.
-4) One-way ANOVA (plainly: several groups at once): intent by days on campus, p = .003, but the smallest group has only 3 people, so a hint only.
-5) The extra logit model on past buying (05_logit_odds_ratios.csv) is directional only: every odds ratio's 95% CI crosses 1.
-Budget 25 s in the 180 s STP block (slides 10, 10.5, 11, 11.2, 11.5, 12).
-DETAIL (moved off-screen): the plain-words gloss and the exact test statistics for all four tests are listed in the numbered lines above.
-
 ### 12 · How we position CUE (harvest)
-Role 3 · POSITION. Plain positioning slide — no map, no bubbles, no segments here (segmentation lives on 10.5–11.2). One statement card typed in, then four pillars, then the contrast bar. Statement: 'For CUHK students who want a tasty, affordable drink between classes, CUE is the fresh, customisable smoothie with student pricing and grab-and-go pickup.' Pillars, all real numbers: FRESH — 58% agree they would pay more for fresh (02_likert_summary.csv) while today's options are canteen 78% and vending 61% used, never fresh-made (02_shops_used.csv). FAIR — HK$25 Regular with CUHK ID (menu.js) vs HK$30 median willingness to pay for a smoothie + 1 add-on (03_price_summary.csv, n 55); usual campus spend median HK$10. FAST — 65% would use the pre-order app (02_likert_summary.csv); pickup is at the YIA Building, which 47% pick (04_where.csv). YOUR OWN — students mix their own from 9 fruits (up to 2 in a cup), 4 bases and 7 extras, first extra free (menu.js). Contrast bar: canteen and vending are cheap and right there; CUE adds fresh, your own mix, fair price, fast pickup — that is the marketing mix: flavours, price, place, process. The corner pill is now 'Study seating: a small 2-week test' — a small A/B test of the secondary target from 11.2, not part of the core promise. Steps: click 1 title + statement (typewriter), click 2 the four pillars pop one by one, click 3 the contrast bar and the study-pill appear. Honest limit: n = 55, convenience sample — a direction, not proof.
-DETAIL (moved off-screen): Corner pill: 'Study seating: a small 2-week test'. Full contrast bar: 'Canteen and vending: cheap and right there. CUE adds: fresh, your own mix, fair price, fast pickup.' Full pillar proof lines: Fresh — 'Canteen 78% and vending 61% today, never fresh-made.'; Fair — 'vs HK$30 median willingness to pay — details in the Price section.'; Fast — 'Pick up at the YIA counter — 47% pick YIA.'; Your own — 'Mix your own: up to 2 fruits, one base, extras (first extra free).'
+Role 3 · POSITION. Positioning statement, then four pillars and a contrast bar. The next slide maps the strategic opening. Statement: 'For CUHK students who want a tasty, affordable drink between classes, CUE is the fresh, customisable smoothie with student pricing and grab-and-go pickup.' Pillars: FRESH — 58% would pay more for fresh; canteens 78% and vending 61% used today. FAIR — student pricing with a CUHK ID. FAST — 65% would use pre-order; 47% picked YIA for purchase or pickup. YOUR OWN — choose from 9 fruits, 4 bases and 7 extras, with the first extra free. Contrast: familiar campus options are close by; CUE combines fresh fruit, a customisable drink, student pricing and a pickup point. Study seating is a later test, not part of the core promise. Honest limit: n = 55, convenience sample — a direction, not proof.
+DETAIL: The map on 12.01 is a strategic interpretation, not a measured competitor scorecard.
+
+### 12.01 · Where CUE can stand out (harvest)
+SAY: "This is our perceptual map: a strategic read of the options, not scores measured in the survey. We see an opening where freshness and customisation meet easy campus pickup. Canteens and vending are familiar, easy-to-reach choices; specialty cafés and bubble tea offer a different kind of choice. CUE can bring a fresh, customisable smoothie to the YIA ground floor. The evidence supports that direction: — would pay more for freshness, — chose YIA, and — would use pre-order. The market positions are qualitative, so we need a real pilot to test the idea."
+The survey did not ask respondents to score competitors on freshness or accessibility; points are a strategic interpretation, not empirical coordinates.
 
 ### 12.05 · Fruit race (blend)
 Role 4. SAY: we asked which fruits students would pick, and mango wins the race at 73%, strawberry second at 60%, banana third at 47%. Our three designed drinks are built on those winners: Mango Sunrise (mango, strawberry), Berry Dusk (blueberry, strawberry) and Peach Cloud (peach, mango).
@@ -167,7 +164,7 @@ Ten drinks, three collections. Golden Hour is the one you photograph: layered, c
 The Golden Hour signatures, printed like posters. Mango Sunrise and Berry Dusk are two of the layered drinks built on the fruits our survey picked most: mango 73%, strawberry 60%. Each sticker shows the survey share of that drink's two fruits. These are the faces of CUE: we print them as posters for the YIA spot and the menu board.
 
 ### 12.4 · Our Fruit Ticket packaging (blend)
-Product, packaging: our concept is Fruit Ticket. Click 1 — three clear cups, Regular 16, Large 20 and Extra Large 24 oz; the survey backs the range: 0% want a choice of cup size. Click 2 — clear cups show the CUE Layers and Golden Hour stripes; the striped straw and vintage label are easy to spot and easy to share. Do not show a bag here: the takeaway bag is covered on the order-app slide (a small "Buying more than one drink? +HK$2" popup) and in the disabled reference slide 12.5.
+Product, packaging: our concept is Fruit Ticket. Click 1 — three clear cups, Regular 16, Large 20 and Extra Large 24 oz, plus the survey evidence strip for the whole lineup: mango 0% and strawberry 0% picked first, yogurt and fruit juice 0% each as bases, and 0% would add more than one extra — the lineup is what the fruit, base and extras questions asked for. No price on this slide: pricing is discussed later, in the Serve section. Click 2 — clear cups show the CUE Layers captions. Click 3 — kraft takeaway bag appears to the right of the survey evidence strip, printed front = back art, HK$2, added at checkout. (The order‑app slide still shows the bag popup at checkout.)
 
 ### 13 · Place: a dart from space (blend)
 Role 4. Click 2: the dart flies from space into CUHK and sticks at YIA (pause on the thunk).
@@ -175,42 +172,42 @@ Click 3: close-up of YIA and why it works.
 Click 4: the photo turns animated; a bubble pops up for each place, and each bubble's AREA equals that place's share of students. YIA 47% and Central Campus 45% are a near tie, colleges 36% — bigger bubble, more students picked it.
 Click 5: the verdict: start with a grab-and-go counter at YIA; Central Campus is the natural second spot.
 
-### 13.5 · A spot at YIA (blend)
-YIA got 47% and Central Campus 45%: nearly tied. We start with one pickup counter on the YIA ground floor. Grab and go is the business; the small seating corner beside it is a cheap add-on we test, because only 47% say seating matters. Students pick up, sit down and stay. YIA is also next to University Station, where students pass. Central Campus is the natural next place once we see how the spot is used.
-Next: what each size costs.
+### 13.5 · A store at YIA (blend)
+YIA got 47% and Central Campus 45%: nearly tied. We start with one counter on the YIA ground floor, on the route from University Station. That gives us a clear place to test demand before considering a second location. Order-ahead and grab-and-go come later, in the promotion section.
+Next: opening hours and what each size costs.
 
 ### 17 · Room to price above the canteen (serve)
 Today students spend a median HK$10 on a canteen drink. Ask what they would pay for a smoothie with one add-on and the median is HK$30. We priced in between. Click 2: at HK$25, 75% would still buy and the revenue index peaks. Push to HK$28 and it drops to 58%.
-The statistics (the paired t-test) are taught once, on the harvest honesty-check slide 11.5 — here we use only the medians and the curve; do not re-explain the test.
+The paired t-test chip sits under the bars: same person, two prices — students say they would pay about HK$12.67 more than they spend today (significant), which is why HK$25 has room. Tap the (i) button for the plain-words explainer of all the tests (Esc or Close dismisses; it does not advance the slide).
 DETAIL (moved off-screen): Survey medians, HK$. Room to price above the canteen. Chart caption: share who would still buy, by price (HK$).
 
 ### 17.5 · The menu (serve)
 CUHK students show their student ID: HK$25 for Regular 16 oz, HK$30 Large, HK$34 XL. Everyone else pays HK$28, 33, 37. First extra is free; each one after is HK$5, which matches the median students said they would add. Highlight each price as you say it.
 
-### 18 · Skip the queue (serve)
+### 18 · Promotion: the posters (serve)
+Click 1: Buddy Bundle (buy 2, get 10% off, 14:00-17:00, CUHK ID).
+Click 2: Skip the queue (scan to order, no app download, pick up at YIA).
+Click 3: Chill hangout spot (cozy seating, mellow playlist).
+The brand jingle will play under this slide once assets/audio/brand-song.mp3 exists. Note: the QR printed on the poster is AI art and will not scan; use the live QR on the order slide.
+
+### 18.2 · Promotion: the film (serve)
+Click 1: the CUE reel plays with sound (about 15 s). The brand song is the voice of the ad: the whole chorus 'I want CUE, you want CUE, fresh smoothies made for you' lands inside it, and the ad ends on the logo.
+Click 2: the three reasons. Do not talk over the chorus; start speaking when the logo appears.
+If the sound is blocked the film plays muted: click the phone once to unmute.
+File: assets/video/cue-promo.mp4 (source film in ad/pieces/cue-ad-paper). Hook claims on screen are jokes, no survey numbers here.
+
+### 18.4 · Buy 2, get 10% off (serve)
+Bundle: buy two drinks, get 10% off, 2 pm to 5 pm, at YIA. Hanging out with friends is a joint-top occasion (tied with dessert or treat) at 0%, dessert or treat 0% and the afternoon snack 0%. Click 1: the occasion bars grow. Sources: 04_occasion.csv (n = ).
+
+### 19 · Skip the queue (serve)
 The phone on the right is the REAL order app (order/index.html with demo=1): nothing is stored, nothing goes to the relay.
 Entry click: the phone slides up and the app plays itself. Tap 1 orders Mango Sunrise, tap 2 shows the ticket with the ID price, tap 3 places it: Received, then Making, then the tracker.
 Click 1: the two UX cards, with 65% pre-order and loyalty numbers on the small line.
 If the app cannot load (file:// origin), the phone shows a card with the QR instead. Speaker line: ordering is three taps, pick, check, place; it already knows your ID price and shows live status, so the queue never decides.
 DETAIL (moved off-screen): Status you can trust - Received, making, ready: past orders wait in the Orders tab. That is the whole queue. The kraft paper bag price is on the menu slide.
 
-### 19.5 · Promotion: the posters (serve)
-Click 1: Buddy Bundle (buy 2, get 10% off, 14:00-17:00, CUHK ID).
-Click 2: Skip the queue (scan to order, no app download, pick up at YIA).
-Click 3: Chill hangout spot (cozy seating, mellow playlist).
-The brand jingle will play under this slide once assets/audio/brand-song.mp3 exists. Note: the QR printed on the poster is AI art and will not scan; use the live QR on the order slide.
-
-### 19.55 · Promotion: the film (serve)
-Click 1: the CUE reel plays with sound (about 15 s). The brand song is the voice of the ad: the whole chorus 'I want CUE, you want CUE, fresh smoothies made for you' lands inside it, and the ad ends on the logo.
-Click 2: the three reasons. Do not talk over the chorus; start speaking when the logo appears.
-If the sound is blocked the film plays muted: click the phone once to unmute.
-File: assets/video/cue-promo.mp4 (source film in ad/pieces/cue-ad-paper). Hook claims on screen are jokes, no survey numbers here.
-
-### 19.6 · Buy 2, get 10% off (serve)
-Bundle: buy two drinks, get 10% off, 2 pm to 5 pm, at YIA. Hanging out with friends is a joint-top occasion (tied with dessert or treat) at 0%, dessert or treat 0% and the afternoon snack 0%. Click 1: the occasion bars grow. Sources: 04_occasion.csv (n = ).
-
 ### 19.8 · Grab it, or stay a while (serve)
-Pickup and study live side by side. On entry the study track (quiet-hours.mp3) plays at full volume for 5 s, fades to 12% over 5 s, then the volume bar pops out; I can drag it while talking. 0% would use the pre-order app and 0% buy while studying or working. Click 1: the A/B test at YIA seating - A no music vs B instrumental light R&B, each version runs 5 afternoons, swapped in week 2 so weekday effects cancel out, with menu, prices, the Buddy Bundle and staffing held constant. Click 2: what we measure - average dwell time, seat-conversion rate, repeat visits and add-ons. Source: 02_likert_summary.csv and 04_occasion.csv (n = ).
+Pickup and study live side by side. On entry the study track (quiet-hours.mp3) plays at full volume for 5 s, fades to 20% over 5 s, then the volume bar pops out; I can drag it while talking. 0% would use the pre-order app and 0% buy while studying or working. Click 1: the A/B test at YIA seating - A no music vs B instrumental light R&B, each version runs 5 afternoons, swapped in week 2 so weekday effects cancel out, with menu, prices, the Buddy Bundle and staffing held constant. Click 2: what we measure - average dwell time, seat-conversion rate, repeat visits and add-ons. Source: 02_likert_summary.csv and 04_occasion.csv (n = ).
 DETAIL (moved off-screen): Setup at YIA seating - A: tables and chairs, normal campus noise; B: same tables plus instrumental, light R&B at a study-friendly volume. Schedule, week 1: Tue, Thu 14:00-17:00 vs Mon, Wed, Fri 14:00-17:00, swapped in week 2 so weekday effects cancel out - menu, prices, the Buddy Bundle and staffing held constant (that row stays on screen). Measure chips before the trim: average dwell time, seat-conversion rate, repeat visits and add-ons. Volume-bar hint: Drag to set the mood.
 
 ### 19.85 · Order up (serve)
@@ -224,7 +221,7 @@ Click 3: the cup slides off to the right. Pull the cardboard cup from behind the
 
 ### 19.95 · Our concept (cheers)
 About 35 seconds, three clicks. The concept in one screen, before the evidence.
-Click 1 — the problem: students want taste and a fair price, but most have not had a smoothie lately and waiting time takes 11 of 100 points.
+Click 1 — the problem: students want taste and a fair price, but most have not had a smoothie lately and students gave short waiting time 11 of 100 importance points.
 Click 2 — our solution: CUE, fresh-fruit smoothies from a short menu, at the YIA Building, with order-ahead in the app so there is no queue.
 Click 3 — why believe us: it comes from the survey (next slide) and held up in the tests: students would pay more than they spend now, and HK$25 keeps most buyers.
 Every number is read from content/data.js.
@@ -253,7 +250,7 @@ Role 6. Click 1: "Enjoy your smoothie!" — Cuethie dances holding the cup up (a
 - 12.5 Takeaway bag
 - 13.6 When we open
 - 17 HK$25 keeps 0% in
-- 18 Skip the queue
+- 19 Skip the queue
 - 19 Made for hanging out
 - 19.8 Store layout
 - 20 The evidence

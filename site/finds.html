@@ -3,41 +3,176 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CUE — What we learned</title>
-<meta name="description" content="Research and findings behind the CUE menu, pricing and cart placement.">
+<title>CUE — Research and findings</title>
+<meta name="description" content="How CUHK student interviews and a cleaned survey shaped the CUE smoothie menu, price, service and cart location.">
 <link rel="stylesheet" href="../shared/base.css">
 <link rel="stylesheet" href="site.css">
 </head>
 <body class="page-learned">
 <main id="top">
-  <!-- Light hero band -->
-  <section class="support-head" aria-label="What we learned"><div class="wrap"><h1 class="display support-title">What we learned</h1><p class="lede">Everything on this site traces back to two interviews and a survey of 72 CUHK students — 55 answers after cleaning. The findings behind the menu, the price and the cart spot.</p></div></section>
-
-  <!-- How we built it strip -->
-  <section class="build" id="how-built" aria-label="How we built it">
+  <section class="support-head research-hero" aria-labelledby="research-title">
     <div class="wrap">
-      <h2 class="build-title">How we built it</h2>
-      <ul class="build-steps">
-        <li class="step"><span class="step-no">1</span><span class="step-name">Interview</span><p class="step-text">Two campus interviews wrote the 27‑question survey.</p></li>
-        <li class="step"><span class="step-no">2</span><span class="step-name">Survey</span><p class="step-text">72 replies, 55 kept after cleaning.</p></li>
-        <li class="step"><span class="step-no">3</span><span class="step-name">Analysis</span><p class="step-text">Three segments; every result re‑tested under three cleaning levels.</p></li>
-        <li class="step"><span class="step-no">4</span><span class="step-name">Menu</span><p class="step-text">Ten named blends, priced by cup size.</p></li>
-      </ul>
+      <p class="research-eyebrow">Research notes · CUHK student survey</p>
+      <h1 class="display support-title" id="research-title">What we learned</h1>
+      <p class="lede">Two student interviews helped shape a survey about smoothie choices, prices and campus routines. Here is the evidence behind the CUE menu, service and first cart location.</p>
+      <p class="research-sample-line" id="sampleNote">72 survey replies came in; 55 passed eligibility, duplicate and attention-check cleaning.</p>
+      <p class="learned-sample">This was a convenience sample with a snowball pass. Treat the findings as a guide for a small campus pilot, not a forecast for every CUHK student.</p>
     </div>
   </section>
 
-  <!-- WHEN WE OPEN (day clock) -->
-  <section class="when dark on-dark" id="when-we-open" aria-label="When we open">
+  <nav class="research-nav" aria-label="Research page sections">
+    <div class="wrap research-nav-inner">
+      <a href="#research-method">Method</a>
+      <a href="#drivers">What matters</a>
+      <a href="#product">Product</a>
+      <a href="#where">Place and occasions</a>
+      <a href="#segments">Audience</a>
+      <a href="#price">Price</a>
+      <a href="#hold">Confidence</a>
+    </div>
+  </nav>
+
+  <section class="research-section research-method" id="research-method" aria-labelledby="method-title">
     <div class="wrap">
+      <p class="research-kicker">01 · The study</p>
+      <h2 class="sec-title" id="method-title">From interviews to a testable menu</h2>
+      <p class="learned-lede">The interviews surfaced student habits and concerns. The survey then measured choices across taste, price, ingredients, buying occasions and campus locations.</p>
+      <ol class="build-steps research-steps">
+        <li class="step"><span class="step-no">1</span><span class="step-name">Listen</span><p class="step-text">Two campus interviews explored drink routines, taste, freshness, sugar and queues.</p></li>
+        <li class="step"><span class="step-no">2</span><span class="step-name">Ask</span><p class="step-text">A student survey tested product choices, price limits, occasions and service ideas.</p></li>
+        <li class="step"><span class="step-no">3</span><span class="step-name">Clean</span><p class="step-text">Eligibility, duplicate and attention-check rules narrowed the usable sample.</p></li>
+        <li class="step"><span class="step-no">4</span><span class="step-name">Decide</span><p class="step-text">The results informed the first menu, student prices, order-ahead flow and YIA cart.</p></li>
+      </ol>
+      <h3 class="research-subtitle">How the sample narrowed</h3>
+      <ol class="funnel-list" id="cleaningFlow" aria-label="Survey response cleaning funnel"></ol>
+      <p class="research-source">Response counts from the survey cleaning log. The main analysis uses the 55 respondents who passed the attention check.</p>
+      <p class="research-profile" id="sampleProfile">51 of 55 usable responses came from undergraduates.</p>
+    </div>
+  </section>
+
+  <section class="big-strip research-signals" id="why" aria-labelledby="signals-title">
+    <div class="wrap">
+      <p class="research-kicker research-kicker-dark">02 · At a glance</p>
+      <h2 class="sec-title" id="signals-title" data-reveal>Three signals shaped the first version</h2>
+      <p class="big-lede" data-reveal>These are stated preferences from the cleaned sample, not observed purchases.</p>
+      <ul class="fact-row big-facts">
+        <li class="fact" data-reveal>
+          <p class="fact-num"><span class="num" id="nIntent">69</span><span class="fact-unit">%</span></p>
+          <p class="fact-body">said they would probably or definitely buy the smoothie they built <span class="fact-detail" id="intentRange">(95% range: 56–80%)</span></p>
+        </li>
+        <li class="fact" data-reveal>
+          <p class="fact-num"><span class="num" id="nPre">65</span><span class="fact-unit">%</span></p>
+          <p class="fact-body">said they would use order-ahead on their phone</p>
+        </li>
+        <li class="fact" data-reveal>
+          <p class="fact-num"><span class="num" id="nSize">75</span><span class="fact-unit">%</span></p>
+          <p class="fact-body">wanted a choice of cup size</p>
+        </li>
+      </ul>
+      <p class="facts-src" id="factsSrc">n = 55. Buy intent is hypothetical; it should not be read as a sales forecast.</p>
+    </div>
+  </section>
+
+  <section class="research-section" id="drivers" aria-labelledby="drivers-title">
+    <div class="wrap">
+      <p class="research-kicker">03 · The choice</p>
+      <h2 class="sec-title" id="drivers-title">Taste leads. Price follows.</h2>
+      <p class="learned-lede">Students split 100 points across six drink priorities. Taste and price took half of the total weight; health mattered, but came after them.</p>
+      <div class="research-chart" id="factorChart" aria-label="Average share of importance points by drink factor"></div>
+      <p class="research-source">Average share of 100 importance points, n = 55. Source: survey importance question.</p>
+      <p class="research-implication"><strong>What this suggests</strong><span>Lead with a delicious drink and clear value. Freshness can support the promise; a health-first message is not the strongest fit with these answers.</span></p>
+    </div>
+  </section>
+
+  <section class="research-section learned-sec-alt" id="product" aria-labelledby="product-title">
+    <div class="wrap">
+      <p class="research-kicker">04 · The product</p>
+      <h2 class="sec-title" id="product-title">Build around familiar favourites</h2>
+      <p class="learned-lede">Mango and strawberry were the most selected fruits. Students also showed interest in functional add-ons, size choice and seasonal items.</p>
+      <div class="research-columns research-product-grid">
+        <div>
+          <h3 class="research-subtitle">Fruit choices</h3>
+          <ul class="research-chart" id="fruitChart" aria-label="Most selected fruits"></ul>
+        </div>
+        <div>
+          <h3 class="research-subtitle">Add-on choices</h3>
+          <ul class="research-chart" id="addonChart" aria-label="Most selected add-ons"></ul>
+        </div>
+        <div>
+          <h3 class="research-subtitle">Bases</h3>
+          <ul class="research-chart" id="baseChart" aria-label="Most selected smoothie bases"></ul>
+        </div>
+      </div>
+      <div class="research-notes" id="productSignals"></div>
+      <p class="research-source">Respondents could choose more than one option; percentages do not add to 100%. Each chart uses n = 55.</p>
+    </div>
+  </section>
+
+  <section class="learned-sec" id="where" aria-labelledby="where-title">
+    <div class="wrap">
+      <p class="research-kicker">05 · Place and occasions</p>
+      <h2 class="sec-title" id="where-title">YIA is a practical first stop, with a close runner-up</h2>
+      <p class="learned-lede">YIA Building and Central Campus teaching buildings were nearly tied. The first cart is at YIA; the survey does not show a clear location winner.</p>
+      <div class="research-columns research-market-grid">
+        <div>
+          <h3 class="research-subtitle">Where students would buy</h3>
+          <ul class="research-chart" id="whereRankList" aria-label="Campus locations selected by respondents"></ul>
+          <p class="rank-src" id="whereRankSrc"></p>
+        </div>
+        <div>
+          <h3 class="research-subtitle">When or why they might buy</h3>
+          <ul class="research-chart" id="occasionChart" aria-label="Reported smoothie occasions"></ul>
+          <p class="research-source">Multi-select occasion question, n = 55.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="learned-sec learned-sec-alt" id="segments" aria-labelledby="segments-title">
+    <div class="wrap">
+      <p class="research-kicker">06 · The audience</p>
+      <h2 class="sec-title" id="segments-title">One promising group; three small segments</h2>
+      <p class="learned-lede">The analysis grouped respondents by what they value when choosing a drink. These clusters describe this sample; they are not fixed customer types.</p>
+      <p class="research-habit" id="smoothieHabit">One in four respondents had bought a smoothie in the previous three months, so stated buy intent needs a real-world check.</p>
+      <div class="seg-grid research-segments" id="segGrid"></div>
+      <p class="research-source">Exploratory k-means grouping of six importance shares, n = 55. Cluster sizes are 13–23 students; the labels summarise each group’s strongest factors.</p>
+    </div>
+  </section>
+
+  <section class="learned-sec" id="price" aria-labelledby="price-title">
+    <div class="wrap">
+      <p class="research-kicker">07 · The price</p>
+      <h2 class="sec-title" id="price-title">There is room above today’s usual spend</h2>
+      <p class="learned-lede">Students reported a HK$10 median spend on a campus drink today and a HK$30 median maximum for a smoothie with one add-on.</p>
+      <div class="price-layout">
+        <div class="price-evidence">
+          <ul class="rank-list research-price-rows" id="payRows"></ul>
+          <h3 class="research-subtitle">Share who said they would still pay</h3>
+          <ul class="research-chart price-curve" id="priceCurve" aria-label="Stated willingness to pay by price"></ul>
+          <p class="learned-note" id="payNote"></p>
+        </div>
+        <aside class="price-context" aria-label="Price in context">
+          <h3 class="research-subtitle">Where students buy drinks today</h3>
+          <ul class="research-chart research-competition" id="competitionChart" aria-label="Current campus drink options"></ul>
+          <p class="research-source">Multiple selections were allowed. Existing campus shops and vending machines set the everyday convenience and price reference.</p>
+          <p class="research-implication"><strong>Read this carefully</strong><span>The HK$25 revenue index is a stated-demand comparison. It does not subtract ingredients, labour or other costs, so it is not a profit estimate or a proven best price.</span></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="when dark on-dark research-timing" id="timing" aria-label="Opening hours and student buying times">
+    <div class="wrap">
+      <p class="research-kicker research-kicker-dark">08 · The campus day</p>
       <h2 class="sec-title" id="when-open-hours" data-reveal>Weekdays 10:00 to 18:00</h2>
       <p class="when-place" data-reveal>YIA Building, ground floor</p>
       <div class="when-clock" id="when-open-clock" data-reveal>
         <p class="when-cap">When students buy, across the day</p>
         <ul class="when-bars">
-          <li class="when-row"><p class="when-day">Before class 8-10</p><div class="when-track"><span class="when-bar" id="when-open-bar-early"><span class="when-pct"></span></span></div></li>
-          <li class="when-row"><p class="when-day">Late morning 10-12</p><div class="when-track"><span class="when-bar" id="when-open-bar-late-morning"><span class="when-pct"></span></span></div></li>
-          <li class="when-row"><p class="when-day">Lunchtime 12-2</p><div class="when-track"><span class="when-bar" id="when-open-bar-lunch"><span class="when-pct"></span></span></div></li>
-          <li class="when-row"><p class="when-day">Afternoon classes 2-5</p><div class="when-track"><span class="when-bar" id="when-open-bar-afternoon"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Before class 8–10</p><div class="when-track"><span class="when-bar" id="when-open-bar-early"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Late morning 10–12</p><div class="when-track"><span class="when-bar" id="when-open-bar-late-morning"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Lunchtime 12–2</p><div class="when-track"><span class="when-bar" id="when-open-bar-lunch"><span class="when-pct"></span></span></div></li>
+          <li class="when-row"><p class="when-day">Afternoon classes 2–5</p><div class="when-track"><span class="when-bar" id="when-open-bar-afternoon"><span class="when-pct"></span></span></div></li>
           <li class="when-row"><p class="when-day">Evening after 5</p><div class="when-track"><span class="when-bar" id="when-open-bar-evening"><span class="when-pct"></span></span></div></li>
         </ul>
         <div class="when-axis">
@@ -49,39 +184,35 @@
           <span class="when-tick when-tick-quiet" data-h="17">17:00</span>
           <span class="when-tick when-tick-key" data-h="18">18:00</span>
         </div>
-        <p class="when-lead" id="when-open-leadin">Late morning is the lead-in, so pre‑orders are ready before lunch.</p>
+        <p class="when-lead" id="when-open-leadin">Late morning is the lead-in, so pre-orders can be ready before lunch.</p>
       </div>
       <p class="when-takeaway" id="when-open-takeaway" data-reveal></p>
-      <p class="when-morning" id="when-open-morning-note" data-reveal>Morning Blends is our late‑morning break, not a breakfast.</p>
+      <p class="when-morning" id="when-open-morning-note" data-reveal>The morning menu is for a late-morning break, not breakfast.</p>
       <p class="when-sample" id="when-open-sample-note"></p>
     </div>
   </section>
 
-  <!-- WHY CUE facts strip -->
-  <section class="big-strip" id="why" aria-label="Why CUE">
+  <section class="learned-sec learned-sec-alt" id="hold" aria-labelledby="hold-title">
     <div class="wrap">
-      <h2 class="sec-title" data-reveal>Why CUE</h2>
-      <p class="big-lede" data-reveal>Before we picked a price, a flavour or a spot, we asked CUHK students. These three answers shaped most of what you see here.</p>
-      <ul class="fact-row big-facts">
-        <li class="fact" data-reveal>
-          <p class="fact-num"><span class="num" id="nIntent">69</span><span class="fact-unit">%</span></p>
-          <p class="fact-body">would probably or definitely buy the smoothie they built</p>
-        </li>
-        <li class="fact" data-reveal>
-          <p class="fact-num"><span class="num" id="nPre">65</span><span class="fact-unit">%</span></p>
-          <p class="fact-body">would use order‑ahead on their phone</p>
-        </li>
-        <li class="fact" data-reveal>
-          <p class="fact-num"><span class="num" id="nSize">75</span><span class="fact-unit">%</span></p>
-          <p class="fact-body">want a choice of cup size</p>
-        </li>
-      </ul>
-      <p class="facts-src" id="factsSrc"></p>
+      <p class="research-kicker">09 · Confidence and limits</p>
+      <h2 class="sec-title" id="hold-title">The headline pattern held after cleaning</h2>
+      <p class="learned-lede">Across alternate cleaning tiers, the median smoothie willingness to pay stayed at HK$30, the stated buy-intent share stayed near 67–69%, and the demand curve’s revenue index peaked at HK$25.</p>
+      <div class="robust-grid" id="robustnessGrid" aria-label="Headline measures across data-cleaning tiers"></div>
+      <div class="research-limit-grid">
+        <article><h3>Who answered</h3><p>55 usable responses, mostly CUHK undergraduates. Convenience and snowball sampling do not represent the wider student population.</p></article>
+        <article><h3>What they said</h3><p>Purchase intent and willingness to pay are hypothetical. Actual buying may differ from stated answers.</p></article>
+        <article><h3>What is still unknown</h3><p>Ingredient, labour and operating costs were not measured, so pricing needs a real cost check and a live sales test.</p></article>
+      </div>
     </div>
   </section>
 
-  <!-- Footer links row -->
-  <section class="place" aria-label="Keep reading"><div class="wrap"><p><a class="btn ghost" href="../survey/index.html">Take the survey</a> <a class="btn ghost" href="qa.html">Questions and answers</a></p></div></section>
+  <section class="place research-next" aria-label="Keep exploring">
+    <div class="wrap">
+      <h2 class="place-title">Take the next step</h2>
+      <p class="place-note">See how the findings became a menu, or explore the survey and its questions.</p>
+      <p class="research-actions"><a class="btn" href="menu.html">See the menu</a> <a class="btn ghost" href="../survey/index.html">Read the survey</a> <a class="btn ghost" href="qa.html">Questions and answers</a></p>
+    </div>
+  </section>
 </main>
 <script src="../content/brand.js"></script>
 <script src="../content/menu.js"></script>

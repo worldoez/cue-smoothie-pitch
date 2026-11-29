@@ -101,6 +101,10 @@ body.print #print-pages { display: block; }
 .print-page > .slide { position: absolute; inset: 0; }
 @page { size: 1920px 1080px; margin: 0; }
 @media print { html, body { height: auto; overflow: visible; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* PDF-export size: the ink-boil SVG noise filters rasterize at print DPI and can make the
+   exported PDF ~10x heavier. The wobble is a screen-only effect, so drop it for print. */
+body.print svg, body.print svg g, body.print .ink { filter: none !important; }
+@media print { svg, svg g, .ink { filter: none !important; } }
 
 @media (prefers-reduced-motion: reduce) { #wipe { transition: none; } }
 

@@ -322,7 +322,7 @@
   }
 
   Deck.add({
-    disabled: true, n: 18, stage: "serve", title: "Skip the queue", budget: 35, usesOrder: true,
+    disabled: true, n: 19, stage: "serve", title: "Skip the queue", budget: 35, usesOrder: true,
     notes: "Role 5.\nClick 1: the phone slides up and taps the professor's fruit.\nClick 2: base, extras and size get tapped in turn.\nClick 3: the Order placed ticket.\nClick 4: the points.\nIf a new live order arrives (toolbar Reload Order or R), the flow rebuilds and replays.",
     html: (ctx) => {
       const o = ctx.order || M().exampleOrder;

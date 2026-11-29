@@ -15,8 +15,13 @@
   <section class="menu-head" aria-label="Menu">
     <div class="wrap">
       <h1 class="display menu-title">Menu</h1>
-      <p class="lede">Three collections, ten named blends. Every drink is priced by cup size, not by recipe — see the size table below.</p>
+      <p class="lede">Three collections, ten named blends. Every drink is priced by cup size, not by recipe.</p>
     </div>
+  </section>
+
+  <!-- ---------- PRICING STRIP: size cards + note + print/PDF, filled from content/menu.js ---------- -->
+  <section class="mnu-prices" id="sizes" aria-label="Prices by cup size">
+    <div class="wrap" id="mnuPrices"></div>
   </section>
 
   <!-- ---------- COLLECTION TABS: sticky under the site nav ---------- -->
@@ -26,22 +31,10 @@
       <a class="col-tab" href="#classics">Fruit Classics</a>
       <a class="col-tab" href="#morning">Morning Blends</a>
       <a class="col-tab col-tab-soft" href="#sizes">Sizes</a>
-      <a class="col-tab col-tab-soft" href="#posters">Posters</a>
     </div>
   </nav>
 
-  <!-- ---------- PRODUCT POSTERS: signature trio carousel + lineup grid, filled from content/menu.js ---------- -->
-  <section class="posters" id="posters" aria-label="Product posters">
-    <div class="wrap">
-      <div class="menu-sec-head"><h2 class="menu-sec-title">Product posters</h2></div>
-      <p class="posters-lede">The signature layered trio first — slide through the three cups — then the rest of the lineup. Prices are the CUHK student-ID prices.</p>
-      <div class="pos-carousel" id="posCarousel" tabindex="0" aria-label="Signature drinks"></div>
-      <div class="pos-dots" id="posDots" role="group" aria-label="Signature posters"></div>
-      <ul class="pos-grid" id="posGrid"></ul>
-    </div>
-  </section>
-
-  <!-- ---------- DRINKS + PANELS: filled from content/menu.js ---------- -->
+  <!-- ---------- COLLECTIONS as poster cards, then mix / extras / good to know: filled from content/menu.js ---------- -->
   <section class="menu" aria-label="Drinks and prices">
     <div class="wrap" id="menuBoard"></div>
   </section>

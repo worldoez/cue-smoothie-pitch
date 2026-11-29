@@ -10,31 +10,30 @@ Numbers are read from `content/data.js` (n = 55 usable of 72). The pasted team t
 |---|--------|------|-------|----------|-----------------------|----------|
 | 1 | 12.2 | 0:00-0:40 | Three collections | Menu = 3 collections + Mix your own | none needed (structure) | All 10 menu drinks as cut-out tiles: 3 Golden Hour, 4 Fruit Classics, 3 Morning Blends |
 | 2 | 12.3 | 0:40-1:20 | 10 drinks designed | All ten named drinks, collection by collection, each built from a survey number | Chips from 04_fruit + 04_base: mango 73%, strawberry 60%, blueberry 36%, peach 36%, banana 47%, yogurt 53%, coconut 29%, juice 53%, fresh milk 45% | Autoplay coverflow of all 10 drinks (cut-outs assets/img/cutouts/, menu renders as fallback), then a filmstrip overview |
-| 3 | 12.4 | 1:20-1:55 | A cup you can see through | Clear cup shows the layers; 3 sizes | Stacked bar: "I want a choice of cup sizes" agree 75% / neutral / disagree 7% | clear cup silhouettes 16 / 20 / 24 oz, striped straw, CUE label |
-| — | 12.5 (disabled) | — | Takeaway bag | **Cut as a slide.** The bag is the add-on card on the menu slide (deck n 17.5), cut out of the mockup | none | — |
+| 3 | 12.4 | 1:20-1:55 | A cup you can see through | Clear cup shows the layers; 3 sizes; kraft takeaway bag, +HK$2, added at checkout | Stacked bar: "I want a choice of cup sizes" agree 75% / neutral / disagree 7% | clear cup silhouettes 16 / 20 / 24 oz, striped straw, CUE label, bag-pair cutout |
+| — | 12.5 (disabled) | — | Takeaway bag | Bag now returns as click 3 of slide 12.4 (plus the add‑on card on the menu slide) | none | — |
 | 5 | 13 (existing) | 2:20-2:50 | Place: dart into CUHK | The globe dive lands on YIA | YIA 47%, CC 45% | existing slide, untouched |
-| 6 | 13.5 | 2:50-3:15 | A spot at YIA | A pickup counter plus a study and relax corner; Central Campus is the next place to try | Bar graph 04_where: YIA 47, CC 45, colleges 36, LSK 25, University Station 22 | counter and study-corner sketch |
+| 6 | 13.5 | 2:50-3:15 | A spot at YIA | A pickup counter plus a study and relax corner; Central Campus is the next place to try | Bar graph 04_where: YIA 47, CC 45, colleges 36, LSK 25, University Station 22 | counter and study‑corner sketch |
 
 ## Spoken script
 
 **1. Three collections (40s)**
-"Three collections: Golden Hour layers, Fruit Classics, Morning Blends; ten named drinks on the menu, every one of them on this slide. Golden Hour is the one you photograph: Mango Sunrise, Berry Dusk, Peach Cloud. Fruit Classics are the safe first order: Berry Blush, Banana Boost, Peach Breeze, Blue Moon. Morning Blends put matcha, coffee and oats in a cup for the late-morning break (we open at 10:00). And if you want your own, Mix Your Own: one or two fruits, a base, an add-on."
+"Three collections: Golden Hour layers, Fruit Classics, Morning Blends; ten named drinks on the menu, every one of them on this slide. Golden Hour is the one you photograph: Mango Sunrise, Berry Dusk, Peach Cloud. Fruit Classics are the safe first order: Berry Blush, Banana Boost, Peach Breeze, Blue Moon. Morning Blends put matcha, coffee and oats in a cup for the late‑morning break (we open at 10:00). And if you want your own, Mix Your Own: one or two fruits, a base, an add‑on."
 Clicks: (1) title + Golden Hour panel (with its 3 drinks); (2) Fruit Classics panel (4 drinks); (3) Morning Blends panel (3 drinks); (4) Mix Your Own strip.
 
 **2. 10 drinks designed (40s)**
 "Ten drinks, three collections — the carousel runs the whole menu for you in about twelve seconds, and every card shows the real survey numbers behind it."
-Clicks: (1) the coverflow autoplays through all ten drinks, about 1.2 s apart (a click fast-forwards it); (2) the filmstrip overview of all ten.
+Clicks: (1) the coverflow autoplays through all ten drinks, about 1.2 s apart (a click fast‑forwards it); (2) the filmstrip overview of all ten.
 - "Golden Hour: Mango Sunrise, Berry Dusk, Peach Cloud — layered cups built on mango at 73% and strawberry at 60%, over yogurt at 53% or coconut milk at 29%."
-- "Fruit Classics: Berry Blush, Banana Boost, Peach Breeze, Blue Moon — the familiar first-order blends: banana at 47%, over fresh milk at 45% or juice at 53%."
-- "Morning Blends: Matcha Banana, Coffee Oat, Berry Oat — matcha, coffee and oats for the late-morning break; Coffee Oat shows just its base chip, because it has no fruit."
+- "Fruit Classics: Berry Blush, Banana Boost, Peach Breeze, Blue Moon — the familiar first‑order blends: banana at 47%, over fresh milk at 45% or juice at 53%."
+- "Morning Blends: Matcha Banana, Coffee Oat, Berry Oat — matcha, coffee and oats for the late‑morning break; Coffee Oat shows just its base chip, because it has no fruit."
 
 **3. A cup you can see through (35s)**
-"Clear cups, because the layers are the product. A striped straw and a vintage CUE label carry the Fruit Ticket look. Three sizes: 16, 20, 24 ounces. 75% of respondents agreed they want a choice of sizes, and only 7% disagreed."
-Clicks: (1) cups pop in small to large; (2) agree/neutral/disagree bar fills.
+"Clear cups, because the layers are the product. A striped straw and a vintage CUE label carry the Fruit Ticket look. Three sizes: 16, 20, 24 ounces. 75% of respondents agreed they want a choice of sizes, and only 7% disagreed. For takeaway we use kraft paper bags, not plastic, with fruit drawings and a ticket-shaped tag, so the bag is part of the brand too."
+Clicks: (1) cups pop in small to large; (2) agree/neutral/disagree bar fills; (3) the kraft bag pops in.
 
-**4. Takeaway bag — cut (was 25s)**
-The takeaway-bag slide (deck n 12.5) is disabled; do not say the old bag script here. Slide 12.4's speaker notes end with: "Bag: see the app slide."
-The bag returns as a small toast on the order-app slide (deck n 18, Serve script, last click): "Need a bag?" / "+HK$2" / "Add it at checkout, in the app or at the cart." If you speak it there: "Need a bag? Add it at checkout — in the app or at the cart, two dollars."
+**4. Takeaway bag — back as click 3 of 12.4 (was its own 25s slide)**
+The takeaway bag now appears as click 3 on slide 12.4 (Packaging) – the kraft paper bag pops in with the line “Kraft takeaway bag – HK$2, added at checkout.” The bag still appears as a small toast on the order‑app slide (deck n 18, Serve script, last click): “Need a bag?” / “+HK$2” / “Add it at checkout, in the app or at the cart.” If you speak it there: “Need a bag? Add it at checkout — in the app or at the cart, two dollars.”
 
 **5. Place (30s, existing globe slide)**
 "Where do you buy it? We asked where students want to pick up." (dart lands on YIA)

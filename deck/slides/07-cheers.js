@@ -152,18 +152,20 @@
     return out;
   }
 
-  // Thrown-smoothie splat on the glass, in the deck's flat vintage ink style. Built from
-  // layers, all anchored to one deterministic star-burst outline base(a) so rays and
-  // drips sit exactly on the edge:
-  //   .fs-main   — irregular ~14-lobe burst: outer strawberry (3 px ink outline, outer
-  //                only), cream yogurt patches + swirls and a few blueberry patches
-  //                clipped inside it, white gloss streaks, seed dots, small fruit chunks.
-  //   .fs-streak — 22 tapered teardrop/claw splash rays pointing away from the centre,
-  //                drawn from their inner tip so the impact can scale them outward;
-  //                some end in a detached droplet.
-  //   .fs-drop   — 34 round/oval droplets flung far out, each with a white glint.
-  //   .fs-drip   — 7 thick gravity drips (thin trail .fs-drail behind a fat bulging
-  //                head .fs-dhead).
+  // Thrown-smoothie splat on the glass, in the deck's flat vintage sticker style. Layers,
+  // all anchored to one impact point:
+  //   .fs-main   — one irregular puddle: a broad pool with uneven liquid fingers (Gaussian
+  //                radius bumps, no repeated lobe rhythm, no radial symmetry), a darker
+  //                offset underlay, flat pink body with a 3 px ink outline, soft marbling
+  //                clipped inside, a thin specular crescent, plus three DETACHED satellite
+  //                islands (own ink outline, clear gap) so the burst reads as flung liquid.
+  //   .fs-streak — 10 thin spatter comets outside the rim (round head, tapered tail), each
+  //                growing outward from its tail on impact.
+  //   .fs-drop   — ~60 droplets: a rim ring of bigger round-headed drops, a mid band and a
+  //                far field of specks. Anything above 6.5 px gets a tapered tail pointing
+  //                back at the impact; only the large ones carry a highlight. Clear gaps.
+  //   .fs-drip   — 5 short, fat gravity drips (.fs-drail trail + round .fs-dhead bulb);
+  //                drip 4 stalls mid-wall and oozes.
   //   .fs-glass  — faint cream fog ring + two light wipes (no cracks) around the splat.
   // Contract kept for the impact timeline, the ambient step and FinaleEnd.step:
   // .fs-main, .fs-drop (data-cx/cy), .fs-drip (data-ox/oy), .fs-glass paths,
@@ -173,142 +175,168 @@
   let finDripMeta = [];
   function frontSplashSVG() {
     const INKC = "#25292B", PINK = "#D4506A", CREAM = "#F5ECD8", BERRY = "#5E3470", SEED = "#9C3050";
-    const CHUNK = ["#E8364F", "#F2A33A", "#6A9467"];
-    const NC = [PINK, CREAM, BERRY];
     const CX = 960, CY = 540;
     const fx = (v) => (Math.round(v * 10) / 10).toFixed(1);
     const D2R = Math.PI / 180;
     let t = 91; const r = () => (t = (t * 16807) % 2147483647) / 2147483647;
     const rr = (a, b) => a + r() * (b - a);
-    // Deterministic edge radius of the star-burst: stacked waves at 3/5/9/13 arms give
-    // uneven lobes (roughly 12–16 visible, some deep, some shallow) around a ~380 px
-    // mean radius; max reach ~500 px keeps the burst itself inside the 1920x1080 frame.
-    const P1 = rr(0, 6.283), P2 = rr(0, 6.283), P3 = rr(0, 6.283), P4 = rr(0, 6.283);
-    const base = (a) => 380 + 62 * Math.sin(a * 3 + P1) + 40 * Math.sin(a * 5 + P2)
-      + 20 * Math.sin(a * 9 + P3) + 10 * Math.sin(a * 13 + P4);
-    const lobePath = (P) => {
+    // closed Catmull-Rom spline through the points, written as cubic Beziers
+    const smoothPath = (P) => {
       const n = P.length;
-      let d = "M" + fx((P[0][0] + P[n - 1][0]) / 2) + " " + fx((P[0][1] + P[n - 1][1]) / 2);
+      let d = `M${fx(P[0][0])} ${fx(P[0][1])}`;
       for (let i = 0; i < n; i++) {
-        const a = P[i], b = P[(i + 1) % n];
-        d += " Q" + fx(a[0]) + " " + fx(a[1]) + " " + fx((a[0] + b[0]) / 2) + " " + fx((a[1] + b[1]) / 2);
+        const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+        d += `C${fx(p1[0] + (p2[0] - p0[0]) / 6)} ${fx(p1[1] + (p2[1] - p0[1]) / 6)} `
+          + `${fx(p2[0] - (p3[0] - p1[0]) / 6)} ${fx(p2[1] - (p3[1] - p1[1]) / 6)} ${fx(p2[0])} ${fx(p2[1])}`;
       }
       return d + "Z";
     };
-    // the outer burst outline: 110 samples of base(a) with gentle jitter, smoothed
-    const N = 110, pts = [];
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * 6.283;
-      const rad = base(a) * (1 + (r() - 0.5) * 0.04);
-      pts.push([CX + Math.cos(a) * rad, CY + Math.sin(a) * rad]);
-    }
-    const d0 = lobePath(pts);
-    // lobed inner blob (yogurt patches / berry patches / fruit chunks)
+    // rounded marbling blob: a smooth closed wobble around (cx, cy)
     const blobPath = (cx, cy, rad, lobes, amp) => {
-      const ph = rr(0, 6.283), n = 22, P = [];
+      const ph = rr(0, 6.283), n = 14, P = [];
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.283;
-        const k = 1 - amp * (0.5 + 0.5 * Math.sin(a * lobes + ph));
+        const a = (i / n) * 6.283, k = 1 + amp * Math.sin(lobes * a + ph);
         P.push([cx + Math.cos(a) * rad * k, cy + Math.sin(a) * rad * k]);
       }
-      return lobePath(P);
+      return smoothPath(P);
     };
-    // ---- inner layers, clipped to the outer shape: cream yogurt patches + two swirls,
-    // a few blueberry patches, glossy white streaks and glints, seed dots, fruit chunks
-    let inner = "";
-    for (let i = 0; i < 4; i++) {
-      const a = rr(0, 6.283), dist = base(a) * rr(0.12, 0.58);
-      inner += `<path d="${blobPath(CX + Math.cos(a) * dist, CY + Math.sin(a) * dist, rr(110, 205), Math.round(rr(4, 7)), rr(0.25, 0.42))}" fill="${CREAM}" opacity=".92"/>`;
+    // ---- the impact outline: a broad pool plus a handful of liquid fingers. The old version
+    // spaced 11 equal lobes around the circle, which read as a cartoon star; real splats have
+    // fingers of different widths at uneven angles, with shallow (not deep) valleys.
+    const R0 = 254;
+    const lo1 = rr(0, 6.283), lo2 = rr(0, 6.283), lo3 = rr(0, 6.283), lo4 = rr(0, 6.283);
+    const wrapA = (d) => Math.atan2(Math.sin(d), Math.cos(d));
+    const base = (a) => R0 + 24 * Math.sin(2 * a + lo1) + 10 * Math.sin(3 * a + lo2)
+      + 4 * Math.sin(5 * a + lo3) + 2.5 * Math.sin(11 * a + lo4);
+    // one side of the burst carries more liquid (the cup hit at an angle), so the mass is
+    // asymmetric instead of a centred star
+    const dirA = rr(0, 6.283);
+    const bias = (a) => 54 * Math.pow(0.5 + 0.5 * Math.cos(wrapA(a - dirA)), 3);
+    // arms of clearly different reach: one long runnel, a couple of medium fingers, and
+    // small bumps — never a repeating lobe rhythm
+    const AMP = [rr(138, 162), rr(96, 120), rr(70, 92), rr(30, 48), rr(56, 78), rr(18, 34), rr(60, 84)];
+    const fingers = [];
+    for (let i = 0; i < AMP.length; i++) {
+      const a = (i / AMP.length) * 6.283 + rr(-0.3, 0.3) + 0.21;
+      fingers.push({ a, w: rr(0.06, 0.115), amp: AMP[i] });
     }
+    const radiusAt = (a) => {
+      let rad = base(a) + bias(a);
+      for (const f of fingers) {
+        const d = wrapA(a - f.a);
+        rad += f.amp * Math.exp(-(d * d) / (2 * f.w * f.w));
+      }
+      return rad;
+    };
+    // sample the outline finely, then spline through it
+    const NN = 180, pts = [], polar = [];
+    const a0 = rr(0, 6.283);
+    for (let i = 0; i < NN; i++) {
+      const a = a0 + (i / NN) * 6.283, rad = radiusAt(a);
+      pts.push([CX + Math.cos(a) * rad, CY + Math.sin(a) * rad]);
+      polar.push([((a % 6.283) + 6.283) % 6.283, rad]);
+    }
+    // radius of the outline near angle a (nearest sampled point)
+    const edgeR = (a) => { const q = ((a % 6.283) + 6.283) % 6.283; let best = polar[0], bd = 9; polar.forEach((pp) => { const dd = Math.min(Math.abs(pp[0] - q), 6.283 - Math.abs(pp[0] - q)); if (dd < bd) { bd = dd; best = pp; } }); return best[1]; };
+    const d0 = smoothPath(pts);
+    // ---- inside the clip: 4 soft, low-contrast marbling blobs (a blended-smoothie swirl)
+    // darker meniscus just inside the rim (liquid depth) + two broad, low-opacity sheen
+    // patches; hard white arcs read as scratches, so nothing here has a crisp edge
+    let inner = `<path d="${d0}" fill="none" stroke="${SEED}" stroke-width="26" opacity=".16"/>`;
+    // ---- 3 detached satellite islands: irregular oblong puddles, not scaled copies of each
+    // other. Each is stretched a little along the direction it flew, with its own ink edge.
+    // teardrop island: round head, short thick tail pointing back at the impact
+    // teardrop: round head plus a tail whose sides meet the head exactly on the tangent, so
+    // the silhouette never notches into a comma. +x is the direction of travel (outward).
+    const tearPath = (rad, L) => {
+      const D = rad + Math.max(L, rad * 0.35);
+      const a = Math.acos(Math.max(-0.985, Math.min(0.985, -rad / D)));
+      const tx = rad * Math.cos(a), ty = rad * Math.sin(a);
+      return `M${fx(tx)} ${fx(-ty)}A${fx(rad)} ${fx(rad)} 0 1 1 ${fx(tx)} ${fx(ty)}L${fx(-D)} 0Z`;
+    };
+    const satPath = tearPath;
+    let satEls = "", sats = [];
     for (let i = 0; i < 2; i++) {
-      const y0 = CY + rr(-150, 80), dx2 = rr(190, 270);
-      inner += `<path d="M${fx(CX - 230 + i * 120)} ${fx(y0)} q${fx(rr(60, 110))} ${fx(rr(-90, -40))} ${fx(dx2)} ${fx(rr(-20, 20))}" fill="none" stroke="${CREAM}" stroke-width="${fx(rr(14, 24))}" stroke-linecap="round" opacity=".8"/>`;
-    }
-    for (let i = 0; i < 3; i++) {
-      const a = rr(0, 6.283), dist = base(a) * rr(0.1, 0.5);
-      inner += `<path d="${blobPath(CX + Math.cos(a) * dist, CY + Math.sin(a) * dist, rr(55, 125), Math.round(rr(4, 6)), rr(0.3, 0.45))}" fill="${BERRY}" opacity=".9"/>`;
-    }
-    for (let i = 0; i < 4; i++) {
-      const a = rr(3.3, 5.7), rad = base(a) * rr(0.35, 0.8);
-      const x0 = CX + Math.cos(a) * rad, y0 = CY + Math.sin(a) * rad;
-      inner += `<path d="M${fx(x0)} ${fx(y0)} q${fx(rr(-30, 10))} ${fx(rr(-60, -25))} ${fx(rr(40, 110))} ${fx(rr(-85, -35))}" fill="none" stroke="#FFF" stroke-width="${fx(rr(9, 20))}" stroke-linecap="round" opacity=".7"/>`;
-    }
-    inner += `<circle cx="${fx(CX - rr(90, 220))}" cy="${fx(CY - rr(40, 170))}" r="${fx(rr(6, 10))}" fill="#FFF" opacity=".85"/>`
-      + `<circle cx="${fx(CX + rr(20, 140))}" cy="${fx(CY - rr(90, 200))}" r="${fx(rr(4.5, 7))}" fill="#FFF" opacity=".85"/>`;
-    for (let i = 0; i < 10; i++) {
-      const a = rr(0, 6.283), dist = base(a) * rr(0.15, 0.78);
-      inner += `<ellipse cx="${fx(CX + Math.cos(a) * dist)}" cy="${fx(CY + Math.sin(a) * dist)}" rx="${fx(rr(2.6, 4))}" ry="${fx(rr(4, 6.5))}" fill="${SEED}" transform="rotate(${fx(rr(-40, 40))} ${fx(CX + Math.cos(a) * dist)} ${fx(CY + Math.sin(a) * dist)})"/>`;
-    }
-    for (let i = 0; i < 4; i++) {
-      const a = rr(0, 6.283), dist = base(a) * rr(0.2, 0.7);
-      inner += `<path d="${blobPath(CX + Math.cos(a) * dist, CY + Math.sin(a) * dist, rr(10, 18), 5, 0.3)}" fill="${CHUNK[i % 3]}" stroke="${INKC}" stroke-width="2.6" stroke-linejoin="round"/>`;
+      // keep the islands in the upper half: the lower edge belongs to the gravity drips
+      const a = i === 0 ? rr(3.6, 4.4) : rr(4.8, 5.8);
+      const rad = i === 0 ? rr(24, 32) : rr(13, 18);
+      const L = rad * rr(1.05, 1.45);
+      const dist = radiusAt(a) + rad + L + rr(22, 52);
+      const cx = CX + Math.cos(a) * dist, cy = CY + Math.sin(a) * dist;
+      if (cx < 80 || cx > 1840 || cy < 80 || cy > 1000) continue;
+      sats.push({ x: cx, y: cy, r: rad });
+      satEls += `<g transform="translate(${fx(cx)} ${fx(cy)}) rotate(${fx(a / D2R)})">`
+        + `<path d="${satPath(rad, L)}" transform="translate(5 6)" fill="${SEED}" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>`
+        + `<path d="${satPath(rad, L)}" fill="${PINK}" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>`
+        + `<circle cx="${fx(-rad * 0.3)}" cy="${fx(-rad * 0.32)}" r="${fx(Math.max(2.6, rad * 0.16))}" fill="#FFF" opacity=".6"/></g>`;
     }
     const bodyMain = `<g class="fs-main">
+      ${satEls}
+      <path d="${d0}" transform="translate(12 11)" fill="${SEED}" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>
       <path d="${d0}" fill="${PINK}"/>
       <g clip-path="url(#fs-splat-clip)">${inner}</g>
       <path d="${d0}" fill="none" stroke="${INKC}" stroke-width="3" stroke-linejoin="round"/>
     </g>`;
-    // ---- splash lobes: short, fat BLOBS flung away from the centre (2026-11-29 tuning:
-    // the old 22 long thin tapered rays read as spikes; now every lobe is a chunky blob
-    // and about half ends in a detached round droplet, so the splash reads liquid, not spiky).
-    let stks = "";
-    const NS = 22;
-    for (let i = 0; i < NS; i++) {
-      const a = (i / NS) * 6.283 + rr(-0.1, 0.1);
-      const e = base(a) * 0.9;
-      const L = rr(46, 118);
-      const w = rr(26, 48);
-      const col = NC[i % 3];
-      const endDrop = r() < 0.55
-        ? `<circle cx="${fx(L + w * 0.9)}" cy="0" r="${fx(w * 0.34)}" fill="${col}" stroke="${INKC}" stroke-width="2.4"/>` : "";
-      stks += `<g transform="translate(${fx(CX + Math.cos(a) * e)} ${fx(CY + Math.sin(a) * e)}) rotate(${fx(a / D2R)})"><g class="fs-streak">`
-        + `<path d="M0 ${fx(-w * 0.55)}C${fx(L * 0.4)} ${fx(-w * 0.55)} ${fx(L * 0.74)} ${fx(-w * 0.22)} ${fx(L * 0.86)} ${fx(-w * 0.2)}A${fx(w * 0.38)} ${fx(w * 0.38)} 0 1 1 ${fx(L * 0.86)} ${fx(w * 0.24)}C${fx(L * 0.74)} ${fx(w * 0.3)} ${fx(L * 0.4)} ${fx(w * 0.62)} 0 ${fx(w * 0.58)}Z" fill="${col}" stroke="${INKC}" stroke-width="2.4" stroke-linejoin="round"/>`
-        + endDrop + `</g></g>`;
-    }
-    // ---- 34 droplets: round or (a few, radially) oval, sizes 6–44 px, most flung far
-    // out, each with a small white glint; kept inside the canvas with a few resamples.
+    // ---- no separate comet streaks: at this size they read as scratches. The tailed rim
+    // drops carry the directional spatter instead.
+    const stks = "";
+    // ---- droplets: a rim ring of bigger drops, a mid band and a far field of specks. Each
+    // stays clear of the puddle (sampled outline), the satellites and its neighbours, so the
+    // splat reads as separate flung liquid instead of beads stuck to the mass.
+    const placed = sats.slice();
+    const clear = (x, y, rad) => x > 24 && x < 1896 && y > 28 && y < 1052
+      && pts.every((p) => Math.hypot(x - p[0], y - p[1]) > rad + 10)
+      && placed.every((c) => Math.hypot(x - c.x, y - c.y) > c.r + rad + 9);
     let dropEls = "";
-    const ND = 34;
-    for (let i = 0; i < ND; i++) {
-      const a = (i / ND) * 6.283 + rr(-0.16, 0.16);
-      let cx = 0, cy = 0;
-      for (let k = 0; k < 6; k++) {
-        const dist = base(a) + (i % 4 === 0 ? rr(160, 460) : rr(30, 230));
-        cx = CX + Math.cos(a) * dist * rr(0.97, 1.07);
-        cy = CY + Math.sin(a) * dist * rr(0.88, 1);
-        if (cx > 34 && cx < 1886 && cy > 40 && cy < 1040) break;
-      }
-      cx = Math.max(30, Math.min(1890, cx));
-      cy = Math.max(36, Math.min(1044, cy));
-      const RD = i % 6 === 0 ? rr(26, 44) : rr(6, 24);
-      const col = NC[i % 3];
-      const shape = r() < 0.22
-        ? `<ellipse cx="${fx(cx)}" cy="${fx(cy)}" rx="${fx(RD * 1.75)}" ry="${fx(RD * 0.72)}" fill="${col}" stroke="${INKC}" stroke-width="${fx(RD > 18 ? 4 : 3)}" transform="rotate(${fx(a / D2R)} ${fx(cx)} ${fx(cy)})"/>`
-        : `<circle cx="${fx(cx)}" cy="${fx(cy)}" r="${fx(RD)}" fill="${col}" stroke="${INKC}" stroke-width="${fx(RD > 18 ? 4 : 3)}"/>`;
-      dropEls += `<g class="fs-drop" data-cx="${fx(cx)}" data-cy="${fx(cy)}">${shape}`
-        + `<circle cx="${fx(cx - RD * 0.3)}" cy="${fx(cy - RD * 0.34)}" r="${fx(Math.max(1.6, RD * 0.24))}" fill="#FFF" opacity=".8"/></g>`;
+    const addDrop = (a, gap, RD) => {
+      const cx = CX + Math.cos(a) * (edgeR(a) + gap + RD), cy = CY + Math.sin(a) * (edgeR(a) + gap + RD);
+      if (!clear(cx, cy, RD)) return false;
+      placed.push({ x: cx, y: cy, r: RD });
+      const pod = r();
+      const fill = pod < 0.68 ? PINK : pod < 0.88 ? CREAM : BERRY;
+      const sw = RD > 16 ? 3.5 : RD > 8 ? 2.6 : 1.8;
+      // short, thick tails only on the bigger drops; small specks stay round or slightly
+      // stretched along their flight line
+      const tailRoom = gap + RD - 15;
+      const L = RD >= 10 && tailRoom > RD * 0.55 ? Math.min(RD * rr(0.9, 1.55), tailRoom) : 0;
+      const body = L
+        ? `<path d="${tearPath(RD, L)}" fill="${fill}" stroke="${INKC}" stroke-width="${fx(sw)}" stroke-linejoin="round"/>`
+        : `<ellipse rx="${fx(RD * 1.18)}" ry="${fx(RD * 0.86)}" fill="${fill}" stroke="${INKC}" stroke-width="${fx(sw)}"/>`;
+      const glint = RD >= 15 ? `<circle cx="${fx(cx - RD * 0.3)}" cy="${fx(cy - RD * 0.34)}" r="${fx(Math.max(2, RD * 0.17))}" fill="#FFF" opacity=".7"/>` : "";
+      dropEls += `<g class="fs-drop" data-cx="${fx(cx)}" data-cy="${fx(cy)}"><g transform="translate(${fx(cx)} ${fx(cy)}) rotate(${fx(a / D2R)})">${body}</g>${glint}</g>`;
+      return true;
+    };
+    // rim ring: a few big round-headed drops in the gaps between fingers, plus medium ones
+    for (let i = 0; i < 16; i++) {
+      const a = a0 + ((i + 0.5) / 16) * 6.283 + rr(-0.07, 0.07);
+      addDrop(a, rr(24, 64), i % 8 === 0 ? rr(17, 23) : rr(9, 16));
     }
-    // ---- 7 gravity drips off the lower edge: a thin tapering trail (.fs-drail) behind
-    // a fat bulging head (.fs-dhead), widths 14–34 px; drip 4 stalls mid-wall and oozes.
+    // mid band: medium drops flung further out
+    for (let i = 0; i < 30; i++) addDrop(rr(0, 6.283), rr(70, 195), rr(5, 13));
+    // far field: fine spatter
+    for (let i = 0; i < 36; i++) addDrop(rr(0, 6.283), rr(190, 350), rr(2.4, 6));
+    // ---- 5 short, fat gravity drips off the lower edge. The trail (.fs-drail) runs from
+    // the rim to the tip at y0 + L; the round head (.fs-dhead) sits at the tip. The head is
+    // drawn at the drip origin and the timeline moves it down by L * frac, so it stays on
+    // the trail tip. Widths 18-30 px.
     finDripMeta = [];
     let drips = "";
-    for (let i = 0; i < 7; i++) {
-      const a = (22 + i * 23 + rr(-6, 6)) * D2R;
-      const e = base(a) - 4;
+    for (let i = 0; i < 5; i++) {
+      const a = (38 + i * 33 + rr(-5, 5)) * D2R;
+      const e = edgeR(a) - 10;
       const x0 = CX + Math.cos(a) * e, y0 = CY + Math.sin(a) * e;
-      const L = Math.min(rr(220, 420), Math.max(90, 1020 - y0));
-      const w = rr(14, 34);
-      const m = { x0, y0, w, L, dx: rr(-45, 45), dl: 0.04 + i * 0.08 + rr(0, 0.08), stall: i === 3 ? 0.45 : 0 };
+      const L = Math.min(rr(70, 130), Math.max(60, 1000 - y0));
+      const w = rr(18, 28);
+      const m = { x0, y0, w, L, dx: rr(-22, 22), dl: 0.04 + i * 0.09 + rr(0, 0.05), stall: i === 3 ? 0.4 : 0 };
       finDripMeta.push(m);
-      const TW = Math.max(5, w * 0.55);
-      const pd = `M${fx(x0)} ${fx(y0)}Q${fx(x0 + m.dx * 0.5)} ${fx(y0 + L * 0.5)} ${fx(x0 + m.dx)} ${fx(y0 + L)}`;
+      const pd = `M${fx(x0)} ${fx(y0)}Q${fx(x0 + m.dx)} ${fx(y0 + L * 0.5)} ${fx(x0)} ${fx(y0 + L)}`;
       drips += `<g class="fs-drip" data-ox="${fx(x0)}" data-oy="${fx(y0)}">`
         + `<g class="fs-drail">`
-        + `<path d="${pd}" fill="none" stroke="${INKC}" stroke-width="${fx(TW + 4.5)}" stroke-linecap="round"/>`
-        + `<path d="${pd}" fill="none" stroke="${PINK}" stroke-width="${fx(TW)}" stroke-linecap="round"/>`
-        + `<path d="${pd}" fill="none" stroke="#FFF" stroke-width="${fx(Math.max(1.6, TW * 0.3))}" stroke-linecap="round" opacity=".4" transform="translate(${fx(-TW * 0.24)} 0)"/></g>`
-        + `<g class="fs-dhead"><ellipse cx="${fx(x0)}" cy="${fx(y0 + w * 0.9)}" rx="${fx(w * 0.62 + 4)}" ry="${fx(w * 0.95 + 6)}" fill="${PINK}" stroke="${INKC}" stroke-width="3"/>`
-        + `<circle cx="${fx(x0 - w * 0.2 - 2)}" cy="${fx(y0 + w * 0.35)}" r="${fx(Math.max(2.5, w * 0.14))}" fill="#FFF" opacity=".8"/></g>`
+        + `<path d="${pd}" fill="none" stroke="${INKC}" stroke-width="${fx(w + 5)}" stroke-linecap="round"/>`
+        + `<path d="${pd}" fill="none" stroke="${PINK}" stroke-width="${fx(w)}" stroke-linecap="round"/>`
+        + `<path d="${pd}" fill="none" stroke="#FFF" stroke-width="${fx(w * 0.22)}" stroke-linecap="round" opacity=".4" transform="translate(${fx(-w * 0.22)} 0)"/></g>`
+        + `<g class="fs-dhead"><circle cx="${fx(x0)}" cy="${fx(y0)}" r="${fx(w / 2 + 2)}" fill="${PINK}" stroke="${INKC}" stroke-width="3"/>`
+        + `<circle cx="${fx(x0 - w * 0.2)}" cy="${fx(y0 - w * 0.18)}" r="${fx(Math.max(2.2, w * 0.1))}" fill="#FFF" opacity=".8"/></g>`
         + `</g>`;
     }
     // evenodd double-ellipse = the faint wet smear / glass fog ring around the splat
@@ -471,6 +499,7 @@
         gsap.set(mo.querySelector(".mo-grip"), { opacity: 0 });
         gsap.set(wrap, { x: 0, y: 0, scale: 1, transformOrigin: "50% 50%" });
         gsap.set(main, { opacity: 0, scale: 0.15, y: 0, svgOrigin: "960 540" });
+        gsap.set(el.querySelector(".fs-slide"), { scale: 1, y: 0, svgOrigin: "960 540" });
         gsap.set(drops, { opacity: 0, scale: 0, x: 0, y: 0, transformOrigin: "50% 50%" });
         gsap.set(rays, { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" });
         // the flying cup leaves the exact hand position, measured scale-aware:
@@ -574,6 +603,10 @@
         tl.set(main, { opacity: 1 }, HIT)
           .fromTo(main, { scale: 0.15 }, { scale: 1, duration: 0.28, ease: "back.out(2.2)" }, HIT)
           .to(main, { y: 40, duration: 3, ease: "power1.in" }, HIT + 0.4);
+        // bigger splat that keeps slowly slipping down the glass while the speaker talks
+        const slide = el.querySelector(".fs-slide");
+        if (slide) tl.set(slide, { scale: 1.28, y: 0, svgOrigin: "960 540" }, HIT)
+          .to(slide, { y: 300, duration: 12, ease: "power1.inOut" }, HIT + 0.5);
         // splash rays fire outward along their radial axes (their inner tips stay put on
         // the splat edge), staggered one frame apart
         tl.set(rays, { opacity: 1 }, HIT)

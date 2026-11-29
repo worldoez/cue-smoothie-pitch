@@ -1,4 +1,4 @@
-/* Slide 18: Skip the queue — the REAL order app (order/index.html) in a phone frame,
+/* Slide 19: Skip the queue — the REAL order app (order/index.html) in a phone frame,
  * driven live with 3 taps on real DOM elements through a same-origin iframe, then the
  * UX talking points. Stage: serve. One presenter click before the cards.
  * The app runs with ?demo=1: orders stay in memory only, so rehearsals stay clean. */
@@ -163,7 +163,7 @@
 
   // ---------- the slide ----------
   Deck.add({
-    n: 18, stage: "serve", title: "Skip the queue", budget: 35, usesOrder: true,
+    n: 19, stage: "serve", title: "Skip the queue", budget: 35, usesOrder: true,
     notes:
       "The phone on the right is the REAL order app (order/index.html with demo=1): nothing is stored, nothing goes to the relay.\n" +
       "Entry click: the phone slides up and the app plays itself. Tap 1 orders Mango Sunrise, tap 2 shows the ticket with the ID price, tap 3 places it: Received, then Making, then the tracker.\n" +

@@ -105,18 +105,18 @@
         </svg>
         <!-- the counter -->
         <div style="position:absolute;left:0;right:0;bottom:0;height:190px;background:#8A6A4A;border-top:6px solid ${INK};box-shadow:0 -12px 30px rgba(37,41,43,.18)"></div>
-        <!-- the bell on the counter, with ding arcs -->
-        <svg class="bell boil" viewBox="0 0 150 150" style="position:absolute;left:1500px;top:745px;width:150px;overflow:visible" aria-hidden="true">
+        <!-- the service bell, hung on a short cord from the underside of the awning edge, with ding arcs -->
+        <svg class="bell boil" viewBox="0 0 170 170" style="position:absolute;left:1465px;top:178px;width:170px;overflow:visible;transform-origin:85px 14px" aria-hidden="true">
           <g class="dinring" opacity="0">
-            <path d="M12 34 Q4 52 10 70" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
-            <path d="M2 20 Q-8 50 0 82" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <path d="M24 96 Q14 124 22 152" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+            <path d="M10 80 Q-2 122 8 164" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
           </g>
-          <g transform="translate(15 8)">
-            <path d="M60 16 q34 0 36 44 l8 18 H16 l8 -18 q2 -44 36 -44Z" fill="#F6C27A" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
-            <circle cx="60" cy="88" r="8" fill="#F6C27A" stroke="${INK}" stroke-width="4"/>
-            <path d="M60 16 q0 -12 0 -12" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="60" cy="6" r="7" fill="#F2D9C2" stroke="${INK}" stroke-width="4"/>
-          </g>
+          <!-- mount button + short cord, fixed under the awning's scalloped edge -->
+          <circle cx="85" cy="14" r="7" fill="#F2D9C2" stroke="${INK}" stroke-width="4"/>
+          <path d="M85 14 V64" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+          <!-- bell: rounded dome, flared lip, clapper bead (~102 px wide) -->
+          <path d="M85 60 q40 0 42 48 l9 22 H34 l9 -22 q2 -48 42 -48Z" fill="#F6C27A" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="85" cy="140" r="9" fill="#F6C27A" stroke="${INK}" stroke-width="4"/>
         </svg>
         <!-- twinkles around the word -->
         <svg class="tw1 boil" viewBox="0 0 60 60" style="position:absolute;left:690px;top:280px;width:56px;overflow:visible;opacity:0" aria-hidden="true"><path d="M30 4 Q33 24 56 30 Q33 36 30 56 Q27 36 4 30 Q27 24 30 4Z" fill="#F8EBDA" opacity=".9"/></svg>
@@ -146,9 +146,12 @@
         tl.add(() => Deck.ctx.sfx("whoosh"), 0.05)
           .fromTo(el.querySelector(".tray"), { x: -780, y: 30 }, { x: 0, y: 0, duration: 0.7, ease: "power3.out" }, 0.15)
           .add(() => Deck.ctx.sfx("thunk"), 0.85)
-          // the bell dings (chime) and shakes once with it; the ding arcs flash
+          // the bell dings (chime) and swings once with it — a ring wobble hung from its cord,
+          // rotating about the mount under the awning (ends upright so the print frame reads clean)
           .add(() => Deck.ctx.sfx("chime"), 0.95)
-          .to(el.querySelector(".bell"), { rotation: 12, duration: 0.09, yoyo: true, repeat: 5, ease: "power1.inOut" }, 0.95)
+          .fromTo(el.querySelector(".bell"), { rotation: -8 },
+            { rotation: 6, duration: 0.12, yoyo: true, repeat: 3, ease: "power1.inOut", transformOrigin: "85px 14px" }, 0.95)
+          .to(el.querySelector(".bell"), { rotation: 0, duration: 0.12, ease: "power1.inOut" }, 1.43)
           .fromTo(el.querySelector(".dinring"), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 0.95)
           .to(el.querySelector(".dinring"), { opacity: 0, duration: 0.35 }, 1.45)
           .fromTo(el.querySelector(".ticket"), { scale: 0, rotation: 24 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.4)" }, 1.1)
@@ -228,7 +231,7 @@
       </div>
       <div class="reveal" style="position:absolute;color:${INK};${REV}">
         <div class="r-see" style="font-family:var(--font-display);font-weight:800;font-size:46px;color:${INK};white-space:nowrap">Let's see what you ordered!</div>
-        <div class="r-kick s-kicker" style="font-size:34px;color:${INK};opacity:.85">Ordered in the CUE app — ready at the YIA counter</div>
+        <div class="r-kick s-kicker" style="font-size:34px;color:${INK};opacity:.85">${o.source === "example" ? "Example order preview" : "Placed in the CUE app — pick up at YIA"}</div>
         <h2 class="s-title drink-name" style="font-size:84px;margin:4px 0 10px;white-space:nowrap;color:${INK}">${drink}</h2>
         <div class="pill-row" style="display:flex;align-items:center;gap:18px;margin:2px 0 12px;white-space:nowrap"><div class="placed-label" style="font-size:30px;color:${INK};opacity:.85">Order #1 · placed under the name</div>
         <div class="name-pill" style="display:inline-block;background:${CREAM};color:${INK};border-radius:999px;padding:6px 30px;font-family:var(--font-display);font-weight:800;font-size:38px;max-width:26ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.name || "Guest"}</div></div>
@@ -309,8 +312,19 @@
     onOrder: (el, o, ctx) => {
       const nm = el.querySelector(".drink-name"); if (nm) nm.textContent = o.drinkName || CONTENT.drinkName(o.fruits, o.base);
       const pill = el.querySelector(".name-pill"); if (pill) pill.textContent = o.name || "Guest";
+      const kick = el.querySelector(".r-kick"); if (kick) kick.textContent = o.source === "example" ? "Example order preview" : "Placed in the CUE app — pick up at YIA";
       const pick = el.querySelector(".pick-line"); if (pick) pick.textContent = picksLine(o, ctx);
       const lbl = el.querySelector(".cuplabel"); if (lbl) lbl.textContent = sizeOf(o) || "";
+      const first = (o.fruits && o.fruits[0]) || "", second = (o.fruits && o.fruits[1]) || first;
+      const liq = el.querySelector(".jug-liq");
+      if (liq) {
+        const rects = liq.querySelectorAll("rect");
+        const ellipses = liq.querySelectorAll("ellipse");
+        if (rects[0]) rects[0].setAttribute("fill", juice(second));
+        if (rects[2]) rects[2].setAttribute("fill", juice(first));
+        if (ellipses[0]) ellipses[0].setAttribute("fill", juice(first));
+      }
+      const stream = el.querySelector(".stream"); if (stream) stream.style.background = juice(first);
       const prod = CONTENT.drinkProduct(o);
       const img = el.querySelector(".cupimg");
       if (img) {

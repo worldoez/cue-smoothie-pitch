@@ -82,7 +82,7 @@
   set("nYia", yiaPct);
   var factsSrc = $("#factsSrc");
   if (factsSrc) factsSrc.textContent = "From our survey: " + usableN + " usable answers out of " + rawN +
-    ". Stated intent runs high, so we plan on about 30% actually buying.";
+    ". Purchase intent is hypothetical, so a small live pilot is needed to measure actual buying.";
 
   /* ---------- how we built it ---------- */
   set("stepRaw", rawN);

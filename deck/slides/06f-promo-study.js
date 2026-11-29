@@ -210,11 +210,11 @@
           /* 2 · the test: two equal option cards, held-constant line underneath */
           .deck-19-8 .abouter { position:absolute; inset:0; }
           .deck-19-8 .abgrid { position:absolute; left:120px; top:638px; width:680px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-          .deck-19-8 .abc { position:relative; box-sizing:border-box; height:190px; border:5px solid ${INK}; border-radius:18px; padding:16px 20px; box-shadow:0 10px 0 rgba(37,41,43,.18); display:flex; flex-direction:column; align-items:flex-start; }
+          .deck-19-8 .abc { position:relative; box-sizing:border-box; height:224px; border:5px solid ${INK}; border-radius:18px; padding:16px 20px; box-shadow:0 10px 0 rgba(37,41,43,.18); display:flex; flex-direction:column; align-items:flex-start; }
           .deck-19-8 .abtag { position:absolute; right:16px; top:14px; width:42px; height:42px; border-radius:50%; background:${INK}; color:${CREAM}; display:grid; place-items:center; font-family:var(--font-display); font-weight:800; font-size:24px; line-height:1; }
           .deck-19-8 .abname { font-family:var(--font-display); font-weight:800; font-size:31px; line-height:1.1; margin-top:12px; }
           .deck-19-8 .absub { font-size:21px; line-height:1.2; opacity:.8; margin-top:4px; }
-          .deck-19-8 .abheld { position:absolute; left:120px; top:842px; width:680px; font-size:24px; line-height:1.25; }
+          .deck-19-8 .abheld { position:absolute; left:120px; top:876px; width:680px; font-size:24px; line-height:1.25; }
           .deck-19-8 .abheld b { font-family:var(--font-display); font-weight:800; }
           /* 3 · what we track: a hairline list, not four more cards */
           .deck-19-8 .measure { position:absolute; left:860px; top:584px; width:480px; }
@@ -229,13 +229,14 @@
           .deck-19-8 .tls { position:relative; padding:0 0 20px 34px; font-size:21px; line-height:1.25; }
           .deck-19-8 .tls::before { content:""; position:absolute; left:0; top:2px; width:19px; height:19px; border-radius:50%; background:${CREAM}; border:3px solid ${INK}; box-sizing:border-box; }
           .deck-19-8 .tls i { display:block; font-style:normal; font-family:var(--font-display); font-weight:800; font-size:24px; line-height:1.1; color:${STRAW}; margin-bottom:3px; }
-          /* Study music = a small media pill under the test column: mute + slider + % on one row. */
-          .deck-19-8 .mbar { position:absolute; left:120px; top:898px; width:680px; height:58px; background:${CREAM}; border:4px solid ${INK}; border-radius:999px; box-sizing:border-box; padding:8px 22px; box-shadow:0 10px 10px rgba(37,41,43,.22); z-index:5; display:flex; align-items:center; gap:14px; }
-          .deck-19-8 .mlab { font-family:var(--font-display); font-weight:800; font-size:23px; }
+          /* The audio control belongs to condition B, so the sample and its control read together. */
+          .deck-19-8 .abc .mbar { position:absolute; left:14px; right:14px; bottom:10px; height:42px; background:${CREAM}; border:3px solid ${INK}; border-radius:999px; box-sizing:border-box; padding:3px 8px; box-shadow:0 4px 0 rgba(37,41,43,.14); z-index:5; display:flex; align-items:center; gap:8px; }
+          .deck-19-8 .mlab { font-family:var(--font-display); font-weight:800; font-size:16px; white-space:nowrap; }
           .deck-19-8 .mrow2 { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
-          .deck-19-8 .mrow2 input { flex:1; min-width:0; height:32px; accent-color:${STRAW}; }
-          .deck-19-8 .mval { font-size:23px; font-weight:700; width:60px; text-align:right; font-variant-numeric:tabular-nums; }
-          .deck-19-8 .mmute { width:42px; height:42px; flex:none; padding:0; background:none; border:3px solid ${INK}; border-radius:12px; display:grid; place-items:center; cursor:pointer; }
+          .deck-19-8 .mrow2 input { flex:1; min-width:0; height:24px; accent-color:${STRAW}; }
+          .deck-19-8 .mval { font-size:16px; font-weight:700; width:38px; text-align:right; font-variant-numeric:tabular-nums; }
+          .deck-19-8 .mmute { width:32px; height:32px; flex:none; padding:0; background:none; border:2px solid ${INK}; border-radius:9px; display:grid; place-items:center; cursor:pointer; }
+          .deck-19-8 .mbar .mmute svg { width:21px; height:21px; }
           .deck-19-8 .mbar .icoff { display:none; }
           .deck-19-8 .mbar.off .icoon { display:none; }
           .deck-19-8 .mbar.off .icoff { display:block; }
@@ -277,10 +278,20 @@
               <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><path d="M10 26h14l16-13v38L24 38H10z" fill="#FFF1DD" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M47 24q7 8 0 16M54 18q13 14 0 28" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/></svg>
               <div class="abname">Light playlist</div>
               <div class="absub">Instrumental, low volume</div>
+              <div class="mbar" data-interactive style="opacity:0;transform-origin:50% 50%">
+                <div class="mrow2">
+                  <button type="button" class="mmute" aria-label="Mute or unmute the study playlist">
+                    <svg class="icoon" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19 h9 l11 -10 v30 l-11 -10 h-9 z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M33 19 q6 5 0 10 M37 14 q11 10 0 20" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>
+                    <svg class="icoff" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19 h9 l11 -10 v30 l-11 -10 h-9 z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M32 18 l13 12 M45 18 l-13 12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>
+                  </button>
+                  <input type="range" min="0" max="100" step="1" value="20" aria-label="Study playlist volume">
+                  <b class="mval">20%</b>
+                </div>
+              </div>
             </div>
           </div>
           <div class="abheld"><b>Held constant:</b> menu, prices, Buddy Bundle, staffing</div>
-          <div class="nextcol">
+          <div class="nextcol" style="opacity:0">
             <div class="abnext stepno"><b>4</b>Next steps</div>
             <div class="tlrow">
               <div class="tls"><i>Week 1</i>Version one runs five afternoons</div>
@@ -296,23 +307,6 @@
             <div class="mtr"><b>Seat conversion</b><span>buyers who sit down</span></div>
             <div class="mtr"><b>Repeat visits</b><span>who comes back</span></div>
             <div class="mtr"><b>Add-on sales</b><span>extras per order</span></div>
-          </div>
-        </div>
-        <div class="mbar" data-interactive style="opacity:0;transform-origin:80% 100%">
-          <span class="mlab">Study music</span>
-          <div class="mrow2">
-            <button type="button" class="mmute" aria-label="Mute or unmute the study music">
-              <svg class="icoon" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
-                <path d="M7 19 h9 l11 -10 v30 l-11 -10 h-9 z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M33 19 q6 5 0 10 M37 14 q11 10 0 20" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-              </svg>
-              <svg class="icoff" viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
-                <path d="M7 19 h9 l11 -10 v30 l-11 -10 h-9 z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M32 18 l13 12 M45 18 l-13 12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <input type="range" min="0" max="100" step="1" value="20" aria-label="Study music volume">
-            <b class="mval">20%</b>
           </div>
         </div>
         <div class="source">02_likert_summary.csv and 04_occasion.csv (n = ${pre.n || occN})</div>
@@ -336,13 +330,15 @@
         });
         window.DeckAudio && DeckAudio.stop(); // no stage loop under the study track
         startMusic();
+        gsap.set(el.querySelectorAll(".cardwrap"), { opacity: 0, y: 44 });
         const tl = gsap.timeline({ onComplete: () => { if (!MUSIC.dragged) MUSIC.state.v = 0.2; } });
         tl.set(MUSIC.state, { v: 0.8 }, 0)
           .from(el.querySelector(".s-kicker"), { y: 40, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 0)
           .from(el.querySelector(".s-title"), { y: 50, opacity: 0, duration: 0.6, ease: "back.out(1.6)" }, 0.1)
           .add(() => Deck.ctx.sfx("pop"), 0.35)
-          .from(el.querySelector('.cardwrap[data-i="0"]'), { y: 44, opacity: 0, duration: 0.55, ease: "power3.out" }, 0.4)
-          .from(el.querySelector('.cardwrap[data-i="1"]'), { y: 44, opacity: 0, duration: 0.55, ease: "power3.out" }, 0.52)
+          .to(el.querySelector('.cardwrap[data-i="0"]'), { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.4)
+          .to(el.querySelector('.cardwrap[data-i="1"]'), { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.62)
+          .to(el.querySelector('.cardwrap[data-i="2"]'), { y: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.84)
           .to(MUSIC.state, { v: 0.2, duration: 5, ease: "power1.inOut" }, 5)   // 5 s hold, then 5 s fade
           .set(MUSIC.state, { v: 0.2 }, 9.99)                                  // fast-forward guarantee
           .add(() => Deck.ctx.sfx("pop"), 10)
@@ -354,7 +350,7 @@
         return gsap.timeline()
           .add(() => Deck.ctx.sfx("whoosh"), 0)
           .set(w, { opacity: 1 }, 0)
-          .from(w.querySelectorAll(".abgrid, .abheld, .nextcol"), { opacity: 0, y: 24, stagger: 0.1, duration: 0.4, ease: "power3.out" }, 0.05);
+          .from(w.querySelectorAll(".abgrid, .abheld"), { opacity: 0, y: 24, stagger: 0.1, duration: 0.4, ease: "power3.out" }, 0.05);
       },
       (el) => {
         const m = el.querySelector(".measure");
@@ -362,7 +358,8 @@
           .set(m, { opacity: 1 }, 0)
           .add(() => Deck.ctx.sfx("pop"), 0)
           .from(m.querySelector(".chipcap"), { opacity: 0, y: -14, duration: 0.3, ease: "power2.out" }, 0)
-          .fromTo(m.querySelectorAll(".mtr"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: "power3.out" }, 0.05);
+          .fromTo(m.querySelectorAll(".mtr"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.4, ease: "power3.out" }, 0.05)
+          .fromTo(el.querySelector(".nextcol"), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.85);
       }
     ]
   });

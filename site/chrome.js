@@ -4,11 +4,10 @@
 (function () {
   "use strict";
 
-  var PICKUP = "YIA Building, ground floor, next to the stairwell. Weekdays 10:00 to 18:00.";
   var IMG = "../assets/img/cue-logo.png";
   var FALLBACK = "onerror=\"this.parentNode.classList.add('txt')\"";
 
-  // Site links (relative to /site/). "Survey" points at the untouched /survey page.
+  // Main shop links (relative to /site/); the survey is linked from Research.
   var PAGES = [
     { href: "menu.html", label: "Menu" },
     { href: "story.html", label: "Our story" },
@@ -16,20 +15,18 @@
     { href: "find.html", label: "Find us" },
     { href: "support.html", label: "Help" }
   ];
-  // Project work lives in the footer, not the nav: customers do not need it, the class panel can find it.
-  var WORK = [
-    { href: "qa.html", label: "Questions and answers" },
-    { href: "finds.html", label: "What we learned" },
-    { href: "../survey/index.html", label: "The survey" },
-    { href: "../deck/index.html", label: "The pitch" }
-  ];
-
-  // The project root page (../index.html) is the hub card for the whole project:
-  // website, order app and pitch deck. One link back to it lives in the nav (left of
-  // the site links on desktop, first item of the burger drawer on phone) and in the
-  // footer, on every page.
+  // The shop home is part of the site navigation. The project hub stays outside
+  // the customer-facing site chrome.
   var HUB_HREF = "../index.html";
-  var HUB_LABEL = "All CUE";
+  var HUB_LABEL = "Project hub";
+  var FOOTER = [
+    { href: HUB_HREF, label: HUB_LABEL },
+    { href: "menu.html", label: "Menu" },
+    { href: "story.html", label: "Our story" },
+    { href: "find.html", label: "Find us" },
+    { href: "../order/index.html", label: "Order ahead" },
+    { href: "../deck/index.html", label: "Watch the pitch" }
+  ];
   var HUB_ICO =
     '<span class="hub-ico" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"' +
@@ -37,7 +34,8 @@
     '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 10.2V20h13v-9.8"/><path d="M10 20v-5h4v5"/>' +
     "</svg></span>";
   function hubLink(cls) {
-    return '<a class="' + cls + '" href="' + HUB_HREF + '">' + HUB_ICO + HUB_LABEL + "</a>";
+    var cur = (location.pathname.split("/").pop() || "index.html") === HUB_HREF;
+    return '<a class="' + cls + (cur ? " cur" : "") + '" href="' + HUB_HREF + '"' + (cur ? ' aria-current="page"' : "") + ">" + HUB_ICO + HUB_LABEL + "</a>";
   }
 
   var here = location.href.split("#")[0].split("?")[0].split("/").pop() || "index.html";
@@ -46,8 +44,6 @@
     var aria = p.href === here ? ' aria-current="page"' : "";
     return '<a class="' + extraCls + cur + '" href="' + p.href + '"' + aria + ">" + p.label + "</a>";
   }
-  var FOOT = PAGES;
-
   var brandmark =
     '<span class="brandmark">' +
     '<img src="' + IMG + '" alt="CUE logo sticker" ' + FALLBACK + ">" +
@@ -58,9 +54,8 @@
   header.innerHTML =
     '<div class="nav-inner">' +
     '<a class="nav-logo" href="index.html" aria-label="CUE — home">' +
-    brandmark + '<span class="nav-word">CUE</span></a>' +
+    brandmark + '<span class="nav-word">Smoothie</span></a>' +
     '<nav class="nav-links" id="siteLinks" aria-label="Site">' +
-    hubLink("nav-link nav-hub") +
     PAGES.map(function (p) { return link(p, "nav-link"); }).join("") +
     '<a class="nav-link nav-link-drawer-order" href="../order/index.html">Order ahead</a>' +
     '</nav>' +
@@ -108,17 +103,13 @@
   var footer = document.createElement("footer");
   footer.className = "foot dark on-dark";
   footer.innerHTML =
-    '<div class="wrap foot-grid">' +
-    '<p class="foot-logo">' + brandmark + "</p>" +
-    '<div class="foot-col"><p class="foot-h">Visit</p><p class="foot-pickup">' + PICKUP + "</p>" +
-    '<a class="foot-link" href="../order/index.html">Order ahead</a></div>' +
-    '<nav class="foot-col" aria-label="Site links"><p class="foot-h">The shop</p>' +
-    hubLink("foot-link foot-hub") +
-    FOOT.map(function (p) { return link(p, "foot-link"); }).join("") +
+    '<div class="wrap foot-inner">' +
+    '<a class="foot-logo" href="index.html" aria-label="CUE Smoothie home">' + brandmark + "</a>" +
+    '<nav class="foot-links" aria-label="Footer">' +
+    FOOTER.map(function (p) { return link(p, "foot-link"); }).join("") +
     "</nav>" +
-    '<nav class="foot-col" aria-label="Project work"><p class="foot-h">Behind the shop</p>' +
-    WORK.map(function (p) { return link(p, "foot-link"); }).join("") +
-    "</nav>" +
+    '<p class="foot-pickup">Find us at the YIA Building, ground floor, next to the stairwell.</p>' +
+    '<p class="foot-open-hours">Weekdays 10:00 to 18:00</p>' +
     '<p class="foot-team" id="footTeam"></p>' +
     "</div>";
   document.body.appendChild(footer);

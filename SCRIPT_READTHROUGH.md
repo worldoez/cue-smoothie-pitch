@@ -186,7 +186,7 @@ Here you go. [Pull the real cup from behind the screen and hand it to the profes
 
 **Slide 19.95 — Our concept** [three clicks, ~35 s]
 Here is the whole idea on one screen.
-[click 1] The problem: three in four students have not bought a smoothie in three months, and waiting time takes 11 of their 100 points.
+[click 1] The problem: three in four students have not bought a smoothie in three months, and short waiting time got 11 of 100 importance points.
 [click 2] Our solution: CUE, fresh-fruit smoothies, ten drinks, at the YIA Building, with order-ahead so there is no queue.
 [click 3] Why believe us? 69% say they would buy and 65% would use the pre-order page. Students would pay about HK$13 more than they spend today, and at HK$25, 75% still buy. Now the detail behind that.
 

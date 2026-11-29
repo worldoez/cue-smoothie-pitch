@@ -46,7 +46,7 @@
   // The big Q&A call-to-action: the same URL the old fourth QR card used, now one chunky
   // centred banner instead of a fourth card. Also opened by the Q key (see step()).
   const QA_PATH = "site/qa.html";
-  const QA = { top: 798, h: 96, w: 880 };
+  const QA = { left: 680, top: 806, h: 92, w: 760 };
 
   // hatch.js loads before slide scripts, so this is stable at module load; still guarded.
   const HAS_HATCH = !!(window.Hatch && window.Hatch.shade);
@@ -144,7 +144,7 @@
     .fe-tile p{font-size:22px;font-weight:600;margin:0;opacity:.68;text-align:center;padding:0 16px}
     a.fe-tile{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
     a.fe-tile:hover{transform:translateY(-6px);box-shadow:0 16px 0 ${INK}}
-    .fe-cta{position:absolute;left:50%;top:${QA.top}px;width:${QA.w}px;height:${QA.h}px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:22px;background:${MANGO};border:5px solid ${INK};border-radius:999px;box-shadow:0 10px 0 ${INK};padding:0 26px;text-decoration:none;color:${INK}}
+    .fe-cta{position:absolute;left:${QA.left}px;top:${QA.top}px;width:${QA.w}px;height:${QA.h}px;display:flex;align-items:center;justify-content:center;gap:18px;background:${MANGO};border:5px solid ${INK};border-radius:999px;box-shadow:0 10px 0 ${INK};padding:0 22px;text-decoration:none;color:${INK}}
     .fe-qa-bub{width:58px;height:52px;line-height:0;flex:0 0 auto}
     .fe-qa-txt{display:inline-flex;flex-direction:column;align-items:flex-start;gap:7px;white-space:nowrap}
     .fe-qa-big{font-family:var(--font-display);font-weight:900;font-size:42px;line-height:1;white-space:nowrap}
@@ -152,7 +152,8 @@
     .fe-qa-key{font-weight:800;font-size:19px;background:${CREAM};border:3px solid ${INK};border-radius:999px;padding:9px 17px;flex:0 0 auto;line-height:1}
     a.fe-cta{cursor:pointer;transition:box-shadow .15s ease,background .15s ease}
     a.fe-cta:hover{box-shadow:0 16px 0 ${INK};background:${PEACH}}
-    .fe-logo{width:132px;height:auto}
+    .fe-logo{height:170px;width:auto;display:block}
+    .fe-word{font-family:var(--font-display);font-weight:800;font-size:96px;line-height:.9;letter-spacing:-.02em;color:${INK};margin-bottom:14px}
     .fe-foot{position:absolute;left:0;right:0;top:962px;text-align:center;font-size:25px;font-weight:600;letter-spacing:.3px;color:${INK};opacity:.55}
     .fe-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
     .fe-paper{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -194,9 +195,9 @@
           <span class="fe-qa-bub" aria-hidden="true">${bubSVG()}</span>
           <span class="fe-qa-txt"><span class="fe-qa-big">Questions? Start our Q&amp;A</span><span class="fe-qa-sub">Open the Q&amp;A page on our website</span></span>
         </a>
-        <div class="fe-brandlock" style="position:absolute;left:74px;top:866px;text-align:left">
-          <img class="fe-logo" src="../assets/img/cue-logo.png" alt="CUE" style="display:block;width:132px;height:auto;margin:0 0 10px 4px">
-          <div style="font-family:var(--font-display);font-weight:800;font-size:34px;color:${INK};opacity:.85;line-height:1">CUE Smoothie</div>
+        <div class="fe-brandlock" style="position:absolute;left:96px;top:776px;display:flex;align-items:flex-end;gap:26px">
+          <img class="fe-logo" src="../assets/img/cue-logo.png" alt="CUE Smoothie">
+          <div class="fe-word">Smoothie</div>
         </div>
         <div class="fe-foot">${slogan}</div>
         <div class="fe-confetti"></div>

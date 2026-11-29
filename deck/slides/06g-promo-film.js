@@ -1,4 +1,4 @@
-/* Promotion: the 15-second CUE reel (deck v4). Sits after the posters (19.5), before the Buddy Bundle (19.6).
+/* Promotion: the 15-second CUE reel (deck v4). Sits after the posters (18), before the Buddy Bundle (18.4).
    The video carries the brand song itself, so the slide's background loop is off and the video plays WITH sound
    on the first click (a user gesture, so the browser allows it). If the browser blocks sound it falls back to muted
    and a click on the phone unmutes. Source film: ad/pieces/cue-ad-paper (cut-paper style), copy at assets/video/. */
@@ -11,7 +11,7 @@
     "It ends on the logo, so people know where to go."
   ];
   Deck.add({
-    n: 19.55, stage: "serve", title: "Promotion: the film", budget: 20, music: "none",
+    n: 18.2, stage: "serve", title: "Promotion: the film", budget: 20, music: "none",
     notes: "Click 1: the CUE reel plays with sound (about 15 s). The brand song is the voice of the ad: the whole chorus 'I want CUE, you want CUE, "
       + "fresh smoothies made for you' lands inside it, and the ad ends on the logo.\n"
       + "Click 2: the three reasons. Do not talk over the chorus; start speaking when the logo appears.\n"

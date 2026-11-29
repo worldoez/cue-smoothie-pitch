@@ -38,7 +38,7 @@
 
   // ---------------- 1. Brand opener ----------------
   Deck.add({
-    n: 1, stage: "plant", title: "Brand opener", budget: 25, music: "brand", musicVol: 0.3,
+    n: 1, stage: "intro", title: "Brand opener", budget: 25, music: "brand", musicVol: 0.3,
     notes: "Role 1. Let the cup draw itself while you greet the room.\n\"Hi, we're team ___. This is CUE: smoothies made from what CUHK students told us. Blended fresh on your cue.\"",
     html: () => `${room("none")}
       <div class="logo-wrap" style="position:absolute;left:0;top:110px;width:1920px;display:flex;justify-content:center">
@@ -75,7 +75,7 @@
   // ---------------- 2. Cuethie walks out, then spills (one slide) ----------------
   const FLOOR_Y = 905, MO_L = 480, MO_T = 380;
   Deck.add({
-    n: 2, stage: "plant", title: "Cuethie and the spill", budget: 35, music: "brand", musicVol: 0.2,
+    n: 2, stage: "intro", title: "Cuethie and the spill", budget: 35, music: "brand", musicVol: 0.2,
     notes: "Cuethie walks in on the first Next with our first smoothie. \"Meet Cuethie, our mascot.\"\nNext: he trips and the smoothie spills on the floor. Act surprised: \"Oh no, Cuethie!\"\nClick 3: \"That's okay. We'll show you how to make a new one, from the seed up.\"",
     html: (ctx) => `${room("none")}
       <svg viewBox="0 0 1920 1080" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">

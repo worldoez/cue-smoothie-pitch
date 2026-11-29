@@ -111,7 +111,7 @@
 
   Deck.add({
     n: 19.95, stage: "cheers", title: "Our concept", budget: 35,
-    notes: "About 35 seconds, three clicks. The concept in one screen, before the evidence.\nClick 1 — the problem: students want taste and a fair price, but most have not had a smoothie lately and waiting time takes 11 of 100 points.\nClick 2 — our solution: CUE, fresh-fruit smoothies from a short menu, at the YIA Building, with order-ahead in the app so there is no queue.\nClick 3 — why believe us: it comes from the survey (next slide) and held up in the tests: students would pay more than they spend now, and HK$25 keeps most buyers.\nEvery number is read from content/data.js.",
+    notes: "About 35 seconds, three clicks. The concept in one screen, before the evidence.\nClick 1 — the problem: students want taste and a fair price, but most have not had a smoothie lately and students gave short waiting time 11 of 100 importance points.\nClick 2 — our solution: CUE, fresh-fruit smoothies from a short menu, at the YIA Building, with order-ahead in the app so there is no queue.\nClick 3 — why believe us: it comes from the survey (next slide) and held up in the tests: students would pay more than they spend now, and HK$25 keeps most buyers.\nEvery number is read from content/data.js.",
     html: () => {
       const app = likert("Would use pre-order app").pct_agree;
       return `
@@ -121,7 +121,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px">
           <div class="cp-card ink" data-i="0" style="--cp:${STRAW}">
             <div class="cp-num">1. The problem</div>
-            <p class="cp-say"><b>${pct(noSmoothie3m().pct)}</b> have not bought a smoothie in three months, and waiting time takes <b>${pts("Wait time")} of 100</b> points.</p>
+            <p class="cp-say"><b>${pct(noSmoothie3m().pct)}</b> have not bought a smoothie in three months. And queues matter: when students split 100 points across what makes a drink good, <b>${pts("Wait time")}</b> went to short waiting time.</p>
           </div>
           <div class="cp-card ink" data-i="1" style="--cp:${BLUE}">
             <div class="cp-num">2. Our solution</div>

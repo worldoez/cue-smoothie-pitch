@@ -1,4 +1,4 @@
-/* Promotion: the three posters get posted one per click (deck v3). Sits after slide 19, before the evidence slide.
+/* Promotion: the three posters get posted one per click (deck v3). Sits after slide 17.5, before the promotion film.
    Posters are the team's AI-made art in ARTIFACTS/ (compressed copies in assets/img/posters/). */
 (function () {
   const posters = [
@@ -8,7 +8,7 @@
   ];
   const W = 520, Hh = 780; // 2:3
   Deck.add({
-    n: 19.5, stage: "serve", title: "Promotion: the posters", budget: 50, music: "brand", musicVol: 0.12,
+    n: 18, stage: "serve", title: "Promotion: the posters", budget: 50, music: "brand", musicVol: 0.12,
     notes: "Click 1: Buddy Bundle (buy 2, get 10% off, 14:00-17:00, CUHK ID).\nClick 2: Skip the queue (scan to order, no app download, pick up at YIA).\nClick 3: Chill hangout spot (cozy seating, mellow playlist).\nThe brand jingle will play under this slide once assets/audio/brand-song.mp3 exists. Note: the QR printed on the poster is AI art and will not scan; use the live QR on the order slide.",
     html: () => `
       <div class="pad" style="inset:118px 130px auto"><div class="s-kicker" style="font-size:34px">Promotion</div>

@@ -295,7 +295,6 @@
   }
   function byoTile() {
     return '<button type="button" class="byo-tile" data-open="build">' +
-      '<span class="nm display">Mix your own</span>' +
       '<span class="ds">Pick 1–' + M.maxFruits + " fruits, one base and up to " + M.maxAddons + " extras. First extra free, then HK$5 each.</span>" +
       '<span class="price">from HK$' + priceOf("S", 0) + "</span></button>";
   }
@@ -457,7 +456,7 @@
         '" alt="' + esc(cfg.name) + ' render"></div>' +
         '<div class="hero-txt"><h2 class="display">' + esc(cfg.name) + '</h2><p class="ds">' + esc(cfg.desc) + "</p></div></div>";
     }
-    return '<div class="detail-hero text-first">' + chipDot(cfg.fruits, "big") +
+    return '<div class="detail-hero text-first">' + (cfg.fruits && cfg.fruits.length ? chipDot(cfg.fruits, "big") : "") +
       '<div class="hero-txt"><h2 class="display">' + esc(cfg.name) + '</h2><p class="ds">' + esc(cfg.desc) + "</p></div></div>";
   }
   function openDetail(cfg, dir) {
@@ -498,14 +497,14 @@
 
     show(
       heroHTML(cfg) +
-      '<div class="sect"><div class="hd"><h3 class="display">Fruit</h3><span class="hint" id="fruitHint"></span></div>' +
+      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">1</span>Fruit</h3><span class="hint" id="fruitHint"></span></div>' +
       '<div class="opts">' + fruitOpts + "</div></div>" +
-      '<div class="sect"><div class="hd"><h3 class="display">Base</h3><span class="hint">pick one</span></div>' +
+      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">2</span>Base</h3><span class="hint">pick one</span></div>' +
       '<div class="opts">' + baseOpts + "</div></div>" +
-      '<div class="sect"><div class="hd"><h3 class="display">Size</h3><span class="hint">CUHK ID price</span></div>' +
+      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">3</span>Size</h3><span class="hint">CUHK ID price</span></div>' +
       '<div class="size-row">' + sizeOpts + "</div>" +
       '<div class="size-note">' + sizeBadge() + "</div></div>" +
-      '<div class="sect"><div class="hd"><h3 class="display">Extras</h3><span class="hint">first extra free, then HK$5 each</span></div>' +
+      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">4</span>Extras</h3><span class="hint">first extra free, then HK$5 each</span></div>' +
       extraOpts + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Takeaway</h3><span class="hint">optional</span></div>' + bagOpt + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Sweetness</h3></div><div class="opts">' + sweetOpts + "</div></div>" +
@@ -1011,12 +1010,8 @@
           '<span class="req">Saved on this device</span>' +
         "</span>" +
       "</div>" +
-      '<a class="me-site" href="../index.html">' + ICON.home +
-        '<span class="body"><span class="t1">Back to the CUE site</span>' +
-        '<span class="t2">The pitch site and the big deck</span></span></a>' +
-      '<div class="me-row"><span class="body">Pitch screen link<span class="sub">' +
-        (on ? "Linked to the pitch screen" : "Not linked: orders stay on this phone") + "</span></span>" +
-        '<span class="dot' + (on ? " dot-linked" : "") + '" aria-hidden="true"></span></div>' +
+      '<p class="me-link-status"><span class="dot' + (on ? " dot-linked" : "") + '" aria-hidden="true"></span>' +
+        (on ? "Linked to the pitch screen" : "Orders stay on this phone") + "</p>" +
       '<h3 class="me-grouph">Your orders</h3>' +
       '<button type="button" class="me-row" id="histRow">' + ICON.receipt +
         '<span class="body">Order history<span class="sub">Past orders on this device</span></span>' +
@@ -1028,8 +1023,14 @@
           '<span class="soon-note">Pay at the counter for now — cash or Octopus.</span>' +
         "</div>" +
       "</div>" +
+      '<h3 class="me-grouph">Explore</h3>' +
+      '<div class="me-explore">' +
+        '<a class="me-card" href="../site/index.html">' + ICON.home + '<span class="body"><span class="t1">Smoothie website</span><span class="t2">Menu, story, find us</span></span></a>' +
+        '<a class="me-card" href="../deck/index.html"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span class="body"><span class="t1">Pitch deck</span><span class="t2">The slideshow</span></span></a>' +
+      '</div>' +
+      '<a class="me-hub-link" href="../index.html">Back to project hub</a>' +
       '<div class="fresh-block">' +
-        '<button type="button" class="btn ghost fresh-btn" id="freshStart">Start fresh (clear demo data)</button>' +
+        '<button type="button" class="fresh-btn" id="freshStart">Reset demo data</button>' +
         '<p class="fresh-note">Demo: orders you place appear on the pitch screen.</p>' +
       "</div>" +
       '<details class="dev"><summary>Developer options</summary><div class="dev-body">' +
@@ -1172,9 +1173,6 @@
     var topHelp = $("#topHelp");
     if (topHelp) topHelp.addEventListener("click", function () { window.CueChat.open(); });
   }
-  // The location chip in the top bar opens the store info sheet (it moved here from the home screen).
-  var locChip = $("#storeChip");
-  if (locChip) locChip.addEventListener("click", function () { openStore(); });
   $("#tabs").addEventListener("click", function (e) {
     var t = e.target.closest(".tab");
     if (t) setTab(t.dataset.tab);

@@ -59,3 +59,10 @@ Nothing in the code loads from `ARTIFACTS/`; it is the source folder. I renamed 
 | product. examplespdf.pdf | product-examples.pdf |
 
 I named the Gemini images by opening each one and reading the drink name printed on it.
+
+## 7. ARTIFACTS renames (done 2026-11-30)
+
+| Old name | New name |
+|---|---|
+| CUE Vibraphone Study Earworm.mp3 | music-vibraphone-study-earworm.mp3 |
+| Designer.png | (removed — it was a byte-identical duplicate of photo-cuhk-students-smoothies-campus.png) |

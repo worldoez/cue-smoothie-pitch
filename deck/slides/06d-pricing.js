@@ -4,7 +4,7 @@
    Every survey number comes from content/data.js; menu prices are the menu v16
    image's own facts. No hatch on text/charts/photos; ink-boil only on svg.ink. */
 (function () {
-  const INK = "#25292B", CREAM = "#FFF1DD", STRAW = "#B83A32", TAN = "#EBCDB1", PAPER = "#F8EBDA", GOLD = "#E8C26A";
+  const INK = "#25292B", CREAM = "#FFF1DD", STRAW = "#B83A32", PAPER = "#F8EBDA", YELLOW = "#E3B23C";
   const D = () => (window.CONTENT || {}).data || {};
   const pct = (x) => Math.round(x * 100) + "%";
   const priceSum = (name) => (D()["03_price_summary"] || []).find(r => r.variable === name) || {};
@@ -24,43 +24,74 @@
   ];
   const CLICK_BOXES = [[0], [1, 2], [3], [4], []]; // which BOXES each click lights up
 
-  /* ---- slide 17: demand curve geometry (copied from the old slide 17, restyled) ---- */
-  const CH = { VW: 640, VH: 680, X0: 84, Y0: 46, W: 520, H: 540, P0: 10, P1: 40 };
+  /* ---- slide 17: demand curve geometry (viewBox units; the svg is drawn at ~778px wide) ---- */
+  const CH = { VW: 790, VH: 432, X0: 96, Y0: 16, W: 674, H: 330, P0: 10, P1: 40 };
+  const CARD = { top: 330, h: 640 }; // both cards share top and height
   function chartGeom() {
     const rows = demandRows();
     const px = (p) => CH.X0 + ((p - CH.P0) / (CH.P1 - CH.P0)) * CH.W;
     const py = (s) => CH.Y0 + (1 - s) * CH.H;
     return { rows, px, py };
   }
+  // Monotone cubic (Fritsch-Carlson) through the points: smooth, never overshoots the data.
+  function smoothPath(pts) {
+    const n = pts.length; if (n < 2) return "";
+    const dx = [], d = [], m = new Array(n);
+    for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1].x - pts[i].x; d[i] = (pts[i + 1].y - pts[i].y) / dx[i]; }
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+      if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    }
+    let out = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < n - 1; i++) {
+      const h = dx[i] / 3;
+      out += `C${(pts[i].x + h).toFixed(1)} ${(pts[i].y + m[i] * h).toFixed(1)} ${(pts[i + 1].x - h).toFixed(1)} ${(pts[i + 1].y - m[i + 1] * h).toFixed(1)} ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
+    }
+    return out;
+  }
   function chartSVG() {
     const g = chartGeom();
-    const path = g.rows.map((r, i) => `${i ? "L" : "M"}${g.px(r.price).toFixed(1)} ${g.py(r.share).toFixed(1)}`).join("");
+    const pts = g.rows.map(r => ({ x: g.px(r.price), y: g.py(r.share) }));
+    const path = smoothPath(pts);
+    const area = `${path}L${pts[pts.length - 1].x.toFixed(1)} ${CH.Y0 + CH.H}L${pts[0].x.toFixed(1)} ${CH.Y0 + CH.H}Z`;
+    const base = CH.Y0 + CH.H;
     let grid = "", ylab = "", xlab = "";
+    [0.25, 0.5, 0.75, 1].forEach(s => {
+      grid += `<line x1="${CH.X0}" y1="${g.py(s).toFixed(1)}" x2="${CH.X0 + CH.W}" y2="${g.py(s).toFixed(1)}" stroke="${INK}" stroke-opacity=".12" stroke-width="2"/>`;
+    });
     [0, 0.25, 0.5, 0.75, 1].forEach(s => {
-      grid += `<line x1="${CH.X0}" y1="${g.py(s)}" x2="${CH.X0 + CH.W}" y2="${g.py(s)}" stroke="${INK}" stroke-opacity=".14" stroke-width="2"/>`;
-      ylab += `<text x="${CH.X0 - 12}" y="${g.py(s) + 7}" text-anchor="end" font-size="21" fill="${INK}" fill-opacity=".65">${Math.round(s * 100)}%</text>`;
+      ylab += `<text x="${CH.X0 - 16}" y="${(g.py(s) + 9).toFixed(1)}" text-anchor="end" font-size="26" fill="${INK}" fill-opacity=".8">${Math.round(s * 100)}%</text>`;
     });
     [10, 15, 20, 25, 30, 35, 40].forEach(p => {
-      xlab += `<text x="${g.px(p)}" y="${CH.Y0 + CH.H + 36}" text-anchor="middle" font-size="21" fill="${INK}" fill-opacity=".65">${p}</text>`;
+      const hi = p === 25;
+      xlab += `<text x="${g.px(p).toFixed(1)}" y="${base + 40}" text-anchor="middle" font-size="26" font-weight="${hi ? 800 : 500}" fill="${hi ? STRAW : INK}" fill-opacity="${hi ? 1 : 0.8}">${p}</text>`;
     });
-    const mk = (p, ty) => {
+    // smaller muted markers for the other candidate prices (labels live in the legend line)
+    const mk = (p) => {
       const r = candRow(p);
-      return `<g class="dc-mk" style="opacity:0"><circle cx="${g.px(p)}" cy="${g.py(r.share)}" r="11" fill="${CREAM}" stroke="${STRAW}" stroke-width="5"/><text x="${g.px(p) + 16}" y="${g.py(r.share) + ty}" font-size="23" font-weight="700" fill="${INK}">HK$${p} = ${pct(r.share)}</text></g>`;
+      return `<g class="dc-mk" style="opacity:0"><circle cx="${g.px(p).toFixed(1)}" cy="${g.py(r.share).toFixed(1)}" r="9" fill="${CREAM}" stroke="${INK}" stroke-opacity=".6" stroke-width="3"/></g>`;
     };
-    const rows = g.rows;
-    const startX = g.px(CH.P0), startY = g.py(rows.length ? rows[0].share : 1);
     const r25 = candRow(25);
     const fx = g.px(25), fy = g.py(r25.share);
-    return `<svg class="dc-svg" viewBox="0 0 ${CH.VW} ${CH.VH}" style="display:block;width:640px">
+    const startX = g.px(CH.P0), startY = g.py(g.rows.length ? g.rows[0].share : 1);
+    return `<svg class="dc-svg" viewBox="0 0 ${CH.VW} ${CH.VH}" style="display:block;width:100%;height:auto;overflow:visible">
       ${grid}${ylab}${xlab}
-      <line x1="${CH.X0}" y1="${CH.Y0}" x2="${CH.X0}" y2="${CH.Y0 + CH.H}" stroke="${INK}" stroke-width="4"/>
-      <line x1="${CH.X0}" y1="${CH.Y0 + CH.H}" x2="${CH.X0 + CH.W}" y2="${CH.Y0 + CH.H}" stroke="${INK}" stroke-width="4"/>
-      <path class="dc-path" d="${path}" fill="none" stroke="${STRAW}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>
-      ${mk(28, -16)}${mk(30, 44)}
-      <circle class="dc-dot" style="opacity:0" cx="${startX}" cy="${startY}" r="14" fill="${STRAW}" stroke="${INK}" stroke-width="5"/>
+      <text x="${(CH.X0 + CH.W / 2).toFixed(1)}" y="${CH.VH - 2}" text-anchor="middle" font-size="24" fill="${INK}" fill-opacity=".8">Price (HK$)</text>
+      <path class="dc-area" d="${area}" fill="${STRAW}" fill-opacity=".15" stroke="none" style="opacity:0"/>
+      <line x1="${CH.X0}" y1="${CH.Y0}" x2="${CH.X0}" y2="${base}" stroke="${INK}" stroke-width="3"/>
+      <line x1="${CH.X0}" y1="${base}" x2="${CH.X0 + CH.W}" y2="${base}" stroke="${INK}" stroke-width="3"/>
+      <path class="dc-path" d="${path}" fill="none" stroke="${STRAW}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>
+      <line class="dc-drop" x1="${fx.toFixed(1)}" y1="${(fy + 16).toFixed(1)}" x2="${fx.toFixed(1)}" y2="${base}" stroke="${INK}" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 8" style="opacity:0"/>
+      ${mk(28)}${mk(30)}
+      <circle class="dc-dot" style="opacity:0" cx="${startX.toFixed(1)}" cy="${startY.toFixed(1)}" r="13" fill="${STRAW}" stroke="${INK}" stroke-width="4"/>
       <g class="dc-flag" style="opacity:0">
-        <rect x="${(fx - 200).toFixed(1)}" y="${(fy - 96).toFixed(1)}" width="400" height="54" rx="16" fill="${GOLD}" stroke="${INK}" stroke-width="5"/>
-        <text x="${fx.toFixed(1)}" y="${(fy - 60).toFixed(1)}" text-anchor="middle" font-size="26" font-weight="700" fill="${INK}">HK$25: ${pct(r25.share)} would still buy</text>
+        <line x1="${(fx + 14).toFixed(1)}" y1="${(fy - 8).toFixed(1)}" x2="${(fx + 44).toFixed(1)}" y2="${(CH.Y0 + 42).toFixed(1)}" stroke="${INK}" stroke-width="3"/>
+        <rect x="${(fx + 44).toFixed(1)}" y="${(CH.Y0 + 0).toFixed(1)}" width="300" height="84" rx="16" fill="${YELLOW}" stroke="${INK}" stroke-width="4"/>
+        <text x="${(fx + 194).toFixed(1)}" y="${(CH.Y0 + 37).toFixed(1)}" text-anchor="middle" font-size="30" font-weight="800" fill="${INK}">HK$25: ${pct(r25.share)}</text>
+        <text x="${(fx + 194).toFixed(1)}" y="${(CH.Y0 + 67).toFixed(1)}" text-anchor="middle" font-size="26" font-weight="600" fill="${INK}">would still buy</text>
       </g>
     </svg>`;
   }
@@ -68,93 +99,115 @@
   // ============ deck n 17 ============
   Deck.add({
     n: 17, stage: "serve", title: "Room to price above the canteen", budget: 40,
-    notes: "Today students spend a median HK$10 on a canteen drink. Ask what they would pay for a smoothie with one add-on and the median is HK$30. We priced in between. Click 2: at HK$25, 75% would still buy and the revenue index peaks. Push to HK$28 and it drops to 58%.\nThe statistics (the paired t-test) are taught once, on the harvest honesty-check slide 11.5 — here we use only the medians and the curve; do not re-explain the test.\nDETAIL (moved off-screen): Survey medians, HK$. Room to price above the canteen. Chart caption: share who would still buy, by price (HK$).",
+    notes: "Today students spend a median HK$10 on a canteen drink. Ask what they would pay for a smoothie with one add-on and the median is HK$30. We priced in between. Click 2: at HK$25, 75% would still buy and the revenue index peaks. Push to HK$28 and it drops to 58%.\nThe paired t-test chip sits under the bars: same person, two prices — students say they would pay about HK$12.67 more than they spend today (significant), which is why HK$25 has room. Tap the (i) button for the plain-words explainer of all the tests (Esc or Close dismisses; it does not advance the slide).\nDETAIL (moved off-screen): Survey medians, HK$. Room to price above the canteen. Chart caption: share who would still buy, by price (HK$).",
     html: () => {
       const u = priceSum("Usual spend today (Q5)");
       const w = priceSum("Max for smoothie+1 add-on (Q23)");
-      const max = Math.max(u.median_clean || 0, w.median_clean || 0) || 1;
+      const uMed = Math.round(u.median_clean) || 0;
+      const wMed = Math.round(w.median_clean) || 0;
+      const gap = wMed - uMed;
+      const maxV = Math.max(uMed, wMed) || 1;
+      const BAR_W = 712; // inner width of the left card
+      const uW = Math.round((uMed / maxV) * BAR_W), wW = Math.round((wMed / maxV) * BAR_W);
       const isRevTop = cand().length > 0 && cand().every(r => (r.revenue_index || 0) <= (candRow(25).revenue_index || 0));
+      const others = [28, 30].map(p => `HK$${p} = ${pct(candRow(p).share)}`).join(" · ");
       return `<div style="position:absolute;inset:0;color:${INK}">
       <style>
-        .p17 .prow { margin-top: 30px; }
-        .p17 .plab { font-size: 34px; font-weight: 600; color: ${INK}; }
-        .p17 .prow2 { display: flex; align-items: center; gap: 22px; margin-top: 12px; }
-        .p17 .ptrack { flex: 1; height: 92px; border-radius: 14px; background: rgba(37,41,43,.08); overflow: hidden; }
-        .p17 .pfill { height: 100%; border-radius: 14px; }
-        .p17 .pval { font-family: var(--font-display); font-weight: 800; font-size: 58px; color: ${INK}; min-width: 175px; }
+        .p17 .plabrow { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 84px; }
+        .p17 .plab { font-size: 28px; font-weight: 600; color: ${INK}; white-space: nowrap; }
+        .p17 .pval { font-family: var(--font-display); font-weight: 800; font-size: 64px; line-height: 1; color: ${INK}; }
+        .p17 .pbar { height: 64px; border-radius: 12px; border: 4px solid ${INK}; transform-origin: 0% 50%; box-sizing: border-box; }
       </style>
       <div class="p17">
         <div style="position:absolute;left:120px;top:104px">
           <div class="s-kicker" style="color:${INK};opacity:.8">Serve: price</div>
           <h2 class="s-title" style="font-size:88px;margin:10px 0 0;color:${INK};white-space:nowrap">Room to price above the canteen</h2>
         </div>
-        <div class="pcard" style="position:absolute;left:120px;top:400px;width:800px;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:34px 44px 38px;box-shadow:0 24px 50px rgba(0,0,0,.18)">
-          <div class="prow">
+        <div class="pcard" style="position:absolute;left:120px;top:${CARD.top}px;width:800px;height:${CARD.h}px;box-sizing:border-box;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:40px 44px;box-shadow:0 24px 50px rgba(0,0,0,.18)">
+          <div style="font-family:var(--font-display);font-weight:800;font-size:32px;color:${INK};opacity:.75;height:44px">Median HK$ per student</div>
+          <div class="plabrow" style="margin-top:20px">
             <div class="plab">Usual spend on a campus drink</div>
-            <div class="prow2"><div class="ptrack"><div class="pfill" data-w="${(((u.median_clean || 0) / max) * 100).toFixed(1)}" style="background:${TAN};width:0%"></div></div>
-              <div class="pval">HK$<span class="pnum" data-v="${Math.round(u.median_clean) || 0}">0</span></div></div>
+            <div class="pval">HK$<span class="pnum" data-v="${uMed}">0</span></div>
           </div>
-          <div class="prow">
+          <div style="position:relative;width:${BAR_W}px;height:64px;margin-top:6px">
+            <div class="pbar pbarA" style="position:absolute;left:0;top:0;width:${uW}px;background:${INK}"></div>
+            <div class="pgap" style="position:absolute;left:${uW}px;top:0;width:${BAR_W - uW}px;height:64px;box-sizing:border-box;border:4px dashed ${STRAW};border-radius:12px;opacity:0;display:flex;align-items:center;justify-content:center">
+              <div style="background:${YELLOW};border:4px solid ${INK};border-radius:999px;padding:0 20px;font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.35;color:${INK};white-space:nowrap">+HK$${gap} gap</div>
+            </div>
+          </div>
+          <div class="plabrow" style="margin-top:30px">
             <div class="plab">Would pay for a smoothie + 1 add-on</div>
-            <div class="prow2"><div class="ptrack"><div class="pfill" data-w="${(((w.median_clean || 0) / max) * 100).toFixed(1)}" style="background:${STRAW};width:0%"></div></div>
-              <div class="pval" style="color:${STRAW}">HK$<span class="pnum" data-v="${Math.round(w.median_clean) || 0}">0</span></div></div>
+            <div class="pval" style="color:${STRAW}">HK$<span class="pnum" data-v="${wMed}">0</span></div>
           </div>
+          <div style="position:relative;width:${BAR_W}px;height:64px;margin-top:6px">
+            <div class="pbar pbarB" style="position:absolute;left:0;top:0;width:${wW}px;background:${STRAW}"></div>
+          </div>
+          <div class="tsig" style="opacity:0;width:${BAR_W}px;margin-top:40px">${Evidence.chip("paired", {style:"font-size:26px;width:100%;box-sizing:border-box;border-radius:22px;align-items:flex-start"})}</div>
         </div>
-        <div class="chartcard" style="position:absolute;left:1226px;top:393px;width:700px;zoom:.84;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:24px;box-shadow:0 26px 60px rgba(0,0,0,.2);opacity:0">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px">
-            <div style="font-family:var(--font-display);font-weight:800;font-size:34px;color:${INK}">What they would pay</div>
-            ${isRevTop ? `<div class="dc-rev" style="font-size:23px;font-weight:700;color:${INK};background:${PAPER};border:3px solid ${INK};border-radius:999px;padding:6px 18px;opacity:0">Revenue index peaks at HK$25</div>` : ""}
-          </div>
-          ${chartSVG()}
+        <div class="chartcard" style="position:absolute;left:980px;top:${CARD.top}px;width:860px;height:${CARD.h}px;box-sizing:border-box;background:${CREAM};border:5px solid ${INK};border-radius:22px;padding:30px 36px;box-shadow:0 26px 60px rgba(0,0,0,.2);opacity:0">
+          <div style="font-family:var(--font-display);font-weight:800;font-size:36px;line-height:1.1;color:${INK}">Share who would still buy</div>
+          ${isRevTop ? `<div class="dc-rev" style="display:inline-block;margin-top:10px;font-size:24px;font-weight:700;color:${INK};background:${PAPER};border:3px solid ${INK};border-radius:999px;padding:4px 16px;opacity:0">Revenue index peaks at HK$25</div>` : ""}
+          <div style="margin-top:14px">${chartSVG()}</div>
+          <div class="dc-leg" style="margin-top:6px;font-size:24px;color:${INK};opacity:0">Smaller dots: ${others}</div>
         </div>
         <div class="source" style="color:${INK}">Source: 03_price_summary.csv (usual spend n = ${u.n_clean}, would pay n = ${w.n_clean}); curve 03_demand_curve.csv</div>
       </div></div>`;
     },
     printFix: (el) => {
       gsap.set(el.querySelector(".chartcard"), { opacity: 1, x: 0 });
-      gsap.set(el.querySelectorAll(".dc-mk, .dc-flag, .dc-dot"), { opacity: 1, scale: 1 });
-      gsap.set(el.querySelector(".dc-path"), { opacity: 1 });
+      gsap.set(el.querySelector(".pcard"), { opacity: 1, x: 0 });
+      gsap.set(el.querySelectorAll(".pbar"), { scaleX: 1 });
+      gsap.set(el.querySelectorAll(".pgap, .tsig"), { opacity: 1 });
+      gsap.set(el.querySelectorAll(".dc-mk, .dc-flag, .dc-dot, .dc-drop, .dc-leg"), { opacity: 1, scale: 1 });
+      gsap.set(el.querySelectorAll(".dc-path, .dc-area"), { opacity: 1 });
       const rev = el.querySelector(".dc-rev"); if (rev) gsap.set(rev, { opacity: 1, y: 0 });
     },
     steps: [
-      (el, ctx) => { // click 1: the two bars grow with counting numbers
+      (el, ctx) => { // click 1: show numbers with count-up, bars grow, gap bracket appears
         const tl = gsap.timeline();
         tl.from(el.querySelector(".s-kicker"), { y: 36, opacity: 0, duration: 0.4, ease: "back.out(1.6)" }, 0)
           .from(el.querySelector(".s-title"), { y: 44, opacity: 0, duration: 0.5, ease: "back.out(1.6)" }, 0.06)
           .fromTo(el.querySelector(".pcard"), { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.14)
           .add(() => ctx.sfx("thunk"), 0.2);
-        el.querySelectorAll(".prow").forEach((row, i) => {
-          const fill = row.querySelector(".pfill"), num = row.querySelector(".pnum");
-          const target = +num.dataset.v, prox = { v: 0 }, at = 0.5 + i * 0.32;
-          tl.to(fill, { width: fill.dataset.w + "%", duration: 0.7, ease: "power3.out" }, at)
-            .to(prox, { v: target, duration: 0.7, ease: "power3.out", onUpdate: () => { num.textContent = Math.round(prox.v); } }, at)
+        el.querySelectorAll(".pval .pnum").forEach((num, i) => {
+          const target = +num.dataset.v;
+          const prox = { v: 0 };
+          const at = 0.5 + i * 0.32;
+          tl.to(prox, { v: target, duration: 0.7, ease: "power3.out", onUpdate: () => { num.textContent = Math.round(prox.v); } }, at)
             .add(() => ctx.sfx("pop"), at);
         });
+        tl.fromTo(el.querySelectorAll(".pbar"), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.out" }, 0.5)
+          .fromTo(el.querySelector(".pgap"), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, 1.1)
+          .to(el.querySelector(".tsig"), { opacity: 1, duration: 0.35, ease: "power2.out" }, 1.45)
+          .add(() => ctx.sfx("sparkle"), 1.5);
         // the demand chart card is on screen from entry (title + axes only — the empty
         // right half read as a hole); click 2 still gets the curve-drawing beat
         tl.fromTo(el.querySelector(".chartcard"), { x: 90, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.55);
         return tl;
       },
-      (el, ctx) => { // click 2: the demand curve card slides in, draws itself, dot finds HK$25
+      (el, ctx) => { // click 2: the demand curve draws itself, dot finds HK$25, callout lands
         const tl = gsap.timeline();
         const g = chartGeom(), path = el.querySelector(".dc-path"), dot = el.querySelector(".dc-dot");
         Hatch.prep([path]);
         gsap.set(path, { opacity: 1 }); // entry shows the card with axes only; the curve appears with the draw
         tl.add(() => ctx.sfx("whoosh"), 0)
-          .fromTo(el.querySelector(".chartcard"), { x: 160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power3.out" }, 0)
           .add(() => ctx.sfx("pop"), 0.1);
         Hatch.draw(tl, path, 0.3, 0.75);
+        tl.fromTo(el.querySelector(".dc-area"), { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0.6);
         el.querySelectorAll(".dc-mk").forEach((m, i) => {
           tl.fromTo(m, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)", transformOrigin: "50% 50%" }, 0.95 + i * 0.12)
             .add(() => ctx.sfx("pop"), 0.95 + i * 0.12);
         });
         tl.set(dot, { opacity: 1 }, 1.1);
-        chartGeom().rows.filter(r => r.price > 10 && r.price <= 25).forEach((r, i) => {
+        const walk = g.rows.filter(r => r.price > 10 && r.price <= 25);
+        walk.forEach((r, i) => {
           tl.to(dot, { attr: { cx: g.px(r.price), cy: g.py(r.share) }, duration: 0.04, ease: "none" }, 1.1 + i * 0.04);
         });
-        const tFlag = 1.1 + g.rows.filter(r => r.price > 10 && r.price <= 25).length * 0.04 + 0.05;
-        tl.fromTo(el.querySelector(".dc-flag"), { opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)", transformOrigin: "50% 50%" }, tFlag)
-          .add(() => ctx.sfx("sparkle"), tFlag);
+        const tFlag = 1.1 + walk.length * 0.04 + 0.05;
+        tl.fromTo(el.querySelector(".dc-drop"), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, tFlag)
+          .fromTo(el.querySelector(".dc-flag"), { opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)", transformOrigin: "50% 50%" }, tFlag)
+          .add(() => ctx.sfx("sparkle"), tFlag)
+          .fromTo(el.querySelector(".dc-leg"), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, tFlag + 0.3);
         const rev = el.querySelector(".dc-rev");
         if (rev) tl.fromTo(rev, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, tFlag + 0.3);
         return tl;

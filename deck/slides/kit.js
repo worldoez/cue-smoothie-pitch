@@ -300,13 +300,13 @@
     const w = document.createElement("div");
     w.className = "wcan"; w.style.cssText = `position:absolute;left:${left}px;top:${topY}px;width:${320 * sc}px;height:${240 * sc}px;z-index:20;pointer-events:none;opacity:0`;
     const body = big ? `<path d="M80 84 Q54 84 38 94 Q56 104 82 104Z" fill="#C98A4B" stroke="#25292B" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M74 76 C70 -4 250 -4 246 76" stroke="#25292B" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M74 76 C70 -4 250 -4 246 76" stroke="#C9C9BF" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="72" cy="76" rx="10" ry="12" fill="#C9CED6" stroke="#25292B" stroke-width="4"/><ellipse cx="248" cy="76" rx="10" ry="12" fill="#C9CED6" stroke="#25292B" stroke-width="4"/><path d="M74 76 C 90 20 230 20 246 76" stroke="#25292B" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M74 76 C 90 20 230 20 246 76" stroke="#C9CED6" stroke-width="4" fill="none" stroke-linecap="round"/>
       <path d="M70 74 L250 74 L224 196 Q220 206 208 206 L112 206 Q100 206 96 196Z" fill="#CF9558"/><path d="M70 74 L250 74 L224 196 Q220 206 208 206 L112 206 Q100 206 96 196Z" fill="url(#hx-a)" opacity=".28"/>
       <path d="M106.0 76 L122.8 204" stroke="#25292B" stroke-width="3" fill="none" opacity=".4"/><path d="M142.0 76 L147.6 204" stroke="#25292B" stroke-width="3" fill="none" opacity=".4"/><path d="M178.0 76 L172.4 204" stroke="#25292B" stroke-width="3" fill="none" opacity=".4"/><path d="M214.0 76 L197.2 204" stroke="#25292B" stroke-width="3" fill="none" opacity=".4"/>
       <path d="M75.1 98 L244.9 98 L241.5 114 L78.5 114Z" fill="#5A4636" stroke="#25292B" stroke-width="4" stroke-linejoin="round"/><path d="M81.1 102 L238.9 102" stroke="#9A8470" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M88.3 160 L231.7 160 L228.3 176 L91.7 176Z" fill="#5A4636" stroke="#25292B" stroke-width="4" stroke-linejoin="round"/><path d="M94.3 164 L225.7 164" stroke="#9A8470" stroke-width="3" stroke-linecap="round" opacity=".8"/>
       <path d="M70 74 L250 74 L224 196 Q220 206 208 206 L112 206 Q100 206 96 196Z" fill="none" stroke="#25292B" stroke-width="5" stroke-linejoin="round"/>
       <ellipse cx="160" cy="74" rx="90" ry="12" fill="#5BA7C7" stroke="#25292B" stroke-width="5"/><path d="M104 74 Q130 70 156 74 T212 74" stroke="#CFEAF4" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="72" cy="76" r="7" fill="#9A9A90" stroke="#25292B" stroke-width="3.5"/><circle cx="248" cy="76" r="7" fill="#9A9A90" stroke="#25292B" stroke-width="3.5"/>
-      <path d="M232 100 Q238 140 228 190" stroke="#F2DDB8" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/>`
+      `
       : `<path d="M84 70 L204 70 L196 190 Q194 202 182 202 L106 202 Q94 202 92 190Z" fill="#7FB2C4"/>
       <path d="M84 70 L204 70 L196 190 Q194 202 182 202 L106 202 Q94 202 92 190Z" fill="url(#hx-a)" opacity=".3"/>
       <path d="M96 84 Q144 20 192 84 Q144 40 96 84Z" fill="#7FB2C4" stroke="#25292B" stroke-width="5" stroke-linejoin="round"/>
