@@ -58,7 +58,10 @@
       (el) => {
         const tl = gsap.timeline();
         animLanes(el, tl, 0, 1.6);
-        tl.add(() => Deck.ctx.sfx("tada"), 1.6);
+        tl.add(() => Deck.ctx.sfx("tada"), 1.6)
+          // the winning fruits go into the blender: the blender sound now lives here,
+          // because the old host (disabled slide 12.1) never plays in the live flow
+          .add(() => Deck.ctx.sfx("blender"), 2.1);
         return tl;
       }
     ]

@@ -812,6 +812,11 @@
   const LENSNAME = ["Student", "Year", "Gender", "From", "On campus"];
   const LENSLINE = ["are undergraduates", "are in Year 3", "are male", "are from Hong Kong", "are on campus daily"];
   const LENSNOTE = ["", "of the 51 who told us their year", "", "", ""];
+  // Test verdict per lens (08_course_tests_summary.csv tier C + 12_study_year_stats.csv): does this
+  // demographic split change buying, prices or needs? Year/gender/origin: all tests p > .15. Student
+  // type: only 3 non-undergraduates, untestable. Campus days: intent ANOVA p = .003 but smallest
+  // group n = 3 — a hint, and that hint lives on the next slide, not here.
+  const LENSCHK = ["Too few others to test", "No clear difference", "No clear difference", "No clear difference", "One hint only (n = 3)"];
   const PCOL = 11, PW = 66, PH = 78;
   const PERSON_COLORS = ROWS.map(r => { const a = []; r.spans.forEach(s => { for (let i = 0; i < s.n; i++) a.push(s.color); }); while (a.length < 55) a.push(GREY); return a; });
   const crowdPerson = (i) => `<svg class="cp" data-i="${i}" viewBox="0 0 26 34" style="position:absolute;left:${(i % PCOL) * PW + 8}px;top:${Math.floor(i / PCOL) * PH + 4}px;width:50px;height:66px;overflow:visible;opacity:0" aria-hidden="true">
@@ -820,7 +825,9 @@
   const lensPanel = (r, li) => {
     const m = r.spans.find(s => s.label === r.main) || r.spans[0];
     return `<div class="lens" data-li="${li}" style="position:absolute;inset:0;padding:16px 28px 14px;opacity:0">
-      <div style="${disp};font-size:26px;letter-spacing:.05em;text-transform:uppercase;color:${RED}">${r.key}</div>
+      <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%">
+        <div style="${disp};font-size:26px;letter-spacing:.05em;text-transform:uppercase;color:${RED}">${r.key}</div>
+        <span style="flex:none;${body};font-size:20px;color:${INK};border:3px solid ${INK};border-radius:999px;padding:2px 14px;background:${CREAM}">${LENSCHK[li]}</span></div>
       <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:2px"><span style="${disp};font-size:92px;line-height:.98;color:${RED}">${Math.round(m.share * 100)}%</span>
         <span style="${body};font-size:27px;line-height:1.15;color:${INK}">${LENSLINE[li]}</span></div>
       <div style="${body};font-size:24px;color:${INK};opacity:.7;height:26px;margin-top:2px">${LENSNOTE[li]}</div>
@@ -835,13 +842,13 @@
       </div>`;
   Deck.add({
     n: 9.5, stage: "water", title: "Who answered", budget: 35,
-    notes: `SAY: "Who answered. Every person here is one answer: 55 people. First, who they are: 93% undergraduates. Now the same 55 people by year of study: Year 3 is the biggest group, 45% of the 51 who told us their year; the grey people did not say. By gender: 62% male, 38% female. Where from: 56% Hong Kong, 24% international, 20% Mainland China. And how often they are on campus: 66% every day or almost every day. So: mostly undergraduates, on campus daily. That matches the working customer we defined before the survey, so the sample fits who we are selling to. But it is a young, student-only sample, so we read the results as a strong first read, not the whole market. Who actually buys, we find in the next section."\nDETAIL (moved off-screen): But a young, student-only sample: a strong first read, not the whole market.\nMethod: the crowd is 55 icons, one per respondent; the colour blocks use each table's real n (02_sample_profile, 02_study_year); year's 4 non-answers are grey. Percentages are the tables' pct.\nClick 1: the crowd. Clicks 2-6: one lens each (the same people change colour). Click 7: so-what.`,
+    notes: `SAY: "Who answered. Every person here is one answer: 55 people. First, who they are: 93% undergraduates. Now the same 55 people by year of study: Year 3 is the biggest group, 45% of the 51 who told us their year; the grey people did not say. By gender: 62% male, 38% female. Where from: 56% Hong Kong, 24% international, 20% Mainland China. And how often they are on campus: 66% every day or almost every day. So: mostly undergraduates, on campus daily. That matches the working customer we defined before the survey, so the sample fits who we are selling to. But it is a young, student-only sample, so we read the results as a strong first read, not the whole market. Who actually buys, we find in the next section."\nDETAIL (moved off-screen): But a young, student-only sample: a strong first read, not the whole market.\nThe chip beside each lens name says whether that demographic split changed how people buy, pay or rate factors (tier C: 08_course_tests_summary.csv; year grid: 12_study_year_stats.csv). Year — WTP rho = .14 (p = .34), intent rho = .19 (p = .17), no factor share moves. Gender — WTP p = .50, intent p = .12, healthier-agreement p = .19; male students read ~HK$21 vs ~HK$11–15 usual spend, but the gap flips between cleaning rules (ns at tier B p = .12, p = .002 at tier C after price-outlier blanking), so we do not show it as a difference. Where from — all three ANOVAs p > .2. Student type — only 3 non-undergraduates, untestable. Campus days — the one difference in the whole section: purchase intent by frequency on campus, ANOVA p = .003 (eta2 = .20), but the 1–2-days group has 3 people, so it stays a hint and is described on slide 11 with the ANOVA chip. Everything on this slide is descriptive anyway — the chips exist so nobody asks the presenter whether the groups differ.\nSo-what lens: same evidence, restated — the sample matches the working customer; no demographic lens separates buyers.\nMethod: the crowd is 55 icons, one per respondent; the colour blocks use each table's real n (02_sample_profile, 02_study_year); year's 4 non-answers are grey. Percentages are the tables' pct. Chips: static text per lens, same cream pill style for all five.\nClick 1: the crowd. Clicks 2-6: one lens each (the same people change colour). Click 7: so-what.`,
     html: () => `${GROUND}
       ${head(88, "Who answered")}
       <div class="psub" style="position:absolute;left:130px;top:330px;${body};font-size:26px;color:${INK};opacity:0">One person = one answer</div>
       <div class="tabs" style="position:absolute;left:130px;top:390px;display:flex;gap:8px;opacity:0">${LENSNAME.map((t, i) => `<span class="tab" data-li="${i}" style="${card("padding:6px 16px;border-width:4px;border-radius:999px;box-shadow:0 4px 0 rgba(37,41,43,.18);")}${disp};font-size:24px;color:${INK};white-space:nowrap">${t}</span>`).join("")}</div>
       <div class="crowd" style="position:absolute;left:130px;top:475px;width:${PCOL * PW}px;height:${5 * PH}px">${[...Array(55)].map((_, i) => crowdPerson(i)).join("")}</div>
-      <div class="lenses" style="${card("position:absolute;left:900px;top:396px;width:440px;height:480px;opacity:0;")}">${ROWS.map(lensPanel).join("")}${SOWHAT}</div>
+      <div class="lenses" style="${card("position:absolute;left:900px;top:396px;width:440px;height:530px;opacity:0;")}">${ROWS.map(lensPanel).join("")}${SOWHAT}</div>
       <div class="source" style="color:${INK}">Source: 02_sample_profile.csv, 02_study_year.csv · n = ${Kit.nUsable()} kept answers · one icon per respondent</div>
       ${Kit.sprout(5, 5)}`,
     printFix: (el) => {

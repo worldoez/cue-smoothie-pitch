@@ -296,10 +296,10 @@
     pointsStyle: "max-width:38ch;gap:14px;font-size:33px",
     points: [
       "About <b>25,000</b> people on campus every day, and <b>all of you</b> are in our sample.",
-      "The old YIA café sold smoothies at <b>HK$25</b>. It closed, so <b>0</b> smoothie stalls remain.",
-      "Health drinks in Hong Kong and the GBA grow <b>4.9%</b> a year."
+      "Today, <b>0</b> smoothie stalls appear on the campus outlet list.",
+      "Health drinks grow about <b>4.9%</b> a year across HK and the GBA (CRI market report)."
     ],
-    source: "CUHK Facts & Figures; CUHK Finance Office outlet list + our interviews; CRI (4.9%/yr to 2028)",
+    source: "CUHK Facts & Figures; CUHK Finance Office outlet list; CRI cold-pressed juice report, HK+GBA (~4.9%/yr to 2028, paywalled, directional)",
     extraHTML: `${Kit.earth(200, "#9A6A3E")}${crowd()}${Kit.sprout(0, 0)}`,
     onEnter: (el, tl) => { gsap.set(el.querySelectorAll(".pp-p, .you-tag"), { opacity: 0 }); },
     onPoints: (el, tl) => {
@@ -307,7 +307,7 @@
         .fromTo(el.querySelectorAll(".pp-p"), { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "back.out(2)", stagger: 0.035 }, 0.3)
         .fromTo(el.querySelector(".you-tag"), { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 1.1);
     },
-    notes: "SAY: \"CUHK is a small, close population, and it includes every one of you. About 25,000 people are on campus every day, and none can buy a fresh smoothie today: the old YIA café sold them at about HK$25 and closed. Health drinks are also growing about 4.9% a year across Hong Kong and the GBA.\"\nSources: CUHK Facts & Figures (18,438 undergrads, 4,650 postgrads, 8,990 staff, roughly 25,000 to 32,000 on campus daily); CUHK Finance Office outlet list + our interviews; CRI report (4.9%/yr to 2028). Sha Tin is HK's most populous district but only 7.7% are aged 15 to 24 (C&SD 2025): the young market is the campus itself.\nClick 1 title, click 2 the points and the crowd walks in."
+    notes: "SAY: \"CUHK is a small, close population, and it includes every one of you. About 25,000 people are on campus every day, and today not one smoothie stall is on the campus outlet list. Market reports put health-drink growth at about 4.9% a year across Hong Kong and the GBA — a directional number from a paid market report, not our own evidence; our survey is the evidence we stand on.\"\nIF ASKED where the numbers come from: the 25,000 is CUHK Facts and Figures (18,438 undergrads, 4,650 postgrads, 8,990 staff, roughly 25,000 to 32,000 on campus daily); the outlet list is the CUHK Finance Office's; the 4.9%/yr is a CRI cold-pressed-juice market report for Hong Kong plus the GBA (paywalled — directional trend only; the report writes these as context, not demand evidence — our first interviewee's memory of an old YIA café smoothie at about HK$25 also serves only as a remembered price anchor, not a fact we present). If pressed harder: the strongest proof of the gap is our own survey — nobody in 55 named a smoothie outlet, and 78%/61% buy from canteens/vending instead. A second market source if you want one: Grand View Research puts the Hong Kong nutraceuticals market at a 6.6% CAGR (functional beverages 7.4%/yr). Sha Tin is HK's most populous district but only 7.7% are aged 15 to 24 (C&SD 2025): the young market is the campus itself.\nClick 1 title, click 2 the points and the crowd walks in."
   });
 
   // ---------------- 6. Where CUHK drinks now (bars are stalks) ----------------

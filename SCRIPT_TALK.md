@@ -96,7 +96,7 @@ We received 72 answers. We removed five from people rarely on campus, one duplic
 
 **Slide 9.5 · Who answered**
 
-Who took part? Ninety-three percent were undergraduates. Year 3 was the largest group at 45% of those who gave their year. The sample was 62% male, 38% female, and 56% were from Hong Kong. Sixty-six percent were on campus every day or almost every day. This is mostly an undergraduate, campus-going sample, but it is still a convenience sample of 55, so treat it as a first read, not the whole market. Mia will show who seemed most interested in buying.
+Who took part? Ninety-three percent were undergraduates. Year 3 was the largest group at 45% of those who gave their year. The sample was 62% male, 38% female, and 56% were from Hong Kong. Sixty-six percent were on campus every day or almost every day. One more thing the chips on this slide answer in advance: did any of these groups actually differ? In our tests, nothing here separates them — year, gender and where students come from show no clear differences in what they buy, what they would pay, or what they want; the only hint in the whole section is that how often students are on campus tilts purchase intent, and that group has only 3 people, so it is a hint, not a finding. This is mostly an undergraduate, campus-going sample, but it is still a convenience sample of 55, so treat it as a first read, not the whole market. Mia will show who seemed most interested in buying.
 
 [Handover to Mia.]
 

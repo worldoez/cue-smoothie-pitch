@@ -59,9 +59,7 @@
   }
 
   var SWEETS = [{ k: "0", l: "0%" }, { k: "30", l: "30%" }, { k: "50", l: "50%" }, { k: "100", l: "100%" }];
-  var ICES = [{ k: "no", l: "No ice" }, { k: "less", l: "Less ice" }, { k: "regular", l: "Regular ice" }];
   var pickK = function (arr, k) { return arr.filter(function (o) { return o.k === k; })[0]; };
-  var iceLabel = function (k) { return (pickK(ICES, k) || ICES[2]).l.toLowerCase(); };
   var sweetLabel = function (k) { return (pickK(SWEETS, k) || SWEETS[2]).l + " sweet"; };
 
   // ---------- storage ----------
@@ -224,7 +222,7 @@
     var fr = (o.fruits || []).map(function (k) { return fruit(k) ? fruit(k).name.toLowerCase() : k; });
     var s = fr.length === 2 ? fr[0] + " and " + fr[1] : (fr[0] || "no fruit");
     var b = o.base ? (base(o.base) ? base(o.base).name.toLowerCase() : o.base) : "no base";
-    s += " with " + b + ", " + sweetLabel(o.sweetness) + ", " + iceLabel(o.ice);
+    s += " with " + b + ", " + sweetLabel(o.sweetness);
     var ex = (o.addons || []).map(function (k) { var a = addon(k); return a ? a.fancy : k; });
     if (ex.length) s += ", " + ex.join(", ");
     if (o.bag) s += ", takeaway bag";
@@ -491,9 +489,6 @@
     var sweetOpts = SWEETS.map(function (s) {
       return '<button type="button" class="opt" data-act="sweet" data-key="' + s.k + '" aria-pressed="false">' + s.l + "</button>";
     }).join("");
-    var iceOpts = ICES.map(function (s) {
-      return '<button type="button" class="opt" data-act="ice" data-key="' + s.k + '" aria-pressed="false">' + s.l + "</button>";
-    }).join("");
 
     show(
       heroHTML(cfg) +
@@ -504,11 +499,10 @@
       '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">3</span>Size</h3><span class="hint">CUHK ID price</span></div>' +
       '<div class="size-row">' + sizeOpts + "</div>" +
       '<div class="size-note">' + sizeBadge() + "</div></div>" +
-      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">4</span>Extras</h3><span class="hint">first extra free, then HK$5 each</span></div>' +
+      '<div class="sect"><div class="hd"><h3 class="display"><span class="stepn">4</span>Extras</h3><span class="hint" id="extrasHint">first extra free, then HK$5 each</span></div>' +
       extraOpts + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Takeaway</h3><span class="hint">optional</span></div>' + bagOpt + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Sweetness</h3></div><div class="opts">' + sweetOpts + "</div></div>" +
-      '<div class="sect"><div class="hd"><h3 class="display">Ice</h3></div><div class="opts">' + iceOpts + "</div></div>" +
       '<div class="sticky-cta"><button type="button" class="btn split" id="placeBtn">' +
       '<span>Place order</span><span class="cta-price" id="ctaPrice">HK$' + priceOf(cfg.size, cfg.addons.length) + "</span></button></div>",
       dir,
@@ -522,12 +516,15 @@
             if (a === "size") on = cfg.size === k;
             if (a === "bag") on = !!cfg.bag;
             if (a === "sweet") on = cfg.sweetness === k;
-            if (a === "ice") on = cfg.ice === k;
             b.classList.toggle("sel", on);
             b.setAttribute("aria-pressed", on);
           });
           var fh = el.querySelector("#fruitHint");
           if (fh) fh.textContent = cfg.fruits.length + " of " + M.maxFruits + " picked";
+          var eh = el.querySelector("#extrasHint");
+          if (eh) eh.textContent = cfg.addons.length >= M.maxAddons
+            ? "Max picked — tap an extra to swap it"
+            : "first extra free, then HK$5 each";
           el.querySelector("#ctaPrice").textContent = "HK$" + priceOf(cfg.size, cfg.addons.length, false, cfg.bag);
         }
         el.addEventListener("click", function (e) {
@@ -546,7 +543,6 @@
           } else if (a === "size") cfg.size = k;
           else if (a === "bag") cfg.bag = !cfg.bag;
           else if (a === "sweet") cfg.sweetness = k;
-          else if (a === "ice") cfg.ice = k;
           else return;
           if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
           if (!cfg.preset && (a === "fruit" || a === "base")) {
@@ -597,11 +593,11 @@
       '<div class="total-row"><span class="tl">Total<small id="totNote">CUHK student-ID price</small></span>' +
       '<span class="price big" id="rvTotal">HK$' + priceOf(cfg.size, n, state.walkIn, cfg.bag) + "</span></div>" +
       '<button type="button" class="switch-row" id="walkIn" role="switch" aria-checked="' + state.walkIn + '">' +
-      '<span class="body"><span class="t1">Not a CUHK student?</span>' +
-      '<span class="t2">Walk-in price HK$' + priceOf(cfg.size, n, true, cfg.bag) + "</span></span>" +
+      '<span class="body"><span class="t1">CUHK student — ID price</span>' +
+      '<span class="t2">Verified by default · switch for walk-in HK$' + priceOf(cfg.size, n, true, cfg.bag) + "</span></span>" +
       '<span class="switch"></span></button>' +
       '<p class="me-note">Pay at the counter when you collect — cash or Octopus.</p>' +
-      '<div class="sticky-cta"><button type="button" class="btn" id="placeBtn"' + (state.reviewName.trim() ? "" : " disabled") + ">Place order</button></div>",
+      '<div class="sticky-cta"><button type="button" class="btn" id="placeBtn">Place order</button></div>',
       dir,
       function (el) {
         function sync() {
@@ -613,13 +609,20 @@
           var total = priceOf(cfg.size, cfg.addons.length, state.walkIn, cfg.bag);
           el.querySelector("#rvTotal").textContent = "HK$" + total;
           el.querySelector("#totNote").textContent = state.walkIn ? "Walk-in price" : "CUHK student-ID price";
-          el.querySelector("#walkIn .t2").textContent = "Walk-in price HK$" + priceOf(cfg.size, cfg.addons.length, true, cfg.bag);
+          el.querySelector("#walkIn .t2").textContent = "CUHK student by default · walk-in price HK$" + priceOf(cfg.size, cfg.addons.length, true, cfg.bag);
           el.querySelector("#walkIn").setAttribute("aria-checked", String(state.walkIn));
-          el.querySelector("#placeBtn").disabled = !state.reviewName.trim();
         }
         el.addEventListener("click", function (e) {
           if (e.target.closest("#walkIn")) { state.walkIn = !state.walkIn; return sync(); }
-          if (e.target.closest("#placeBtn")) return place();
+          if (e.target.closest("#placeBtn")) {
+            if (!state.reviewName.trim()) {
+              toast("Add your name first — it goes on the ticket");
+              var nm = el.querySelector("#rvName");
+              if (nm) { nm.classList.add("shake"); nm.focus(); setTimeout(function () { nm.classList.remove("shake"); }, 700); }
+              return;
+            }
+            return place();
+          }
           var b = e.target.closest("[data-act]");
           if (!b) return;
           if (b.dataset.act === "size") cfg.size = b.dataset.key;
@@ -636,7 +639,6 @@
         nameIn.addEventListener("input", function () {
           state.reviewName = nameIn.value;
           set(NAME_KEY, nameIn.value.trim() || null);
-          el.querySelector("#placeBtn").disabled = !nameIn.value.trim();
         });
         sync();
       }
@@ -688,9 +690,15 @@
       };
       if (!DEMO) { set(ORDER_KEY, JSON.stringify(state.order)); putHistory(state.order); }
       state.cfg = null;
+      toast("Order #1 placed — see you at the YIA counter");
       setTab("order");
       startWatch();
       if (DEMO) demoMakeLater(id, 1500);
+      // Not linked to the pitch screen: the counter still starts blending right away,
+      // so the tracker moves to "making" a beat later instead of sitting at Received.
+      if (window.CueOrders && !CueOrders.linked() && !DEMO) {
+        setTimeout(function () { if (state.order && state.order.id === id && state.order.status === "received") setOrderStatus("making"); }, 45000);
+      }
     });
   }
 
@@ -1003,11 +1011,9 @@
           '<label class="prof-lbl" for="meName">Name on your tickets</label>' +
           '<span class="name-edit">' +
             '<input id="meName" maxlength="24" autocomplete="off" placeholder="e.g. Wing" value="' + esc(saved) + '">' +
-            '<button type="button" class="name-ok" id="meNameOk" aria-label="Save name">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>' +
-            "</button>" +
+            '<span class="name-saved" id="nameSaved" role="status">Saved</span>' +
           "</span>" +
-          '<span class="req">Saved on this device</span>' +
+          '<span class="req">Saved automatically on this device</span>' +
         "</span>" +
       "</div>" +
       '<p class="me-link-status"><span class="dot' + (on ? " dot-linked" : "") + '" aria-hidden="true"></span>' +
@@ -1046,29 +1052,29 @@
       dir,
       function (el) {
         var nameIn = el.querySelector("#meName");
-        var okBtn = el.querySelector("#meNameOk");
+        var savedPill = el.querySelector("#nameSaved");
+        var savedTimer = null;
         function syncAvatar() {
           var a = el.querySelector("#meAvatar");
           if (a) a.innerHTML = avatarHTML(nameIn.value);
-        }
-        function saveName() {
-          var v = nameIn.value.trim();
-          nameIn.value = v;                                  // keep the trimmed value in the field
-          state.reviewName = v;
-          set(NAME_KEY, v || null);                          // same key + logic as before
-          syncAvatar();
-          okBtn.classList.add("did");                        // a beat of confirmation, then back
-          window.setTimeout(function () { okBtn.classList.remove("did"); }, 1200);
         }
         nameIn.addEventListener("input", function () {
           state.reviewName = nameIn.value;
           set(NAME_KEY, nameIn.value.trim() || null);
           syncAvatar();
         });
+        // Confirmation without a button: the pill fades in a beat after typing stops.
+        function flashSaved() {
+          if (!savedPill) return;
+          savedPill.classList.add("show");
+          clearTimeout(savedTimer);
+          savedTimer = setTimeout(function () { savedPill.classList.remove("show"); }, 1400);
+        }
+        nameIn.addEventListener("change", flashSaved);
+        nameIn.addEventListener("blur", flashSaved);
         nameIn.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") { e.preventDefault(); saveName(); }
+          if (e.key === "Enter") { e.preventDefault(); nameIn.blur(); }
         });
-        if (okBtn) okBtn.addEventListener("click", saveName);
         el.addEventListener("click", function (e) {
           if (e.target.closest("#histRow")) return setTab("order");
           if (e.target.closest("#freshStart")) {

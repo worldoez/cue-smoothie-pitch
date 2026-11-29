@@ -334,12 +334,23 @@ input { font: inherit; border: 0; margin: 0; appearance: none; -webkit-appearanc
 .name-edit input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--rule-ink);
   border-radius: 12px; background: var(--paper); font-weight: 600; font-size: 15px; color: var(--text-on-light); }
 .name-edit input:focus { outline: 2px solid var(--straw); outline-offset: 0; }
-.name-ok { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
-  border: 1px solid var(--rule-ink); background: var(--paper); color: var(--text-on-light-soft);
-  transition: background-color .18s ease-out, color .18s ease-out, transform .18s ease-out; }
-.name-ok svg { width: 20px; height: 20px; }
-.name-ok:active { transform: scale(.94); }
-.name-ok.did { background: var(--straw); border-color: var(--straw); color: var(--paper); }
+/* "Saved" pill: always in flow so the input never jumps; it fades in a beat after
+   typing stops (change/blur) and fades back out 1.4 s later. */
+.name-saved { flex: none; display: inline-flex; align-items: center; height: 44px; padding: 0 14px;
+  border-radius: 999px; background: var(--straw); color: var(--paper);
+  font: 700 13px var(--font-body, sans-serif); letter-spacing: .02em;
+  opacity: 0; transform: translateY(3px); pointer-events: none;
+  transition: opacity .22s ease-out, transform .22s ease-out; }
+.name-saved.show { opacity: 1; transform: none; }
+
+/* review step: the empty name field shakes when Place order is tapped without a name */
+@keyframes nameShake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+.name-field input.shake { animation: nameShake .55s cubic-bezier(.36, .07, .19, .97); }
 
 /* prominent link back to the pitch site */
 .me-site { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px;
@@ -562,8 +573,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 
 /* ---------- reduced motion: calm the new home/tab motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .screen, .rail-card, .tab, .tab::before, .top-help, .hero-copy .btn, .name-ok, .me-site { transition: none; }
-  .rail-card:active, .tab:active, .top-help:active, .hero-copy .btn:active, .name-ok:active, .me-site:active { transform: none; }
+  .screen, .rail-card, .tab, .tab::before, .top-help, .hero-copy .btn, .name-saved, .me-site { transition: none; }
+  .rail-card:active, .tab:active, .top-help:active, .hero-copy .btn:active, .me-site:active { transform: none; }
+  .name-saved { transform: none; }
+  .name-field input.shake { animation: none; }
 }
 
 /* builder: numbered steps, calmer tile */

@@ -46,7 +46,9 @@
   // The big Q&A call-to-action: the same URL the old fourth QR card used, now one chunky
   // centred banner instead of a fourth card. Also opened by the Q key (see step()).
   const QA_PATH = "site/qa.html";
-  const QA = { left: 96, top: 812, h: 92, w: 556 };
+  // Chunky Q&A banner, horizontally centred (left:50% + a fixed negative margin — no transform,
+  // so the gsap pulse tween never fights the CSS). Logo lockup moves to the bottom-left.
+  const QA = { top: 806, h: 96, w: 820 };
 
   // hatch.js loads before slide scripts, so this is stable at module load; still guarded.
   const HAS_HATCH = !!(window.Hatch && window.Hatch.shade);
@@ -144,7 +146,7 @@
     .fe-tile p{font-size:22px;font-weight:600;margin:0;opacity:.68;text-align:center;padding:0 16px}
     a.fe-tile{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
     a.fe-tile:hover{transform:translateY(-6px);box-shadow:0 16px 0 ${INK}}
-    .fe-cta{position:absolute;left:${QA.left}px;top:${QA.top}px;width:${QA.w}px;height:${QA.h}px;display:flex;align-items:center;justify-content:center;gap:18px;background:${MANGO};border:5px solid ${INK};border-radius:999px;box-shadow:0 10px 0 ${INK};padding:0 22px;text-decoration:none;color:${INK}}
+    .fe-cta{position:absolute;left:50%;margin-left:-410px;top:${QA.top}px;width:${QA.w}px;height:${QA.h}px;display:flex;align-items:center;justify-content:center;gap:18px;background:${MANGO};border:5px solid ${INK};border-radius:999px;box-shadow:0 10px 0 ${INK};padding:0 22px;text-decoration:none;color:${INK}}
     .fe-qa-bub{width:58px;height:52px;line-height:0;flex:0 0 auto}
     .fe-qa-txt{display:inline-flex;flex-direction:column;align-items:flex-start;gap:7px;white-space:nowrap}
     .fe-qa-big{font-family:var(--font-display);font-weight:900;font-size:30px;line-height:1;white-space:nowrap}
@@ -183,7 +185,7 @@
       <div class="fin-endbg" style="position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 16%,${CREAM} 0%,${PEACH} 58%,${PAPER} 100%)">
         <svg class="fe-paperbg" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true"><rect width="1920" height="1080" fill="url(#hx-dot)" opacity=".07"/></svg>
       </div>
-      <div class="fin-end" style="position:absolute;inset:0;opacity:0;pointer-events:none">
+      <div class="fin-end" style="position:absolute;inset:0;opacity:0;pointer-events:none;z-index:6">
         ${raysSVG()}
         ${buntingSVG()}
         <div class="fe-title">${letters}</div>
@@ -195,8 +197,8 @@
           <span class="fe-qa-bub" aria-hidden="true">${bubSVG()}</span>
           <span class="fe-qa-txt"><span class="fe-qa-big">Questions? Start our Q&amp;A</span><span class="fe-qa-sub">Open the Q&amp;A page on our website</span></span>
         </a>
-        <div class="fe-brandlock" style="position:absolute;left:0;right:0;top:776px;display:flex;align-items:flex-end;justify-content:center;gap:26px">
-          <img class="fe-logo" src="../assets/img/cue-logo.png" alt="CUE Smoothie">
+        <div class="fe-brandlock" style="position:absolute;left:44px;top:864px;display:flex;align-items:flex-end;gap:22px">
+          <img class="fe-logo" style="height:150px" src="../assets/img/cue-logo.png" alt="CUE Smoothie">
           <div class="fe-word">Smoothie</div>
         </div>
         <div class="fe-foot">${slogan}</div>
@@ -252,6 +254,7 @@
     const tl = gsap.timeline();
 
     // ---------- (a) clear the splat (constants copied from the old step 3) ----------
+    if (splash) tl.set(splash, { visibility: "visible" }, 0); // idempotent across replays
     tl.set(el.querySelector(".fin-endbg"), { opacity: 1 }, 0)
       .set(el.querySelector(".fin-end"), { opacity: 1 }, 0)
       .set(el.querySelector(".fin-end"), { pointerEvents: "auto" }, 1.2) // clickable only once shown
@@ -262,6 +265,9 @@
       .to($$(el, ".fs-drip"), { scaleY: 1.5, duration: 2, ease: "power1.in" }, 0.1);
     if (wrap) tl.set(wrap, { x: 0, y: 0 }, 0);
     if (slide) tl.to(slide, { y: 2000, duration: 2.0, ease: "power1.in" }, 0.2);
+    // once the splat has slid off (2.2 s), hide the whole splash layer: far-field specks
+    // and drip ends must never linger behind the end-card wordmark
+    if (splash) tl.set(splash, { visibility: "hidden" }, 2.25);
 
     // mascot reset to the peek spot (the cup-overlay hold is over, so back to the
     // classic pose: the arm's own grip glove visible, the open throw glove hidden)
