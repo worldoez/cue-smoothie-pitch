@@ -819,13 +819,13 @@
     <path class="pf" d="M4 33 Q4 17.5 13 17.5 Q22 17.5 22 33 Z" fill="#E9DDC8" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
   const lensPanel = (r, li) => {
     const m = r.spans.find(s => s.label === r.main) || r.spans[0];
-    return `<div class="lens" data-li="${li}" style="position:absolute;inset:0;padding:22px 30px;opacity:0">
+    return `<div class="lens" data-li="${li}" style="position:absolute;inset:0;padding:16px 28px 14px;opacity:0">
       <div style="${disp};font-size:26px;letter-spacing:.05em;text-transform:uppercase;color:${RED}">${r.key}</div>
-      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:4px"><span style="${disp};font-size:92px;line-height:.98;color:${RED}">${Math.round(m.share * 100)}%</span>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:2px"><span style="${disp};font-size:92px;line-height:.98;color:${RED}">${Math.round(m.share * 100)}%</span>
         <span style="${body};font-size:27px;line-height:1.15;color:${INK}">${LENSLINE[li]}</span></div>
-      <div style="${body};font-size:24px;color:${INK};opacity:.7;height:30px;margin-top:2px">${LENSNOTE[li]}</div>
-      <div style="display:grid;gap:7px;margin-top:8px">${r.spans.map(s => `<div style="display:flex;align-items:center;gap:14px;${body};font-size:28px;color:${INK}">
-        <span style="flex:none;width:28px;height:28px;border-radius:50%;background:${s.color};border:3px solid ${INK}"></span>
+      <div style="${body};font-size:24px;color:${INK};opacity:.7;height:26px;margin-top:2px">${LENSNOTE[li]}</div>
+      <div style="display:grid;gap:3px;margin-top:6px">${r.spans.map(s => `<div style="display:flex;align-items:center;gap:12px;${body};font-size:26px;color:${INK}">
+        <span style="flex:none;width:24px;height:24px;border-radius:50%;background:${s.color};border:3px solid ${INK}"></span>
         <span style="flex:1">${s.label.replace("Everyday or Almost everyday", "Every day or almost")}</span><b style="font-family:Georgia,'Times New Roman',serif">${s.n}${s.noans ? "" : " · " + Math.round(s.share * 100) + "%"}</b></div>`).join("")}</div></div>`;
   };
   const SOWHAT = `<div class="lens so" style="position:absolute;inset:0;padding:24px 30px;opacity:0">

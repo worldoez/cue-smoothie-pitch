@@ -91,7 +91,10 @@
           <span><span style="display:inline-block;width:22px;height:22px;background:#B83A32;margin-right:10px"></span>Disagree ${disagreePct}%</span>
         </div>
         <div class="bagcard" style="position:absolute;left:410px;top:350px;width:330px;box-sizing:border-box;min-height:356px;background:${CREAM};border:5px solid ${INK};border-radius:16px;padding:14px 18px 18px;opacity:0;transform:rotate(-1.5deg);filter:drop-shadow(0 10px 14px rgba(37,41,43,.18));display:flex;flex-direction:column;align-items:center;text-align:center">
-          <img src="../assets/img/packaging/bag-pair-cut.png" alt="CUE kraft takeaway bag, printed front and back" style="width:198px;height:142px;object-fit:contain;display:block;margin:0 auto 4px"/>
+          <div style="display:flex;align-items:center;justify-content:center;margin:2px 0 6px;height:150px">
+            <img src="../assets/img/packaging/bag-front-cut.png" alt="Kraft takeaway bag, printed fruit art" style="width:104px;height:auto;transform:translateY(-10px) rotate(-2.5deg);filter:drop-shadow(0 5px 6px rgba(37,41,43,.2))"/>
+            <img src="../assets/img/packaging/bag-back-cut.png" alt="Kraft takeaway bag, CUE stamp" style="width:104px;height:auto;margin-left:-16px;transform:translateY(12px) rotate(2deg);filter:drop-shadow(0 5px 6px rgba(37,41,43,.2))"/>
+          </div>
           <div style="font-family:var(--font-display);font-size:27px;line-height:1.15;font-weight:800;color:${INK};margin-top:2px">Kraft takeaway bag</div>
           <div style="display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px;color:${INK};font-size:22px;line-height:1.2"><span style="font-family:var(--font-display);font-weight:800;font-size:34px;color:${RED}">HK$${bagPrice}</span><span>added at checkout</span></div>
         </div>
