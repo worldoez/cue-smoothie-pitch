@@ -15,12 +15,12 @@
 
   // Coordinates communicate a strategic read only. The survey did not rate rivals on these axes.
   const points = [
-    { label: "Specialty cafés", x: 365, y: 112, tx: 180, ty: 92, anchor: "end" },
+    { label: "Specialty cafés", x: 365, y: 112, tx: 180, ty: 134, anchor: "end" },
     { label: "Bubble tea", x: 430, y: 230, tx: 270, ty: 220, anchor: "end" },
     { label: "Canteens", x: 810, y: 286, tx: 850, ty: 292, anchor: "start" },
     { label: "Vending machines", x: 1010, y: 365, tx: 820, ty: 405, anchor: "end" }
   ];
-  const competitors = points.map(p => `<g class="pm-point">
+  const competitors = points.map(p => `<g class="pm-point" style="opacity:0">
     <circle cx="${p.x}" cy="${p.y}" r="12" fill="#6D706B" stroke="${INK}" stroke-width="3"/>
     <text x="${p.tx}" y="${p.ty}" text-anchor="${p.anchor}" class="pm-label">${p.label}</text>
   </g>`).join("");
@@ -65,7 +65,7 @@
           <text class="pm-axis" x="42" y="285" text-anchor="middle" transform="rotate(-90 42 285)">Freshness and customisation</text>
           <text class="pm-tick" x="78" y="64" text-anchor="end">Higher</text><text class="pm-tick" x="78" y="518" text-anchor="end">Lower</text>
           ${competitors}
-          <g class="pm-cue">
+          <g class="pm-cue" style="opacity:0">
             <circle cx="888" cy="126" r="74" fill="${RED}" opacity=".11"/>
             <circle cx="888" cy="126" r="43" fill="${RED}" stroke="${INK}" stroke-width="4"/>
             <text x="888" y="135" text-anchor="middle" font-family="var(--font-display)" font-size="24" font-weight="800" fill="${CREAM}">CUE</text>
@@ -73,14 +73,14 @@
           </g>
         </svg>
       </div>
-      <aside class="pm-evidence" aria-label="Survey evidence supporting the positioning">
+      <aside class="pm-evidence" style="opacity:0" aria-label="Survey evidence supporting the positioning">
         <h3>What supports the idea</h3>
         <div class="pm-stat"><b>${P(fresh)}</b><span>would pay more for freshness</span></div>
         <div class="pm-stat"><b>${P(yia)}</b><span>chose the YIA Building as a place to buy or pick up</span></div>
         <div class="pm-stat"><b>${P(preorder)}</b><span>would use pre-order</span></div>
         <div class="pm-promise">Freshly blended. Easy to pick up.<small>Our intended position; test it with real orders.</small></div>
       </aside>
-      <div class="pm-note">Illustrative relative placements, based on strategic judgement—not measured competitor scores. Survey: n = ${Kit.nUsable()} usable answers.</div>
+      <div class="pm-note" style="opacity:0">Illustrative relative placements, based on strategic judgement—not measured competitor scores. Survey: n = ${Kit.nUsable()} usable answers.</div>
       <div class="source" style="color:${INK};opacity:.72">Sources: 02_likert_summary.csv, 04_where.csv; competitor placements are qualitative</div>
     </div>`,
     steps: [
@@ -89,11 +89,22 @@
         .from(el.querySelector(".pm-field"), { opacity: 0, duration: .35 }, .2)
         .from(el.querySelectorAll(".pm-axes,.pm-grid"), { opacity: 0, duration: .35, stagger: .08 }, .3)
         .from(el.querySelectorAll(".pm-axis,.pm-tick"), { opacity: 0, y: 8, duration: .3, stagger: .035 }, .4),
-      el => gsap.timeline().from(el.querySelectorAll(".pm-point"), { scale: 0, transformOrigin: "center", stagger: .16, duration: .42, ease: "back.out(1.8)" }),
-      el => gsap.timeline()
-        .from(el.querySelector(".pm-cue"), { scale: .55, opacity: 0, transformOrigin: "center", duration: .5, ease: "back.out(2)" })
-        .from(el.querySelector(".pm-evidence"), { x: 36, opacity: 0, duration: .4, ease: "power3.out" }, .1)
-        .from(el.querySelector(".pm-note"), { opacity: 0, y: 10, duration: .3 }, .2)
+      el => {   // dots stay hidden until this click: set the hidden state right away, then pop in
+        const tl = gsap.timeline();
+        tl.set(el.querySelectorAll(".pm-point"), { opacity: 0, scale: 0, transformOrigin: "center" })
+          .to(el.querySelectorAll(".pm-point"), { opacity: 1, scale: 1, stagger: .16, duration: .42, ease: "back.out(1.8)" });
+        return tl;
+      },
+      el => {   // CUE bubble + evidence card land on the final click
+        const tl = gsap.timeline();
+        tl.set(el.querySelector(".pm-cue"), { opacity: 0, scale: .55, transformOrigin: "center" })
+          .set(el.querySelector(".pm-evidence"), { opacity: 0, x: 36 })
+          .set(el.querySelector(".pm-note"), { opacity: 0, y: 10 })
+          .to(el.querySelector(".pm-cue"), { opacity: 1, scale: 1, duration: .5, ease: "back.out(2)" }, 0)
+          .to(el.querySelector(".pm-evidence"), { opacity: 1, x: 0, duration: .4, ease: "power3.out" }, .1)
+          .to(el.querySelector(".pm-note"), { opacity: 1, y: 0, duration: .3, ease: "power2.out" }, .2);
+        return tl;
+      }
     ]
   });
 })();
