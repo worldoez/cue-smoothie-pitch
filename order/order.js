@@ -194,6 +194,9 @@
     backFn = fn || null;
     var b = $("#topBack");
     if (b) b.hidden = !backFn;
+    // on screens with a back button the brand logo drops — the back chevron owns the corner
+    var brand = $(".brand");
+    if (brand) brand.hidden = !!backFn;
   }
   function show(html, dir, onMount) {
     var old = current;
@@ -603,12 +606,14 @@
       }).join("") + "</div>" + surveyNote() + "</div>" +
       '<div class="sect"><div class="hd"><h3 class="display">Takeaway</h3><span class="hint">optional</span></div>' +
       '<div class="opts"><button type="button" class="opt" data-act="bag" data-key="bag" aria-pressed="false">' + esc(M.bag.name) + " +HK$" + M.bag.price + "</button></div></div>" +
-      '<div class="total-row"><span class="tl">Total<small id="totNote">CUHK student-ID price</small></span>' +
-      '<span class="price big" id="rvTotal">HK$' + priceOf(cfg.size, n, state.walkIn, cfg.bag) + "</span></div>" +
-      '<button type="button" class="switch-row" id="walkIn" role="switch" aria-checked="' + state.walkIn + '">' +
-      '<span class="body"><span class="t1">CUHK student — ID price</span>' +
-      '<span class="t2">Verified by default · switch for walk-in HK$' + priceOf(cfg.size, n, true, cfg.bag) + "</span></span>" +
-      '<span class="switch"></span></button>' +
+      '<div class="total-row"><span class="tl">Total<small>CUHK student-ID price</small></span>' +
+      '<span class="price big" id="rvTotal">HK$' + priceOf(cfg.size, n, false, cfg.bag) + "</span></div>" +
+      // no toggle: every student order IS the verified ID price — stated, not switched
+      '<div class="student-ok">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.3 11 15.2 16.2 9.4"/></svg>' +
+        '<span class="body"><span class="t1">You\'re a verified CUHK student</span>' +
+        '<span class="t2">Student discount already applied — that\'s the ID price.</span></span>' +
+      "</div>" +
       '<p class="me-note">Pay at the counter when you collect — cash or Octopus.</p>' +
       '<div class="sticky-cta"><button type="button" class="btn" id="placeBtn">Confirm your order</button></div>',
       dir,
@@ -619,14 +624,9 @@
             b.classList.toggle("sel", on);
             b.setAttribute("aria-pressed", on);
           });
-          var total = priceOf(cfg.size, cfg.addons.length, state.walkIn, cfg.bag);
-          el.querySelector("#rvTotal").textContent = "HK$" + total;
-          el.querySelector("#totNote").textContent = state.walkIn ? "Walk-in price" : "CUHK student-ID price";
-          el.querySelector("#walkIn .t2").textContent = "CUHK student by default · walk-in price HK$" + priceOf(cfg.size, cfg.addons.length, true, cfg.bag);
-          el.querySelector("#walkIn").setAttribute("aria-checked", String(state.walkIn));
+          el.querySelector("#rvTotal").textContent = "HK$" + priceOf(cfg.size, cfg.addons.length, false, cfg.bag);
         }
         el.addEventListener("click", function (e) {
-          if (e.target.closest("#walkIn")) { state.walkIn = !state.walkIn; return sync(); }
           if (e.target.closest("#placeBtn")) {
             if (!state.reviewName.trim()) {
               toast("Add your name first — it goes on the ticket");
