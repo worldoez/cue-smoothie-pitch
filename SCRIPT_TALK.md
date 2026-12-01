@@ -220,7 +220,7 @@ Professor, you ordered… [read the order aloud]. Each choice is shown beside th
 
 **Slide 19.95 · Our concept**
 
-Here is the whole idea on one screen. Most students want one, but it isn't on campus: 75% have not bought a smoothie in three months, and the YIA café that sold them has closed. What they weigh first is taste, 28 of 100 points, and a fair price, 22. So — CUE: ten fresh-fruit drinks, blended to order at a YIA counter on the route from University Station, with order ahead in the app, so nobody queues. And the evidence holds up: 69% would probably or definitely buy, 65% would order ahead in the app, students would pay HK$13 more than they spend today, and at HK$25, 75% still buy. Those are survey intentions and price-test answers, so a pop-up will test real demand before we commit.
+Here is the whole idea on one screen. Most students want one, but it isn't on campus: 75% have not bought a smoothie in three months. What they weigh first is taste, 28 of 100 points, and a fair price, 22. So — CUE: ten fresh-fruit drinks, blended to order at a YIA counter on the route from University Station, with order ahead in the app, so nobody queues. And the evidence holds up: 69% would probably or definitely buy, 65% would order ahead in the app, students would pay HK$13 more than they spend today, and at HK$25, 75% still buy. Those are survey intentions and price-test answers, so a pop-up will test real demand before we commit.
 
 **Slide 20 · What the survey told us**
 

@@ -111,7 +111,7 @@
 
   Deck.add({
     n: 19.95, stage: "cheers", title: "Our concept", budget: 35,
-    notes: "About 35 seconds, three clicks. The concept in one screen, before the evidence.\nClick 1 — the problem: most students want one but it isn't on campus — 75% have not bought a smoothie in three months and the YIA café that sold them has closed; what they weigh first is taste (28 of 100 points) and a fair price (22).\nClick 2 — our solution: CUE, ten fresh-fruit drinks blended to order at a YIA counter on the route from University Station, with order-ahead in the app so nobody queues.\nClick 3 — why believe us: it comes from the survey (next slide) and held up in the tests: 69% would probably or definitely buy, 65% would use the app, students would pay HK$13 more than today, and HK$25 keeps 75% buying.\nEvery number is read from content/data.js.",
+    notes: "About 35 seconds, three clicks. The concept in one screen, before the evidence.\nClick 1 — the problem: most students want one but it isn't on campus — 75% have not bought a smoothie in three months; what they weigh first is taste (28 of 100 points) and a fair price (22).\nClick 2 — our solution: CUE, ten fresh-fruit drinks blended to order at a YIA counter on the route from University Station, with order-ahead in the app so nobody queues.\nClick 3 — why believe us: it comes from the survey (next slide) and held up in the tests: 69% would probably or definitely buy, 65% would use the app, students would pay HK$13 more than today, and HK$25 keeps 75% buying.\nEvery number is read from content/data.js.",
     html: () => {
       const app = likert("Would use pre-order app").pct_agree;
       return `
@@ -121,7 +121,7 @@
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px">
           <div class="cp-card ink" data-i="0" style="--cp:${STRAW}">
             <div class="cp-num">1. The problem</div>
-            <p class="cp-say">Most students want one, but it isn't on campus: <b>${pct(noSmoothie3m().pct)}</b> have not bought a smoothie in three months, and the YIA café that sold them has closed. What they weigh first is taste (<b>${pts("Taste")}</b> of 100 points) and a fair price (<b>${pts("Price")}</b>).</p>
+            <p class="cp-say">Most students want one, but it isn't on campus: <b>${pct(noSmoothie3m().pct)}</b> have not bought a smoothie in three months. What they weigh first is taste (<b>${pts("Taste")}</b> of 100 points) and a fair price (<b>${pts("Price")}</b>).</p>
           </div>
           <div class="cp-card ink" data-i="1" style="--cp:${BLUE}">
             <div class="cp-num">2. Our solution</div>

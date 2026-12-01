@@ -223,7 +223,7 @@ Click 3: the cup slides off to the right. Pull the cardboard cup from behind the
 
 ### 19.95 · Our concept (cheers)
 About 35 seconds, three clicks. The concept in one screen, before the evidence.
-Click 1 — the problem: most students want one but it isn't on campus — 75% have not bought a smoothie in three months and the YIA café that sold them has closed; what they weigh first is taste (28 of 100 points) and a fair price (22).
+Click 1 — the problem: most students want one but it isn't on campus — 75% have not bought a smoothie in three months; what they weigh first is taste (28 of 100 points) and a fair price (22).
 Click 2 — our solution: CUE, ten fresh-fruit drinks blended to order at a YIA counter on the route from University Station, with order-ahead in the app so nobody queues.
 Click 3 — why believe us: it comes from the survey (next slide) and held up in the tests: 69% would probably or definitely buy, 65% would use the app, students would pay HK$13 more than today, and HK$25 keeps 75% buying.
 Every number is read from content/data.js.
